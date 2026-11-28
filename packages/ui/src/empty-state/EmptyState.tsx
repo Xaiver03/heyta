@@ -64,7 +64,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { HeytaIcon } from '../icon/Icon.js';
 import { useHeytaText, useHeytaTokens, useHeytaUiLocale } from '../theme.js';
 import { toEmptyStateViewModel, type EmptyStateSlots } from './model.js';
@@ -169,8 +169,17 @@ export function EmptyState(props: EmptyStateProps): React.JSX.Element {
           ? styles.rootSection
           : styles.rootLine;
 
+  // 🔴 页面级空态在 DOM 上打一个稳定标记，供 Web 宿主 CSS 把"只装一张空态"
+  //    的那个直接子块竖直居中（`apps/web/src/styles/app/controls.css` 的
+  //    `.ht-content > :has([data-ht-empty-state])`）。`dataSet` 是 react-native-web
+  //    专有 prop（在它的 forwardedProps 白名单里，产出 `data-*`），react-native 的
+  //    `ViewProps` 里没有 ⇒ 必须 cast（做法与 `CategoryReport.tsx` 的 `dataCellTitle`
+  //    相同）。原生端当成未知 prop 忽略，不改行为、不崩。
+  const webMarker: ViewProps =
+    size === 'page' ? ({ dataSet: { htEmptyState: 'page' } } as unknown as ViewProps) : {};
+
   return (
-    <View style={rootStyle} accessibilityRole={view.a11yRole} testID={testID}>
+    <View style={rootStyle} accessibilityRole={view.a11yRole} testID={testID} {...webMarker}>
       {/* 装饰性图标：**不给 label** —— 读屏不该把"这里有个图标"念一遍，
           它旁边的标题已经说清了一切（与两端既有的 aria-hidden 同义）。
           `section` / `line` 档拿不到图标：那条判断在 `model.ts` 里，不在这里。 */}
@@ -188,6 +197,7 @@ export function EmptyState(props: EmptyStateProps): React.JSX.Element {
           variant={view.illustration}
           locale={view.locale}
           motion={view.illustrationMotion}
+          size="page"
           testID={testID === undefined ? undefined : `${testID}-illustration`}
         />
       )}
