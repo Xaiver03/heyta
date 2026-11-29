@@ -627,3 +627,6 @@
 .hta-ent { display: flex; align-items: center; gap: var(--ht-space-2); }
 .hta-ent__label { font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground); }
 .hta-ent__meta { font-family: var(--ht-font-sans); font-size: var(--ht-font-size-xs); color: var(--ht-color-foreground-subtle); }
+
+/* AI 网关宽表：表头不折行（hta- 族，不计 ht-* 基线） */
+.hta-admin-table th { white-space: nowrap; }

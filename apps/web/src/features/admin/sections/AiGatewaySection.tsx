@@ -95,7 +95,7 @@ export function AiGatewaySection({ store }: { store: AdminStoreState }): React.J
       {rows.length === 0 ? (
         <p className="ht-ai__note">{t('web.admin.aiGateway.empty')}</p>
       ) : (
-        <table className="ht-admin-table">
+        <table className="hta-admin-table">
           <thead>
             <tr>
               <th>{t('web.admin.aiGateway.id')}</th>
