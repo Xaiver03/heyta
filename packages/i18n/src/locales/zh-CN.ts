@@ -6535,7 +6535,6 @@ export const zhCN = {
   //   2. 这一层**不判日期合法性**（判据在 `holidayYearPutSchema`），
   //      所以文案不许出现"格式正确才能保存"这类承诺 —— 失败了界面只会转述服务端的拒绝。
   'web.admin.tab.holidays': '调休/补班',
-  'web.admin.holiday.lead': '这里录入的是覆盖表：某一年一旦被整年替换，各端就用它，不再用随包的公告数据。',
   'web.admin.holiday.list': '已录入的年度',
   'web.admin.holiday.version': '内容版本：{version}',
   'web.admin.holiday.dayCount': '{count} 天安排',
@@ -6544,7 +6543,6 @@ export const zhCN = {
   'web.admin.holiday.revoke.confirm': '撤销之后，那一年退回随包的公告数据，日历仍按那份数据标注休与班。',
   'web.admin.holiday.revoke.yes': '确认撤销',
   'web.admin.holiday.form.title': '录入一整年',
-  'web.admin.holiday.form.lead': '一次提交替换整年：这里写的就是那一年的全部安排，没有列到的日期一律按"正常上班"处理。',
   'web.admin.holiday.form.year': '年份',
   'web.admin.holiday.form.papers': '公告原文链接（一行一条，必须至少一条）',
   'web.admin.holiday.form.offDays': '放假日期（一行一个 YYYY-MM-DD）',
@@ -6577,7 +6575,6 @@ export const zhCN = {
   'web.admin.aiGateway.enabled': '启用',
   'web.admin.aiGateway.health': '健康',
   'web.admin.aiGateway.remove': '删除',
-  'web.admin.refund.lead': '这里做的是「申请 → 批准 → 通道 → 回调」这条链的前两层。批准会把这笔退款交给支付通道，钱一旦发出就收不回来；而「已经退到账」只由微信的签名回调确认，不由这里点出来。',
   'web.admin.refund.list': '退款申请',
   'web.admin.refund.list.none': '还没有过任何一条退款申请。',
   'web.admin.refund.filter': '按用户编号筛选',
@@ -6591,7 +6588,6 @@ export const zhCN = {
   'web.admin.refund.approve.yes': '确认发起退款',
   'web.admin.refund.reject': '驳回',
   'web.admin.refund.form.title': '开一张新的申请',
-  'web.admin.refund.form.lead': '按订单号开申请：金额只能是那一单结算时冻下的实付，天数只能是那一单买的那一段，两者都不许在这里手填。',
   'web.admin.refund.form.orderId': '订单编号',
   'web.admin.refund.form.note': '备注',
   'web.admin.refund.form.exception': '超出时间窗仍要批准',
@@ -6844,7 +6840,6 @@ export const zhCN = {
   'mobile.share.join.subtitle': '粘贴邀请凭证或链接。接受后这份清单会出现在「已共享的清单」里，内容对双方之外的人（包括服务器）始终加密。',
   'mobile.share.join.done': '加入成功，这份清单已经在「已共享的清单」里了。',
   'web.admin.tab.grants': '发放',
-  'web.admin.grant.lead': '给一个账号发订阅只有三种动作：赠送（延长 N 天）、免费升级（只换档位，一天都不加）、收回（只收回这次发放）。它们只动「赠送」那一行，不动已经付过钱的订阅，也不会出现在营收看板里。每一次都要写理由。',
   'web.admin.grant.compose': '给一个账号发放',
   'web.admin.grant.user': '账号编号',
   'web.admin.grant.sku': '档位',
@@ -6876,7 +6871,6 @@ export const zhCN = {
   'web.admin.grant.code.unknownSku': '这一档不在能力表里，服务端不知道它该给什么，所以拒发。',
   // 🔴 这一句写的是**前置**，不是三种动作的定义（定义在 `grant.lead`）。少了它，
   // 第一屏读不出"升档要先有一条赠送"，运营要在 409 之后才知道自己走错了顺序。
-  'web.admin.grant.precondition': '「免费升级」与「收回」动的都是这个账号已有的那一条赠送行：没赠送过就点它们，服务端会回"没有可升、可收回的东西"。所以给付费用户免费升一档的顺序是先赠送、再升档。',
   // 用户那一格的搬运入口：省掉"抄下账号编号 → 切格子 → 粘进去"这三步。
   'web.admin.users.grantFor': '给他发一份',
   // ── 命令面板（覆盖图谱 #6）与快捷键一览（#7）────────────────────────

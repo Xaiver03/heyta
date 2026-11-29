@@ -6013,7 +6013,6 @@ export const en = {
   // revoking a year falls back to the bundled gazette data (it is NOT "empty that year"),
   // and the UI never claims to validate dates - the server contract is the only judge.
   'web.admin.tab.holidays': 'Work-day changes',
-  'web.admin.holiday.lead': 'What you enter here is an override: once a year is replaced, every client reads it instead of the bundled gazette data.',
   'web.admin.holiday.list': 'Recorded years',
   'web.admin.holiday.version': 'Content version: {version}',
   'web.admin.holiday.dayCount': '{count} scheduled days',
@@ -6022,7 +6021,6 @@ export const en = {
   'web.admin.holiday.revoke.confirm': 'After revoking, that year falls back to the bundled gazette data and the calendar still marks rest and work days from it.',
   'web.admin.holiday.revoke.yes': 'Confirm revoke',
   'web.admin.holiday.form.title': 'Record a whole year',
-  'web.admin.holiday.form.lead': 'One submission replaces the entire year: what is written here is all of that year, and any date not listed stays a normal working day.',
   'web.admin.holiday.form.year': 'Year',
   'web.admin.holiday.form.papers': 'Gazette source links (one per line, at least one)',
   'web.admin.holiday.form.offDays': 'Days off (one YYYY-MM-DD per line)',
@@ -6055,7 +6053,6 @@ export const en = {
   'web.admin.aiGateway.enabled': 'Enabled',
   'web.admin.aiGateway.health': 'Health',
   'web.admin.aiGateway.remove': 'Remove',
-  'web.admin.refund.lead': 'This panel covers the first two steps of the chain: request → approve → channel → callback. Approving hands the refund to the payment channel, and money sent cannot be taken back. “Refunded” is only ever confirmed by the signed callback from WeChat, never by this panel.',
   'web.admin.refund.list': 'Refund requests',
   'web.admin.refund.list.none': 'No refund requests have been recorded yet.',
   'web.admin.refund.filter': 'Filter by user id',
@@ -6069,7 +6066,6 @@ export const en = {
   'web.admin.refund.approve.yes': 'Send the refund',
   'web.admin.refund.reject': 'Reject',
   'web.admin.refund.form.title': 'Open a new request',
-  'web.admin.refund.form.lead': 'Requests are opened by order id: the amount can only be what checkout froze as paid, and the days can only be the segment that order bought. Neither is editable here.',
   'web.admin.refund.form.orderId': 'Order id',
   'web.admin.refund.form.note': 'Note',
   'web.admin.refund.form.exception': 'Approve past the time window',
@@ -6301,7 +6297,6 @@ export const en = {
   'mobile.share.join.subtitle': 'Paste the invitation ticket or link. The list appears under “Shared lists” once accepted; its content stays encrypted from everyone else, including the server.',
   'mobile.share.join.done': 'Joined — the list is now under “Shared lists”.',
   'web.admin.tab.grants': 'Grants',
-  'web.admin.grant.lead': 'Issuing a subscription takes one of three actions: grant (extend by N days), free upgrade (change the tier only, not a single day added), revoke (take back the grant only). They never touch a paid subscription row and never appear in the revenue board. Every one of them requires a reason.',
   'web.admin.grant.compose': 'Grant to an account',
   'web.admin.grant.user': 'Account id',
   'web.admin.grant.sku': 'Tier',
@@ -6334,7 +6329,6 @@ export const en = {
   // 🔴 This line states the **precondition**, not what the three actions do (that is `grant.lead`).
   // Without it the first screen cannot be read as "upgrade needs an existing grant row", and the
   // operator only learns the order was wrong after the 409.
-  'web.admin.grant.precondition': '“Free upgrade” and “revoke” both act on the grant row this account already has: press them without one and the server answers “there is nothing to upgrade or revoke”. So raising a paying account for free is two steps — grant first, then upgrade.',
   // Handoff from the user rows: saves "copy the account id → switch tab → paste it".
   'web.admin.users.grantFor': 'Issue a grant',
   // -- Command palette (coverage #6) and shortcut overview (#7) -----------
