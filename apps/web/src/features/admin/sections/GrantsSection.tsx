@@ -202,10 +202,6 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
 
   return (
     <div data-testid="admin-grants">
-      {/* 🔴 前置与定义分开两格：这一格说"哪一格得先有东西"，它是 409 的唯一成因。 */}
-      <p className="ht-settings__hint" data-testid="admin-grants-precondition">
-        {t('web.admin.grant.precondition')}
-      </p>
 
       <form
         className="ht-settings__admin-detail"
