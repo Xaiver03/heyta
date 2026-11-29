@@ -6571,7 +6571,7 @@ export const zhCN = {
   'web.admin.aiGateway.baseUrl': 'Base URL',
   'web.admin.aiGateway.model': '模型',
   'web.admin.aiGateway.apiKey': 'API Key',
-  'web.admin.aiGateway.apiKeyHint': '已配置（留空沿用）',
+  'web.admin.aiGateway.apiKeyHint': '已配置',
   'web.admin.aiGateway.priority': '优先级',
   'web.admin.aiGateway.weight': '权重',
   'web.admin.aiGateway.enabled': '启用',

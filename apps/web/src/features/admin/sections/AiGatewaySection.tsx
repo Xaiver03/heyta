@@ -86,7 +86,6 @@ export function AiGatewaySection({ store }: { store: AdminStoreState }): React.J
   return (
     <div className="ht-admin-section">
       <h2>{t('web.admin.aiGateway.title')}</h2>
-      <p className="ht-ai__note">{t('web.admin.aiGateway.hint')}</p>
       {view !== null ? (
         <p className="ht-ai__note">
           {t('web.admin.aiGateway.source')}：{t(sourceKey)}

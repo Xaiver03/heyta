@@ -6049,7 +6049,7 @@ export const en = {
   'web.admin.aiGateway.baseUrl': 'Base URL',
   'web.admin.aiGateway.model': 'Model',
   'web.admin.aiGateway.apiKey': 'API Key',
-  'web.admin.aiGateway.apiKeyHint': 'Configured (blank keeps)',
+  'web.admin.aiGateway.apiKeyHint': 'Configured',
   'web.admin.aiGateway.priority': 'Priority',
   'web.admin.aiGateway.weight': 'Weight',
   'web.admin.aiGateway.enabled': 'Enabled',
