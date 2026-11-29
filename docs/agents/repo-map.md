@@ -1,8 +1,8 @@
 # 仓库地图（脚本生成）
 
 > ⚠️ **本文件由脚本自动生成，禁止手工改正文**；责任描述只改「人工批注」区，重跑不覆盖它。
-> 生成时间：`2026-11-29 19:44:10` · 生成命令：`python3 "$CTX_KIT/bin/ctx" map --root . --out docs/agents`
-> 代码指纹 tree_hash：`efc530e430c4c55c`（代码一变它就变，供漂移检查用）
+> 生成时间：`2026-11-29 20:25:13` · 生成命令：`python3 "$CTX_KIT/bin/ctx" map --root . --out docs/agents`
+> 代码指纹 tree_hash：`f6e9b0253abcbce8`（代码一变它就变，供漂移检查用）
 
 - 源码文件：**12284** 个 · 约 **90.0 MB**
 - 语言分布：C 6375、TS 2275、C++ 1907、TSX 594、JS 585、Shell 231、Python 196、Swift 68、C# 49、Kotlin 3、Ruby 1

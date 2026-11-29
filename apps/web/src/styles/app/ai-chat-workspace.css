@@ -118,9 +118,30 @@
 .ht-ai__welcome {
   display: grid;
   justify-items: center;
-  inline-size: min(100%, var(--ht-layout-prose-max));
+  /*
+   * 中央欢迎块随页面宽度**同比例**缩放：占对话区约 62%，下限 34rem、
+   * 上限 88rem（防止超宽屏把输入框拉成一条横幅）；窄屏回落 100%。
+   * 不再写死 `--ht-layout-prose-max`（65ch≈520px）——那正是"页面 2560 宽、
+   * 框只有 520、四周全是留白"的根源。
+   */
+  inline-size: min(100%, max(34rem, 62%));
+  max-inline-size: 88rem;
+  margin-inline: auto;
   gap: var(--ht-space-4);
   text-align: center;
+}
+
+/* 欢迎块是 `justify-items:center` 的网格，子项默认按内容宽收缩；输入框那一层
+   要显式撑满欢迎块宽度，否则框只有几百 px、四周仍是空白。 */
+.ht-ai__welcome > .ht-ai__attach-stack {
+  inline-size: 100%;
+  align-items: stretch;
+}
+
+/* 输入框本体同样撑满欢迎块（attach-stack 是 flex 列，显式 100% 才不会被内容宽收紧）。 */
+.ht-ai__welcome .ht-ai__composer {
+  inline-size: 100%;
+  align-self: stretch;
 }
 
 .ht-ai__greeting {

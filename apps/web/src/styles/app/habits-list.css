@@ -36,6 +36,13 @@
 /* 没有任何习惯时，空态属于左侧列表区域；详情面不应留下第二列空白。 */
 .ht-habit[data-empty] {
   grid-template-columns: minmax(0, 1fr);
+  /* 空态整块上下居中：`.ht-habit` 是 `.ht-content`（flex 列、有确定高度）的直接子，
+     空态高度自动 ⇒ `margin-block:auto` 吃掉上下剩余空间把它居中。 */
+  margin-block: auto;
+}
+
+.ht-habit[data-empty] .ht-habit__side {
+  align-items: center;
 }
 
 .ht-habit__side {
