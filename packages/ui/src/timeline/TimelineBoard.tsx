@@ -567,7 +567,7 @@ export function TimelineBoard(props: TimelineBoardProps): React.JSX.Element {
         style={styles.root}
       >
         <EmptyState
-          illustration="calendar"
+          illustration="timeline"
           title={labels.empty}
           hint={labels.emptyHint}
           testID="timeline-view-empty"

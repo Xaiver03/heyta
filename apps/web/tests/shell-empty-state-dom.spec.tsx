@@ -99,10 +99,10 @@ const renderHtml = async (node: React.ReactElement): Promise<string> => {
  * （112/144/192px），RNW 不再输出 `r-height-…/r-width-…` 原子类。结构其余部分
  * （根 `ht-empty`、标题 `<p>`、无 hint）逐字不变 —— 本 spec 的首要职责仍在。
  */
-const goldenHtml = (title: string): string =>
+const goldenHtml = (title: string, variant: string): string =>
   '<div class="ht-empty" data-testid="empty-state">' +
-  '<div aria-hidden="true" class="css-view-g5y9jx r-alignItems-1awozwy r-justifyContent-1777fci" style="width: SIZE; height: SIZE; opacity: 1; transform: translateY(0px) scale(1);" data-testid="state-illustration-tasks">' +
-  '<div class="css-view-g5y9jx r-flexBasis-1mlwlqe r-overflow-1udh08x r-zIndex-417010" style="width: SIZE; height: SIZE;" data-testid="state-artwork-tasks">' +
+  `<div aria-hidden="true" class="css-view-g5y9jx r-alignItems-1awozwy r-justifyContent-1777fci" style="width: SIZE; height: SIZE; opacity: 1; transform: translateY(0px) scale(1);" data-testid="state-illustration-${variant}">` +
+  `<div class="css-view-g5y9jx r-flexBasis-1mlwlqe r-overflow-1udh08x r-zIndex-417010" style="width: SIZE; height: SIZE;" data-testid="state-artwork-${variant}">` +
   '<div class="css-view-g5y9jx r-backgroundColor-1niwhzg r-backgroundPosition-vvn4in r-backgroundRepeat-u6sd8q r-bottom-1p0dtai r-height-1pi2tsx r-left-1d2f490 r-position-u8s1d r-right-zchlnj r-top-ipm5af r-width-13qz1uu r-zIndex-1wyyakw r-backgroundSize-ehq7j7" style="background-image: url(DATA);">' +
   '</div>' +
   '<img alt="" draggable="false" class="css-accessibilityImage-9pa8cd" src=DATA>' +
@@ -122,46 +122,56 @@ const BRANCHES: readonly {
   readonly label: string;
   readonly filter: Record<string, unknown>;
   readonly title: string;
+  /** 该筛选应映射到的空态插画 variant（2026-11-29 起按筛选区分，不再统一 tasks）。 */
+  readonly variant: string;
 }[] = [
   {
     label: 'all（兜底本身）',
     filter: { kind: 'all' },
     title: '收集箱是空的',
+    variant: 'tasks',
   },
   {
     label: 'today',
     filter: { kind: 'today' },
     title: '今天没有到期任务',
+    variant: 'today',
   },
   {
     label: 'next7Days',
     filter: { kind: 'next7Days' },
     title: '未来 7 天没有安排',
+    variant: 'week',
   },
   {
     label: 'completed',
     filter: { kind: 'completed' },
     title: '还没有完成的任务',
+    variant: 'completed',
   },
   {
     label: 'quadrant',
     filter: { kind: 'quadrant', quadrant: 'q1' },
     title: '这个象限是空的',
+    variant: 'quadrant',
   },
   {
-    label: 'tomorrow（无自有文案 ⇒ 兜底到 all）',
+    label: 'tomorrow（无自有文案 ⇒ 兜底到 all，图借今天）',
     filter: { kind: 'tomorrow' },
     title: '收集箱是空的',
+    variant: 'today',
   },
   {
-    label: 'project（无自有文案 ⇒ 兜底到 all）',
+    label: 'project（无自有文案 ⇒ 兜底到 all，图用清单）',
     filter: { kind: 'project', projectId: 'p1' },
     title: '收集箱是空的',
+    variant: 'projects',
   },
   {
-    label: 'tag（无自有文案 ⇒ 兜底到 all）',
+    label: 'tag（无自有文案 ⇒ 兜底到 all，图用标签）',
     filter: { kind: 'tag', tagId: 't1' },
     title: '收集箱是空的',
+    variant: 'tags',
   },
 ];
 
@@ -169,9 +179,26 @@ describe('shell/EmptyState 的黄金 DOM（markup 逐字节不变）', () => {
   for (const branch of BRANCHES) {
     it(`${branch.label}：outerHTML 与改动前逐字节相同`, async () => {
       const html = await renderHtml(<EmptyState filter={branch.filter as never} />);
-      expect(html).toBe(goldenHtml(branch.title));
+      expect(html).toBe(goldenHtml(branch.title, branch.variant));
     });
   }
+
+  it('不同筛选映射到不同插画 variant（不再是同一张 tasks）', async () => {
+    const cases: readonly [Record<string, unknown>, string][] = [
+      [{ kind: 'all' }, 'tasks'],
+      [{ kind: 'today' }, 'today'],
+      [{ kind: 'next7Days' }, 'week'],
+      [{ kind: 'completed' }, 'completed'],
+      [{ kind: 'quadrant', quadrant: 'q1' }, 'quadrant'],
+      [{ kind: 'project', projectId: 'p1' }, 'projects'],
+      [{ kind: 'tag', tagId: 't1' }, 'tags'],
+    ];
+    for (const [filter, variant] of cases) {
+      const html = await renderHtml(<EmptyState filter={filter as never} />);
+      expect(html, `${String(filter['kind'])} 应映射到 ${variant}`).toContain(`data-testid="state-illustration-${variant}"`);
+      expect(html).toContain(`data-testid="state-artwork-${variant}"`);
+    }
+  });
 
   it('插画仍是 tasks 那一版（data: URI 被剥掉之后，靠 testID 钉住 variant）', async () => {
     const html = await renderHtml(<EmptyState filter={{ kind: 'all' } as never} />);

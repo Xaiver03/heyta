@@ -545,7 +545,7 @@ export function EventBoard({
         //    换成页面级组件是视觉回归；这一处是**整屏内容区**空着，正是页面级那一档。
         //    词条仍由宿主构造（共享层不许 import `@heyta/i18n`）。
         <EmptyState
-          illustration="calendar"
+          illustration="countdown"
           icon={Hourglass}
           title={view === 'active' ? labels.empty : labels.archivedEmpty}
           hint={view === 'active' ? labels.emptyHint : labels.archivedEmptyHint}

@@ -8,9 +8,44 @@
  */
 
 import React from 'react';
-import { HeytaUiProvider, StateIllustration, toEmptyStateViewModel } from '@heyta/ui';
+import {
+  HeytaUiProvider,
+  StateIllustration,
+  toEmptyStateViewModel,
+  type StateIllustrationVariant,
+} from '@heyta/ui';
 import { useI18n, type MessageKey } from '@heyta/i18n';
 import type { TaskFilter } from '../tasks/store.js';
+
+/**
+ * 当前筛选 → 空态插画 variant。
+ *
+ * 🔴 2026-11-29：此前这里对所有筛选都写死 `illustration: 'tasks'`，于是
+ * 「收集箱 / 今天 / 最近7天 / 已完成 / 四象限 / 清单 / 标签」看起来是同一张图。
+ * 现在按筛选各用一张（正式图未到位的 variant 由 `selectStateArtwork` 回退到现有图，
+ * 不会白屏）。`tomorrow` 借「今天」的图；`compound` 兜底到「收集箱」。
+ */
+function illustrationForFilter(kind: TaskFilter['kind']): StateIllustrationVariant {
+  switch (kind) {
+    case 'today':
+    case 'tomorrow':
+      return 'today';
+    case 'next7Days':
+      return 'week';
+    case 'completed':
+      return 'completed';
+    case 'quadrant':
+      return 'quadrant';
+    case 'project':
+      return 'projects';
+    case 'tag':
+      return 'tags';
+    case 'all':
+    case 'compound':
+    default:
+      return 'tasks';
+  }
+}
 
 /**
  * 空状态。
@@ -40,7 +75,7 @@ export function EmptyState({ filter }: { filter: TaskFilter }): React.JSX.Elemen
   const view = toEmptyStateViewModel({
     title: t(titleKey),
     hint: '',
-    illustration: 'tasks',
+    illustration: illustrationForFilter(filter.kind),
     size: 'page',
   });
 

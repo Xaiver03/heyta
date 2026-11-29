@@ -308,7 +308,7 @@ export function TagsManager({ open, onClose }: TagsManagerProps): React.JSX.Elem
       */}
       {projects.tags.length === 0 ? (
         <EmptyState
-          illustration="notes"
+          illustration="tags"
           title={t('common.organizer.tags.empty')}
           testID="tags-manager-empty"
         />

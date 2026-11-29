@@ -1,12 +1,12 @@
 /**
- * 空态微场景（共享 · 六种语义）
- * ================================
+ * 空态微场景（共享 · 多种语义，按 tab 区分）
+ * ==========================================
  *
  * 空态需要一点“这里是什么”的视觉线索，但不能用一张巨大的插画把空白
- * 页面变成宣传页。默认使用离线内嵌的六种 AI 纸艺插画；加载失败时，
- * 用 Lucide 官方图标数据与少量 RN 图层恢复六种
- * 不同的紧凑场景：任务是清单，笔记是叠纸，习惯是记录点，日历是日期格，
- * 搜索是结果页，完成是成功勾选。文案仍由 `EmptyState` 单独负责。
+ * 页面变成宣传页。默认使用离线内嵌的 AI 手绘插画；**正式图未到位的 variant
+ * 由 `selectStateArtwork` 回退到最接近的现有图（不白屏、不报错）**。
+ * 图片加载失败时，用 Lucide 图标数据与少量 RN 图层恢复一个中性的紧凑场景。
+ * 文案仍由 `EmptyState` 单独负责。
  *
  * 动效只负责首次出现时把状态变化变得不突兀：一次、短、只动图形本身。
  * `motion="none"` 给搜索等频繁重挂载的空态使用，系统减弱动效时也直接
@@ -16,12 +16,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
+  Bell,
   CalendarDays,
+  CalendarRange,
   CheckCircle2,
   ClipboardList,
+  Folder,
+  Hourglass,
+  LayoutGrid,
   Leaf,
+  ListChecks,
+  Route,
   Search,
   StickyNote,
+  Sun,
+  Tags,
+  Trash2,
 } from 'lucide';
 import { HeytaIcon, type HeytaIconData } from '../icon/Icon.js';
 import { useHeytaTokens, useHeytaUiTheme, useHeytaUiLocale } from '../theme.js';
@@ -31,11 +41,21 @@ export type { StateIllustrationLocale } from './artwork.js';
 
 export type StateIllustrationVariant =
   | 'tasks'
-  | 'notes'
-  | 'habits'
+  | 'today'
+  | 'week'
+  | 'completed'
+  | 'quadrant'
+  | 'projects'
+  | 'tags'
+  | 'trash'
   | 'calendar'
+  | 'timeline'
+  | 'countdown'
+  | 'habits'
+  | 'notes'
   | 'search'
-  | 'complete';
+  | 'complete'
+  | 'notifications';
 
 export type StateIllustrationMotion = 'enter' | 'none';
 
@@ -58,11 +78,21 @@ export interface StateIllustrationProps {
 
 const ICONS: Record<StateIllustrationVariant, HeytaIconData> = {
   tasks: ClipboardList,
-  notes: StickyNote,
-  habits: Leaf,
+  today: Sun,
+  week: CalendarRange,
+  completed: ListChecks,
+  quadrant: LayoutGrid,
+  projects: Folder,
+  tags: Tags,
+  trash: Trash2,
   calendar: CalendarDays,
+  timeline: Route,
+  countdown: Hourglass,
+  habits: Leaf,
+  notes: StickyNote,
   search: Search,
   complete: CheckCircle2,
+  notifications: Bell,
 };
 
 function makeStyles(tokens: ReturnType<typeof useHeytaTokens>) {
@@ -267,6 +297,9 @@ export function StateIllustration({ variant, locale, motion = 'enter', size = 'i
     case 'calendar': scene = <CalendarScene styles={styles} tokens={tokens} />; break;
     case 'search': scene = <SearchScene styles={styles} tokens={tokens} />; break;
     case 'complete': scene = <CompleteScene styles={styles} tokens={tokens} />; break;
+    // 新 variant 的正式图未到位时 `selectStateArtwork` 会回退到现有图，正常不会走到这里；
+    // 仅当那张回退图也加载失败时，用一个中性的清单场景兜底（绝不空着）。
+    default: scene = <TaskScene styles={styles} />; break;
   }
 
   return (
