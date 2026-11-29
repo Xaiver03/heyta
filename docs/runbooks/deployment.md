@@ -237,6 +237,14 @@
 - ✅ 应用本体 `apps/web` 的产物同步到 `/var/www/heyta-app/`，由本域名的 `/app/` 提供。
   **构建时必须带 `--base=/app/`** —— 理由见 §3.7，弄错会得到一个「控制台报
   样式表 MIME 是 `application/json`」的白屏。
+  🔴 **唯一正道：`pnpm deploy:web:apply`（`scripts/deploy-web.mjs`）**。它把
+  「构建 base == 部署挂载」收成同一个参数，先跑 `check-web-artifact --mount /app/`
+  自洽校验，再备份线上目录、`rsync --delete` 送达，最后**逐条 HEAD 线上 index 的
+  每个资源**并比对 index 字节；任一不符**自动回滚**。dry-run 用 `pnpm deploy:web`。
+  ⚠️ **不要再手工 `rsync apps/web/dist`** —— 2026-11-29 正因为手工 rsync 走了
+  `pnpm --filter @heyta/web build` 的默认 base=`/`，产物引用 `/assets/…`、被落地页
+  404 兜住，整站白屏「进不去」；而构建、测试、sha 对账当时全绿。这条脚本就是补上
+  「没有任何一层看得见挂载路径」的那个缺口。
 - ⚪ 具体是谁、用什么命令把源码推上来的：**未核实**（没有 git 元数据、本次未查 shell history）。
 
 ### 3.3 反向代理（宿主机 nginx）

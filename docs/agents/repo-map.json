@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-11-29 01:44:00",
+ "generated_at": "2026-11-29 13:16:29",
  "root": "/Users/rocalight/Desktop/All in one Data/01_PROJECTS/heyta",
  "command": "python3 \"$CTX_KIT/bin/ctx\" map --root . --out docs/agents",
- "tree_hash": "b2a26141f641e5d9",
- "file_count": 12107,
- "total_bytes": 92806208,
+ "tree_hash": "d053d9aa884554f2",
+ "file_count": 12282,
+ "total_bytes": 94295258,
  "lang_counts": {
   "Shell": 231,
-  "JS": 522,
+  "JS": 583,
   "Python": 196,
-  "TS": 2180,
+  "TS": 2275,
   "C": 6375,
   "C#": 49,
   "Swift": 68,
-  "TSX": 575,
+  "TSX": 594,
   "Ruby": 1,
   "C++": 1907,
   "Kotlin": 3
@@ -21,14 +21,14 @@
  "dirs": [
   {
    "dir": "apps",
-   "files": 9566,
-   "bytes": 55025741,
+   "files": 9713,
+   "bytes": 56232971,
    "can_edit": "✅ 可改"
   },
   {
    "dir": "packages",
-   "files": 1015,
-   "bytes": 14961570,
+   "files": 1041,
+   "bytes": 15225431,
    "can_edit": "✅ 可改"
   },
   {
@@ -39,8 +39,8 @@
   },
   {
    "dir": "scripts",
-   "files": 385,
-   "bytes": 7396282,
+   "files": 386,
+   "bytes": 7408848,
    "can_edit": "✅ 可改"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "dir": "e2e",
-   "files": 234,
-   "bytes": 2723434,
+   "files": 235,
+   "bytes": 2728827,
    "can_edit": "✅ 可改"
   },
   {
@@ -105,6 +105,7 @@
   "apps/mobile/index.js",
   "apps/mobile/src/App.tsx",
   "apps/node-host/src/index.ts",
+  "apps/web/dist-types/main.js",
   "apps/web/src/App.tsx",
   "apps/web/src/components/hta/index.ts",
   "packages/ai/src/index.ts",
@@ -122,45 +123,44 @@
   "packages/shared-schema/src/migrations/index.ts",
   "packages/storage/src/index.ts",
   "packages/storage/src/indexeddb/index.ts",
-  "packages/storage/src/sqlite/index.ts",
-  "packages/sync-client/src/index.ts"
+  "packages/storage/src/sqlite/index.ts"
  ],
  "hubs": [
   {
    "file": "packages/domain/src/index.ts",
-   "imported_by": 501
+   "imported_by": 548
   },
   {
    "file": "packages/i18n/src/index.ts",
-   "imported_by": 477
+   "imported_by": 534
   },
   {
    "file": "packages/app-host/src/index.ts",
-   "imported_by": 307
+   "imported_by": 326
   },
   {
    "file": "packages/ui/src/index.ts",
-   "imported_by": 264
+   "imported_by": 297
   },
   {
    "file": "packages/design-system/src/index.ts",
-   "imported_by": 226
+   "imported_by": 249
   },
   {
    "file": "packages/sync-core/src/index.ts",
-   "imported_by": 217
+   "imported_by": 219
   },
   {
    "file": "packages/storage/src/index.ts",
-   "imported_by": 193
+   "imported_by": 196
   },
   {
    "file": "packages/shared-schema/src/index.ts",
-   "imported_by": 171
+   "imported_by": 176
   },
   {
    "file": "packages/op-log/src/index.ts",
-   "imported_by": 149
+   "imported_by": 152
   },
   {
    "file": "e2e/tests/helpers.ts",
@@ -172,7 +172,7 @@
   },
   {
    "file": "packages/ai/src/index.ts",
-   "imported_by": 77
+   "imported_by": 81
   },
   {
    "file": "server/src/logger.ts",
@@ -295,6 +295,9 @@
    "toggleMainWindow",
    "showToday",
    "createQuickAddWindow",
+   "positionResidentPanel",
+   "createResidentPanelWindow",
+   "toggleResidentPanel",
    "createSettingsWindow",
    "registerWebProtocol",
    "createWindow"
@@ -310,6 +313,9 @@
    "Root"
   ],
   "apps/node-host/src/index.ts": [],
+  "apps/web/dist-types/main.js": [
+   "renderFatal"
+  ],
   "apps/web/src/App.tsx": [
    "isSettingsSectionId",
    "resolveSettingsSection",
@@ -322,10 +328,11 @@
    "onKey",
    "onKey",
    "onKey",
+   "onKey",
+   "focus",
    "onKey"
   ],
   "apps/web/src/components/hta/index.ts": [],
-  "packages/app-host/src/connectors/index.ts": [],
-  "packages/inbound-core/src/index.ts": []
+  "packages/app-host/src/connectors/index.ts": []
  }
 }

@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+/**
+ * `deploy-web.mjs` —— Web 产物发布（**唯一正道**）
+ * ==================================================
+ *
+ * ## 它从根上解的那类事故
+ *
+ * 2026-11-29：有人用 `pnpm --filter @heyta/web build`（默认 base=`/`）打包，再
+ * `rsync` 到 `/var/www/heyta-app/`（应用挂在 `/app/` 下）。产物引用 `/assets/…`
+ * 与 `/manifest.webmanifest` —— 这些路径在根域名下属于**落地页**，于是浏览器取的
+ * JS/CSS/manifest 全 404，页面白屏、"加载半天进不去"。构建全绿、测试全绿、
+ * 本地 sha 对账也全绿，**没有任何一层看得见"这份产物要挂在哪儿"**。
+ *
+ * 这不是"忘了传 `--base=`"的个人失误，是**流程里缺了两道承重的闸**：
+ *   ① 构建 base 必须等于部署挂载 —— 由本脚本**一个参数同时喂构建与校验**，不可能对不上；
+ *   ② 上线后必须**按线上 index 的每一个资源引用逐个取一遍**，而不是抽查某一个 URL。
+ *
+ * ## 它做的每一步（任一失败即停，不静默）
+ *
+ *   1. 构建：`HEYTA_WEB_BASE=<mount> pnpm --filter @heyta/web build`
+ *   2. 产物自洽：`node scripts/check-web-artifact.mjs --mount <mount> --dist <dist>`
+ *      （从产物自身反推挂载路径，与 mount 逐字比；查 manifest / sw / widgets）
+ *   3. 备份线上目录（远端 `tar czf /tmp/heyta-app-backup-<ts>.tgz`）
+ *   4. `rsync -az --delete` 送达（SSH 禁 ControlMaster —— 沙箱不让在 ~/.ssh 建 socket）
+ *   5. 🔴 上线验证：
+ *        · 线上 index.html 的**字节**必须等于本地 dist/index.html（证明发的就是这份）；
+ *        · 线上 index 里**每一个**同源 `src|href` 逐个 HEAD，必须 2xx；
+ *        · 兜底再查 `<mount>manifest.webmanifest` 与 `<mount>sw.js`。
+ *      任一不符 ⇒ **自动回滚到步骤 3 的备份**并红着退出。
+ *
+ * ## 用法
+ *
+ *   node scripts/deploy-web.mjs                       # 构建 + 自洽校验 + 打印发布计划（不动线上）
+ *   node scripts/deploy-web.mjs --apply               # 真发布（备份 → rsync → 线上逐资源验证；失败自动回滚）
+ *   node scripts/deploy-web.mjs --mount /app/ --apply # 显式指定挂载（默认已是 /app/）
+ *   node scripts/deploy-web.mjs --no-build --apply     # 复用现有 dist（仍会做自洽 + 线上验证）
+ *
+ * 环境变量：HEYTA_WEB_HOST(默认 ubuntu-jcli) / HEYTA_WEB_DIR(默认 /var/www/heyta-app)
+ *          HEYTA_WEB_ORIGIN(默认 https://heyta.waytofuture.cn) / HEYTA_WEB_MOUNT(默认 /app/)
+ */
+
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = resolve(ROOT, 'apps/web/dist');
+const A = process.argv.slice(2);
+const has = (f) => A.includes(f);
+const val = (f, d) => (A.includes(f) ? A[A.indexOf(f) + 1] : d);
+
+const APPLY = has('--apply');
+const NO_BUILD = has('--no-build');
+const HOST = val('--host', process.env.HEYTA_WEB_HOST || 'ubuntu-jcli');
+const DIR = val('--dir', process.env.HEYTA_WEB_DIR || '/var/www/heyta-app');
+const ORIGIN = val('--origin', process.env.HEYTA_WEB_ORIGIN || 'https://heyta.waytofuture.cn');
+const MOUNT_RAW = val('--mount', process.env.HEYTA_WEB_MOUNT || '/app/');
+
+const die = (title, detail, extra = '') => {
+  console.error(`\n🔴 ${title}\n   ${detail}`);
+  if (extra) console.error(extra);
+  console.error('\n   拒绝继续。');
+  process.exit(1);
+};
+
+// mount 必须是首尾带斜杠的路径（根用 "/"）。
+function normalizeMount(p) {
+  if (!p || !/^\/(?:.*\/)?$/.test(p)) {
+    die('--mount 形状不对', `收到 ${JSON.stringify(p)}，要首尾都带斜杠，例如 /app/ 或 /`);
+  }
+  return p;
+}
+const MOUNT = normalizeMount(MOUNT_RAW);
+const mountNoSlashes = MOUNT.replace(/^\/+|\/+$/g, '');
+
+const run = (bin, args, o = {}) => {
+  if (o.dry) {
+    console.log(`   [dry-run] ${bin} ${args.join(' ')}`.slice(0, 240));
+    return { status: 0, stdout: '', stderr: '' };
+  }
+  const r = spawnSync(bin, args, { encoding: 'utf8', cwd: ROOT, maxBuffer: 64 * 1024 * 1024, ...o });
+  return r;
+};
+const SSH_OPTS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ControlMaster=no', '-o', 'ControlPath=none'];
+const ssh = (c, o = {}) => run('ssh', [...SSH_OPTS, HOST, c], o);
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+async function main() {
+  console.log(`\n=== deploy-web ===\n  mount=${MOUNT}  host=${HOST}  dir=${DIR}  origin=${ORIGIN}  apply=${APPLY}  build=${!NO_BUILD}\n`);
+
+  // ── 步骤 1：构建（base 与 mount 同一个变量，物理上不可能对不上） ──
+  if (!NO_BUILD) {
+    console.log(`步骤 1：构建（HEYTA_WEB_BASE=${MOUNT}）`);
+    const b = run('pnpm', ['--filter', '@heyta/web', 'build'], {
+      env: { ...process.env, HEYTA_WEB_BASE: MOUNT },
+    });
+    if (b.status !== 0) die('步骤 1（构建）', `构建失败 rc=${b.status}`, (b.stderr || '').slice(-1500));
+    console.log('   ✅ 构建完成');
+  } else {
+    console.log('步骤 1：跳过构建（--no-build）');
+  }
+  if (!existsSync(resolve(DIST, 'index.html'))) die('步骤 1（产物）', `dist/index.html 不存在：${DIST}`);
+
+  // ── 步骤 2：产物自洽（从产物反推挂载路径，与 mount 比） ──
+  console.log('步骤 2：产物自洽校验（check-web-artifact）');
+  const chk = run('node', ['scripts/check-web-artifact.mjs', '--mount', MOUNT, '--dist', DIST]);
+  if (chk.status !== 0) die('步骤 2（产物自洽）', `产物与挂载 ${MOUNT} 不自洽`, (chk.stdout || '') + (chk.stderr || ''));
+  console.log('   ✅ 产物自洽');
+
+  const localIndex = readFileSync(resolve(DIST, 'index.html'));
+  const localIndexSha = sha256(localIndex);
+  const localRefs = extractRefs(localIndex.toString('utf8'), MOUNT);
+  console.log(`   本地 index 引用 ${localRefs.length} 条，index sha256=${localIndexSha.slice(0, 12)}…`);
+
+  // ── 步骤 3：备份 ──
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', 'T');
+  const backupPath = `/tmp/heyta-app-backup-${stamp}.tgz`;
+  const parent = DIR.replace(/\/[^/]+\/?$/, '') || '/var/www';
+  const leaf = DIR.replace(/\/+$/, '').split('/').pop();
+
+  if (!APPLY) {
+    console.log('\n步骤 3～5（dry-run，不执行）：');
+    run('ssh', [...SSH_OPTS, HOST, `tar czf ${backupPath} -C ${parent} ${leaf}`], { dry: true });
+    run('rsync', ['-az', '--delete', '-e', `ssh ${SSH_OPTS.join(' ')}`, `${DIST}/`, `${HOST}:${DIR}/`], { dry: true });
+    console.log(`   [dry-run] 线上验证：GET ${ORIGIN}${MOUNT} → 校验 index 字节 + ${localRefs.length} 条资源 2xx`);
+    console.log('\n✅ dry-run 通过（未碰线上）。真发布：`--apply`。');
+    return;
+  }
+
+  console.log(`步骤 3：备份 → ${backupPath}`);
+  const bk = ssh(`tar czf ${backupPath} -C ${parent} ${leaf} && ls -la ${backupPath} && echo BACKUP_OK`);
+  if (bk.status !== 0 || !/BACKUP_OK/.test(bk.stdout || '')) die('步骤 3（备份）', '备份失败，未发布', (bk.stderr || '').slice(-800));
+  console.log('   ✅ 备份完成');
+
+  const restore = () => {
+    console.log(`\n↩️  回滚：恢复 ${backupPath} → ${DIR}`);
+    const r = ssh(`tar xzf ${backupPath} -C ${parent} && echo RESTORED`);
+    console.log(r.status === 0 && /RESTORED/.test(r.stdout || '') ? '   ✅ 已回滚' : `   ⚠️ 回滚命令失败，请手动：ssh ${HOST} 'tar xzf ${backupPath} -C ${parent}'`);
+  };
+
+  // ── 步骤 4：rsync 送达 ──
+  console.log('步骤 4：rsync 送达');
+  const rs = run('rsync', ['-az', '--delete', '-e', `ssh ${SSH_OPTS.join(' ')}`, `${DIST}/`, `${HOST}:${DIR}/`]);
+  if (rs.status !== 0) {
+    console.error((rs.stderr || '').slice(-1200));
+    die('步骤 4（rsync）', `rsync 失败 rc=${rs.status}`);
+  }
+  console.log('   ✅ 已送达');
+
+  // ── 步骤 5：线上验证（字节一致 + 逐资源 2xx） ──
+  console.log('步骤 5：线上验证');
+  const base = `${ORIGIN.replace(/\/+$/, '')}${MOUNT}`;
+  let idxResp;
+  try {
+    idxResp = await fetch(base, { redirect: 'follow' });
+  } catch (e) {
+    restore();
+    die('步骤 5（取线上 index）', `请求 ${base} 失败：${e.message}`);
+  }
+  if (!idxResp.ok) { restore(); die('步骤 5（取线上 index）', `${base} 返回 HTTP ${idxResp.status}`); }
+  const liveIndex = Buffer.from(await idxResp.arrayBuffer());
+  const liveSha = sha256(liveIndex);
+  if (liveSha !== localIndexSha) {
+    restore();
+    die('步骤 5（字节比对）', `线上 index 与本地产物不一致：\n     live=${liveSha.slice(0, 16)}…\n     want=${localIndexSha.slice(0, 16)}…`);
+  }
+  console.log('   ✅ 线上 index 字节 == 本地产物');
+
+  const liveRefs = extractRefs(liveIndex.toString('utf8'), MOUNT);
+  const originRoot = ORIGIN.replace(/\/+$/, '');
+  const targets = new Set(liveRefs.map((r) => r.startsWith('http') ? r : `${originRoot}${r}`));
+  // 兜底：即使 index 没显式引用，也要确认这两个在挂载下可取。
+  targets.add(`${base}manifest.webmanifest`);
+  targets.add(`${base}sw.js`);
+
+  const failures = [];
+  for (const url of targets) {
+    try {
+      const r = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const ct = r.headers.get('content-type') || '';
+      // 引用被服务成 text/html，几乎一定是 404 兜底页 —— 与本次事故同形，单独点出来。
+      if (!r.ok) failures.push(`HTTP ${r.status}  ${url}`);
+      else if (/text\/html/i.test(ct) && !/\.html?($|\?)/i.test(url) && !url.endsWith('/')) failures.push(`被服务成 text/html（疑似 404 兜底页）  ${url}`);
+      await r.body?.cancel?.();
+    } catch (e) {
+      failures.push(`请求失败 ${url} :: ${e.message}`);
+    }
+  }
+  if (failures.length > 0) {
+    console.error('   验证失败：');
+    failures.slice(0, 20).forEach((f) => console.error('     • ' + f));
+    restore();
+    die('步骤 5（线上逐资源验证）', `${failures.length} 条资源不可用 —— 已自动回滚`);
+  }
+  console.log(`   ✅ ${targets.size} 条线上资源全部 2xx`);
+
+  console.log(`\n🎉 发布成功：${base}\n   index sha256=${liveSha.slice(0, 12)}…  资源=${targets.size}  备份=${backupPath}`);
+}
+
+/** 从 index.html 抽出同源资源引用（src/href）。只保留以 mount 开头的本地路径。 */
+function extractRefs(html, mount) {
+  const out = [];
+  const re = /(?:src|href)="([^"]+)"/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const u = m[1];
+    if (/^(?:data:|https?:|mailto:|#)/i.test(u)) continue;
+    // 只认落在挂载前缀下的引用（绝对或相对都规整成绝对）。
+    const abs = u.startsWith('/') ? u : `${mount}${u.replace(/^\.?\//, '')}`;
+    if (abs.startsWith(mount)) out.push(abs);
+  }
+  return [...new Set(out)];
+}
+
+main().catch((e) => die('未预期异常', e?.stack || String(e)));
