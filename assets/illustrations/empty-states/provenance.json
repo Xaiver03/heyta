@@ -1,33 +1,114 @@
 {
-  "what": "六类空态插画（任务 tasks / 便签 notes / 习惯 habits / 日历·时间线 calendar / 搜索 search / 完成 complete），用作共享 StateIllustration 的离线运行时资源。",
-  "why": "产品负责人 2026-11-29：空态应当是符合 heyta 画风的插画（纸感手绘漫画），并且插画尺寸要随页面自适应，不能固定一个 64px 的小图标让整页显空。此前 commit 6d099ecc（'空状态统一灰底'，2026-11-22）把原先六张互不相同的 128px 插画替换成了同一张 220px 灰底占位图，界面退化成一个小灰块——本次按同一画风重做。",
-  "generator": "MOSS 文生图（本地 ComfyUI）",
-  "model": "moss_image_sft_int8_convrot.safetensors",
-  "route": "本机 ComfyUI http://127.0.0.1:8188，工作流 /Volumes/RocaSSD/comfyui/workflows/moss_api_test.json；逐张 768x768。",
+  "what": "16 类空态插画，按打开的 tab / 任务筛选一图一语境，供共享 StateIllustration 作为离线运行时资源。",
+  "why": "产品负责人 2026-11-29：不同 tab 的空态应显示不同插画（此前 6 张 variant 被多 tab 复用，回收站/收集箱等同图）。",
+  "generator": "Gemini（用户侧生成，2026-11-29）",
   "generatedAt": "2026-11-29",
-  "style": "纸感手绘漫画：暖白纸底、细墨线、平涂、锁定色板；应用面一律画成抽象圆角卡与空白短横线，不画真实 UI、无文字/数字/logo。",
+  "source": "raw 原图为 2048x2048 JPEG，保留在 .local/gemini-process/raw/（不入库）；提示词见 prompts-v2/ 与 PROMPTS-v2.md。",
+  "style": "纸感手绘漫画：暖白纸底、细墨线、平涂、锁定色板；应用面画成抽象圆角卡与空白短横线，无文字/数字/logo。",
   "palette": "纸 #FAF7F1 · 墨 #1F2937 · 靛蓝 #2563EB · 暖橙 #E8833A · 雾灰蓝 #94A3B8 · 暖砂 #E4D8C3",
-  "postProcess": "去纸底为透明（从边缘 flood 近白/低彩度像素）→ 裁到内容包围盒 → 方形留白 8% → 缩放 224 → 轻度中值滤波（3）压纸纹、降体积。",
-  "runtimeEmbodiment": "处理后的 PNG 以 base64 data URI 写入 packages/ui/src/empty-state/state-artwork.generated.json；单份存储，zh-CN 与 en 共享同一对象引用（StateIllustration.artwork.ts）。",
+  "postProcess": "去纸底为透明（边缘 flood 近白/低彩度）→ 裁内容包围盒 → 方形留白 8% → 缩放 224 → 中值滤波(3) 降噪；base64 内嵌进 packages/ui/src/empty-state/state-artwork.generated.json（单份存储，zh-CN/en 共享）。",
+  "mapping": [
+    {
+      "variant": "countdown",
+      "context": "倒数纪念日",
+      "geminiImage": "#1"
+    },
+    {
+      "variant": "habits",
+      "context": "习惯",
+      "geminiImage": "#2"
+    },
+    {
+      "variant": "notes",
+      "context": "便签",
+      "geminiImage": "#3"
+    },
+    {
+      "variant": "search",
+      "context": "搜索（无结果）",
+      "geminiImage": "#4"
+    },
+    {
+      "variant": "complete",
+      "context": "完成 / 激励（TodayProgressCard / 登录会话）",
+      "geminiImage": "#5"
+    },
+    {
+      "variant": "notifications",
+      "context": "通知中心",
+      "geminiImage": "#6"
+    },
+    {
+      "variant": "timeline",
+      "context": "时间线（含甘特）",
+      "geminiImage": "#7"
+    },
+    {
+      "variant": "tasks",
+      "context": "收集箱 / 全部任务",
+      "geminiImage": "#8"
+    },
+    {
+      "variant": "week",
+      "context": "最近 7 天",
+      "geminiImage": "#9"
+    },
+    {
+      "variant": "completed",
+      "context": "已完成",
+      "geminiImage": "#10"
+    },
+    {
+      "variant": "quadrant",
+      "context": "四象限",
+      "geminiImage": "#11"
+    },
+    {
+      "variant": "projects",
+      "context": "清单 / 项目",
+      "geminiImage": "#12"
+    },
+    {
+      "variant": "tags",
+      "context": "标签",
+      "geminiImage": "#13"
+    },
+    {
+      "variant": "trash",
+      "context": "回收站",
+      "geminiImage": "#14"
+    },
+    {
+      "variant": "calendar",
+      "context": "日历",
+      "geminiImage": "#15"
+    },
+    {
+      "variant": "today",
+      "context": "今天",
+      "geminiImage": "#16"
+    }
+  ],
   "runtimeFiles": [
-    "runtime/tasks.png",
-    "runtime/notes.png",
-    "runtime/habits.png",
-    "runtime/calendar.png",
-    "runtime/search.png",
-    "runtime/complete.png"
+    "countdown.png",
+    "habits.png",
+    "notes.png",
+    "search.png",
+    "complete.png",
+    "notifications.png",
+    "timeline.png",
+    "tasks.png",
+    "week.png",
+    "completed.png",
+    "quadrant.png",
+    "projects.png",
+    "tags.png",
+    "trash.png",
+    "calendar.png",
+    "today.png"
   ],
-  "prompts": [
-    "prompt-tasks.txt",
-    "prompt-notes.txt",
-    "prompt-habits.txt",
-    "prompt-calendar.txt",
-    "prompt-search.txt",
-    "prompt-complete.txt"
-  ],
-  "rawOriginals": "768x768 原图不入库，保留在 .local/empty-state-art/raw/，可由上面六个提示词原样重生成。",
-  "notes": "habits 首轮出图把『周一~周五』写进格子、calendar 首轮出图带日期数字 1-4，均违反『无文字/无数字』的硬约束，已按同一画风重生成 v2（无文字无数字）；对应的提示词即本目录 prompt-habits.txt / prompt-calendar.txt。其余四张首轮即达标。",
-  "license": "由本项目以自有本机模型生成，随本仓库 MIT 分发；不含任何第三方素材。",
+  "notes": "16 张均由同一画风契约生成；日历格子为空格无数字；各图逐张核过。原 6 张 MOSS 版（2026-11-29 早）已被本批替换。",
+  "license": "由本项目自有账号生成，随本仓库 MIT 分发；不含第三方素材。",
   "consumers": [
     "packages/ui/src/empty-state/StateIllustration.tsx",
     "apps/web/src/features/shell/EmptyState.tsx"

@@ -93,7 +93,9 @@ async function main() {
   // ── 步骤 1：构建（base 与 mount 同一个变量，物理上不可能对不上） ──
   if (!NO_BUILD) {
     console.log(`步骤 1：构建（HEYTA_WEB_BASE=${MOUNT}）`);
-    const b = run('pnpm', ['--filter', '@heyta/web', 'build'], {
+    // 用 `@heyta/web...`（含工作区依赖）一起构建：确保 @heyta/ui 等依赖的 dist 也是新产物，
+    // 避免"web 产物新、ui dist 旧"这类静默错配。
+    const b = run('pnpm', ['--filter', '@heyta/web...', 'build'], {
       env: { ...process.env, HEYTA_WEB_BASE: MOUNT },
     });
     if (b.status !== 0) die('步骤 1（构建）', `构建失败 rc=${b.status}`, (b.stderr || '').slice(-1500));
