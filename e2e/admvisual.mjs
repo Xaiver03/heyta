@@ -11,8 +11,8 @@ const j=(o)=>r=>r.fulfill({status:200,contentType:'application/json',body:JSON.s
 await page.route('**/api/admin/**',j({items:[],total:0,limit:20,offset:0}));
 await page.route('**/api/auth/central/config',j({mode:'local'}));
 await page.route('**/api/admin/overview',j(OV));
-await page.route('**/api/admin/users/*',j(DET));
 await page.route('**/api/admin/users**',j(U));
+await page.route('**/api/admin/users/*',j(DET));
 const B='http://localhost:4174';
 let ok=false;
 for (const p of ['/app/admin','/admin']) { try { const resp=await page.goto(B+p,{waitUntil:'domcontentloaded'}); if(resp&&resp.status()<400){ok=true;break;} } catch(e){} }

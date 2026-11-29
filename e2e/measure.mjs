@@ -1,0 +1,22 @@
+import { chromium } from '@playwright/test';
+const OV={users:{total:1,verified:1,admins:1,locked:1},subscriptions:{total:0,active:0,entitledStatuses:[],byStatus:[]},orders:{total:0,byStatus:[],paidByCurrency:[]},coupons:{total:0,enabled:0,settledRedemptions:0},invites:{codes:0,codesDisabled:0,referrals:0,referralsActivated:0,referralsRewarded:0}};
+const U={items:[{id:15,email:'xavierlight@163.com',isVerified:true,isAdmin:false,locked:true,lockedUntil:null,createdAt:1728000000000,storageUsedBytes:2048,storageQuotaBytes:104857600}],total:1,limit:20,offset:0};
+const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1440,height:900},locale:'zh-CN'}); const page=await ctx.newPage();
+await page.addInitScript(()=>{ window.__ADMIN_DEV__={baseUrl:'http://localhost:4174'}; });
+const j=(o)=>r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o)});
+await page.route('**/api/admin/**',j({items:[],total:0,limit:20,offset:0}));
+await page.route('**/api/auth/central/config',j({mode:'local'}));
+await page.route('**/api/admin/overview',j(OV));
+await page.route('**/api/admin/users**',j(U));
+await page.goto('http://localhost:4174/app/admin',{waitUntil:'domcontentloaded'});
+await page.getByTestId('privacy-consent-accept').click({timeout:5000}).catch(()=>{});
+await page.waitForTimeout(1800);
+await page.getByRole('button',{name:'用户'}).first().click({timeout:4000}).catch(()=>{});
+await page.waitForTimeout(1200);
+const out=await page.evaluate(()=>{
+  const pick=(sel)=>{const el=document.querySelector(sel);if(!el)return null;const s=getComputedStyle(el);const r=el.getBoundingClientRect();return {color:s.color,bg:s.backgroundColor,border:s.borderTopColor,height:Math.round(r.height),w:Math.round(r.width)};};
+  const badges=[...document.querySelectorAll('[class*=badge],[class*=status]')].slice(0,4).map(el=>{const s=getComputedStyle(el);return {cls:el.className,color:s.color,bg:s.backgroundColor};});
+  return {navItem:pick('.ht-settings__console-navItem'), btn:pick('.hta-btn'), search:pick('.hta-toolbar__search')||pick('input'), badges};
+});
+console.log(JSON.stringify(out));
+await b.close();
