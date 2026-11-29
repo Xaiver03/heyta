@@ -62,9 +62,6 @@
 .ht-sheet__command-group {
   padding: var(--ht-space-2) var(--ht-space-3) var(--ht-space-1);
   color: var(--ht-color-foreground-subtle);
-  font-size: var(--ht-font-size-2xs);
-  font-weight: var(--ht-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -131,9 +128,6 @@
 .ht-sheet__command-scope-title {
   margin: 0 0 var(--ht-space-2);
   color: var(--ht-color-foreground-subtle);
-  font-size: var(--ht-font-size-2xs);
-  font-weight: var(--ht-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 

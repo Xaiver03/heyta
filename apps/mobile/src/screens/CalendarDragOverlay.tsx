@@ -21,7 +21,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useTokens } from '../theme';
+import type { HeytaNativeTokens } from '@heyta/design-system';
 import { Text } from '../ui/kit';
 
 import {
@@ -49,6 +49,8 @@ export interface DraggableTaskRowProps {
 export interface MobileCalendarDragOptions {
   /** 关掉后行退化为普通 View（不触发长按）。 */
   readonly enabled: boolean;
+  /** 宿主（在 HeytaUiProvider 之内）的 token 表；本模块不再自己 useTokens()。 */
+  readonly tokens: HeytaNativeTokens;
   /** 松手命中有效日期格时回调，宿主负责真正改期。 */
   readonly onReschedule: (taskId: string, targetDate: string) => void;
   /** 未进入拖拽的轻点落在某日期格时回调（可选，用于快速选日）。 */
@@ -67,6 +69,7 @@ interface DayCellWrapperProps {
   readonly date: string;
   readonly highlighted: boolean;
   readonly onLayoutRect: (date: string, rect: DayCellRect) => void;
+  readonly tokens: HeytaNativeTokens;
   readonly children: React.ReactNode;
 }
 
@@ -75,9 +78,10 @@ function DayCellWrapper({
   date,
   highlighted,
   onLayoutRect,
+  tokens,
   children,
 }: DayCellWrapperProps): React.JSX.Element {
-  const t = useTokens();
+  const t = tokens;
   const viewRef = useRef<View>(null);
   const styles = useMemo(
     () =>
@@ -116,8 +120,9 @@ export function useMobileCalendarDrag({
   enabled,
   onReschedule,
   onTapDay,
+  tokens,
 }: MobileCalendarDragOptions): MobileCalendarDragResult {
-  const t = useTokens();
+  const t = tokens;
 
   const [draggingTask, setDraggingTask] = useState<DraggingTask | null>(null);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
@@ -142,11 +147,12 @@ export function useMobileCalendarDrag({
         date={date}
         highlighted={hoveredDate === date}
         onLayoutRect={registerRect}
+        tokens={t}
       >
         {node}
       </DayCellWrapper>
     ),
-    [hoveredDate, registerRect],
+    [hoveredDate, registerRect, t],
   );
 
   // DraggableTaskRow 的组件身份保持稳定（依赖稳定），避免拖拽中重挂载。

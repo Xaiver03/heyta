@@ -170,7 +170,7 @@ export function CommandPalette(props: CommandPaletteProps): React.JSX.Element | 
     if (command.group !== lastGroup) {
       lastGroup = command.group;
       rows.push(
-        <li key={`group-${command.group}`} role="presentation" className="ht-sheet__command-group">
+        <li key={`group-${command.group}`} role="presentation" className="ht-sheet__command-group ht-type-badge">
           {labels.groupLabels[command.group] ?? command.group}
         </li>,
       );
@@ -255,7 +255,7 @@ export function CommandPalette(props: CommandPaletteProps): React.JSX.Element | 
                 if (items.length === 0) return null;
                 return (
                   <section key={scope} className="ht-sheet__command-scope">
-                    <h3 className="ht-sheet__command-scope-title">{labels.scopeLabels[scope]}</h3>
+                    <h3 className="ht-sheet__command-scope-title ht-type-badge">{labels.scopeLabels[scope]}</h3>
                     <ul className="ht-sheet__command-scope-list">
                       {items.map((entry) => (
                         <li key={entry.id} className="ht-sheet__command-shortcut-row">

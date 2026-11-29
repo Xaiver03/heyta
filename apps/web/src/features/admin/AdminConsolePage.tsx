@@ -123,7 +123,7 @@ export function AdminConsolePage(): React.JSX.Element {
             {ADMIN_NAV_GROUPS.map((group) => (
               <Fragment key={group.id}>
                 {group.headerKey !== undefined && (
-                  <p className="ht-settings__console-navGroup">{t(group.headerKey)}</p>
+                  <p className="ht-settings__console-navGroup ht-type-badge">{t(group.headerKey)}</p>
                 )}
                 {group.entries.map((entry) => {
                   const Icon = entry.icon;

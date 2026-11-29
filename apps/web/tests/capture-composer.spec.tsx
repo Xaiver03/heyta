@@ -453,7 +453,7 @@ describe('③ 标签（tags）：面板里有标签 chip、选中后提交带 ta
       t1!.click();
     });
     act(() => {
-      submit(el).click();
+      pressEnter(el);
     });
     expect(addTask).toHaveBeenCalledTimes(1);
     const [, over] = addTask.mock.calls[0] as unknown as [string, Record<string, unknown>];
@@ -474,7 +474,7 @@ describe('S6 提醒（reminderEnabled）：有截止日时出现提醒 chip，�
       m30!.click();
     });
     act(() => {
-      submit(el).click();
+      pressEnter(el);
     });
     expect(addTask).toHaveBeenCalledTimes(1);
     const [, over] = addTask.mock.calls[0] as unknown as [string, Record<string, unknown>];

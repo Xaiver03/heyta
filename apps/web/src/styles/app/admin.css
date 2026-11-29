@@ -475,8 +475,6 @@
   padding-inline: var(--ht-space-3);
   color: var(--ht-color-foreground-subtle);
   font-family: var(--ht-font-sans);
-  font-size: var(--ht-font-size-2xs);
-  font-weight: var(--ht-font-weight-semibold);
   text-transform: uppercase;
 }
 

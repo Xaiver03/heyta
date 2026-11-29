@@ -564,3 +564,13 @@
 .ht-material__row-slot:has(> .ht-material__row-pop) {
   block-size: auto;
 }
+
+/*
+ * 回收站空态的垂直居中。
+ * 上面那组"直接子节点只有一个空态"的规则够不到它 —— 回收站多了一层
+ * `trash-board` 根节点和一层 `section.ht-trash`，空态不是 `.ht-content` 的直接子。
+ * 这里按 `.ht-trash` 这个直接子块整块居中（只在它含空态时生效；有内容时正常流）。
+ */
+.ht-content > .ht-trash:has([data-ht-empty-state]) {
+  margin-block: auto;
+}
