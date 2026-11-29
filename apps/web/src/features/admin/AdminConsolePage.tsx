@@ -57,7 +57,7 @@
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 import { ArrowLeft, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { AdminPanel } from './AdminPanel.js';
 import { ADMIN_NAV_GROUPS } from './nav.js';
@@ -96,7 +96,7 @@ export function AdminConsolePage(): React.JSX.Element {
   return (
     <div className="ht-settings__console" data-testid="admin-console">
       <header className="ht-settings__console-bar">
-        <h1 className="ht-settings__console-title ht-type-screen-title">
+        <h1 className="ht-settings__console-title ht-type-headline">
           <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" /> {t('web.admin.console.title')}
         </h1>
         <div className="ht-settings__console-barActions">
@@ -120,31 +120,25 @@ export function AdminConsolePage(): React.JSX.Element {
         {/* 🔴 分区导航只对管理员画（ADR-0078 D4）。非管理员看到的是下面的原因块。 */}
         {access === 'admin' && (
           <nav className="ht-settings__console-nav" aria-label={t('web.admin.console.navLabel')}>
-            {ADMIN_NAV_GROUPS.map((group) => (
-              <Fragment key={group.id}>
-                {group.headerKey !== undefined && (
-                  <p className="ht-settings__console-navGroup ht-type-badge">{t(group.headerKey)}</p>
-                )}
-                {group.entries.map((entry) => {
-                  const Icon = entry.icon;
-                  const current = store.activeTab === entry.key;
-                  return (
-                    <button
-                      key={entry.key}
-                      type="button"
-                      className={`ht-settings__console-navItem${
-                        current ? ' ht-settings__console-navItem--current' : ''
-                      }`}
-                      aria-current={current ? 'page' : undefined}
-                      onClick={() => store.setActiveTab(entry.key)}
-                    >
-                      <Icon size={ICON_SIZE.xs} aria-hidden="true" />
-                      {t(entry.labelKey)}
-                    </button>
-                  );
-                })}
-              </Fragment>
-            ))}
+            {ADMIN_NAV_GROUPS.map((group) => {
+              const Icon = group.icon;
+              const current = group.entries.some((e) => e.key === store.activeTab);
+              const first = group.entries[0];
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  className={`ht-settings__console-navItem${current ? ' ht-settings__console-navItem--current' : ''}`}
+                  aria-current={current ? 'page' : undefined}
+                  onClick={() => {
+                    if (first !== undefined) store.setActiveTab(first.key);
+                  }}
+                >
+                  <Icon size={ICON_SIZE.xs} aria-hidden="true" />
+                  {t(group.labelKey)}
+                </button>
+              );
+            })}
           </nav>
         )}
 

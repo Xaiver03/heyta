@@ -12,8 +12,8 @@ import { formatMoney } from './shared.js';
  * 🔴 这里一个数都不算：全部来自 `GET /api/admin/overview`（`AdminOverview`）。
  * 纯只读页 —— 没有任何写操作。
  *
- * 布局：每个域是一段 `ht-settings__admin-revenueGroup`（`display:flex;
- * flex-direction:column; gap`）纵向分组容器，组标题走 `ht-settings__admin-h5`，
+ * 布局：每个域是一段 `hta-group`（`display:flex;
+ * flex-direction:column; gap`）纵向分组容器，组标题走 `hta-group__title`，
  * 指标卡走共享 `MetricGrid` + `StatCard`。本仓没有通用的「纵向栈」类，分组容器
  * 只能复用既有分组类 —— 不在 features 里写内联样式，也不在此单文件改动范围内新增 CSS。
  */
@@ -31,8 +31,8 @@ export function OverviewSection({
   return (
     <div data-testid="admin-overview">
       {/* 用户 */}
-      <section className="ht-settings__admin-revenueGroup">
-        <h5 className="ht-settings__admin-h5">{t('web.admin.tab.users')}</h5>
+      <section className="hta-group">
+        <h5 className="hta-group__title">{t('web.admin.tab.users')}</h5>
         <MetricGrid>
           <StatCard label={t('web.admin.overview.users.total')} value={users.total} />
           <StatCard label={t('web.admin.overview.users.verified')} value={users.verified} />
@@ -42,15 +42,14 @@ export function OverviewSection({
       </section>
 
       {/* 订阅 */}
-      <section className="ht-settings__admin-revenueGroup">
-        <h5 className="ht-settings__admin-h5">{t('web.admin.tab.subscriptions')}</h5>
+      <section className="hta-group">
+        <h5 className="hta-group__title">{t('web.admin.tab.subscriptions')}</h5>
         <MetricGrid>
           <StatCard label={t('web.admin.overview.subs.total')} value={subscriptions.total} />
           <StatCard label={t('web.admin.overview.subs.active')} value={subscriptions.active} />
         </MetricGrid>
         {subscriptions.byStatus.length === 0 ? null : (
           <>
-            <p className="ht-settings__hint">{t('web.admin.overview.byStatus')}</p>
             <MetricGrid>
               {subscriptions.byStatus.map((row) => (
                 <StatCard
@@ -65,14 +64,13 @@ export function OverviewSection({
       </section>
 
       {/* 订单 */}
-      <section className="ht-settings__admin-revenueGroup">
-        <h5 className="ht-settings__admin-h5">{t('web.admin.tab.orders')}</h5>
+      <section className="hta-group">
+        <h5 className="hta-group__title">{t('web.admin.tab.orders')}</h5>
         <MetricGrid>
           <StatCard label={t('web.admin.overview.orders.total')} value={orders.total} />
         </MetricGrid>
         {orders.byStatus.length === 0 ? null : (
           <>
-            <p className="ht-settings__hint">{t('web.admin.overview.byStatus')}</p>
             <MetricGrid>
               {orders.byStatus.map((row) => (
                 <StatCard key={row.status} label={row.status} value={row.count} />
@@ -82,7 +80,6 @@ export function OverviewSection({
         )}
         {orders.paidByCurrency.length === 0 ? null : (
           <>
-            <p className="ht-settings__hint">{t('web.admin.overview.paidByCurrency')}</p>
             <MetricGrid>
               {orders.paidByCurrency.map((row) => (
                 <StatCard
@@ -97,8 +94,8 @@ export function OverviewSection({
       </section>
 
       {/* 优惠码 */}
-      <section className="ht-settings__admin-revenueGroup">
-        <h5 className="ht-settings__admin-h5">{t('web.admin.tab.coupons')}</h5>
+      <section className="hta-group">
+        <h5 className="hta-group__title">{t('web.admin.tab.coupons')}</h5>
         <MetricGrid>
           <StatCard label={t('web.admin.overview.coupons.total')} value={coupons.total} />
           <StatCard label={t('web.admin.overview.coupons.enabled')} value={coupons.enabled} />
@@ -110,8 +107,8 @@ export function OverviewSection({
       </section>
 
       {/* 邀请 */}
-      <section className="ht-settings__admin-revenueGroup">
-        <h5 className="ht-settings__admin-h5">{t('web.admin.tab.invites')}</h5>
+      <section className="hta-group">
+        <h5 className="hta-group__title">{t('web.admin.tab.invites')}</h5>
         <MetricGrid>
           <StatCard label={t('web.admin.overview.invites.codes')} value={invites.codes} />
           <StatCard

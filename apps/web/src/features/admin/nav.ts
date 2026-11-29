@@ -70,14 +70,19 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
 
 export interface AdminNavGroup {
   id: AdminNavGroupId;
+  /** 组级文案键（侧栏这一条的文字）。 */
+  labelKey: MessageKey;
+  /** 组级图标（侧栏这一条）。 */
+  icon: LucideIcon;
+  /** 兼容旧 headerKey（设置页横向 tab 分组用，可缺省）。 */
   headerKey?: MessageKey;
   entries: readonly AdminNavEntry[];
 }
 
 export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
-  { id: 'console', entries: ADMIN_TABS.filter((e) => e.group === 'console') },
-  { id: 'users', entries: ADMIN_TABS.filter((e) => e.group === 'users') },
-  { id: 'revenue', headerKey: 'web.admin.nav.revenue', entries: ADMIN_TABS.filter((e) => e.group === 'revenue') },
-  { id: 'content', headerKey: 'web.admin.nav.content', entries: ADMIN_TABS.filter((e) => e.group === 'content') },
-  { id: 'system', headerKey: 'web.admin.nav.system', entries: ADMIN_TABS.filter((e) => e.group === 'system') },
+  { id: 'console', labelKey: 'web.admin.tab.overview', icon: LayoutDashboard, entries: ADMIN_TABS.filter((e) => e.group === 'console') },
+  { id: 'users', labelKey: 'web.admin.tab.users', icon: Users, entries: ADMIN_TABS.filter((e) => e.group === 'users') },
+  { id: 'revenue', labelKey: 'web.admin.nav.revenue', icon: CreditCard, entries: ADMIN_TABS.filter((e) => e.group === 'revenue') },
+  { id: 'content', labelKey: 'web.admin.nav.content', icon: Megaphone, entries: ADMIN_TABS.filter((e) => e.group === 'content') },
+  { id: 'system', labelKey: 'web.admin.nav.system', icon: CalendarDays, entries: ADMIN_TABS.filter((e) => e.group === 'system') },
 ];

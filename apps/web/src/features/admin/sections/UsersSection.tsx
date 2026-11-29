@@ -278,67 +278,44 @@ export function UsersSection({
             </div>
           }
         >
-          <p className="ht-settings__hint">
-            {t('web.admin.grant.user')}: {detail.user.id} · {t('web.admin.user.created')}:{' '}
-            {formatTime(detail.user.createdAt)} · {t('web.admin.user.storage')}:{' '}
-            {formatBytes(detail.user.storageUsedBytes)} /{' '}
-            {formatBytes(detail.user.storageQuotaBytes)} · {t('web.admin.user.failedLogins')}:{' '}
-            {detail.user.failedLoginAttempts}
-          </p>
-          <p className="ht-settings__hint">
-            {t('web.admin.user.passkeys')}: {detail.counts.passkeys} ·{' '}
-            {t('web.admin.user.operations')}: {detail.counts.operations} ·{' '}
-            {t('web.inbox.tab.notifications')}: {detail.counts.notifications} ·{' '}
-            {t('web.admin.user.devices')}: {detail.devices.length}
-          </p>
+          <dl className="hta-kv">
+            <div className="hta-kv__row"><dt>{t('web.admin.grant.user')}</dt><dd className="hta-mono ht-type-row-meta">{detail.user.id}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.created')}</dt><dd>{formatTime(detail.user.createdAt)}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.storage')}</dt><dd>{formatBytes(detail.user.storageUsedBytes)} / {formatBytes(detail.user.storageQuotaBytes)}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.failedLogins')}</dt><dd>{detail.user.failedLoginAttempts}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.passkeys')}</dt><dd>{detail.counts.passkeys}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.operations')}</dt><dd>{detail.counts.operations}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.inbox.tab.notifications')}</dt><dd>{detail.counts.notifications}</dd></div>
+            <div className="hta-kv__row"><dt>{t('web.admin.user.devices')}</dt><dd>{detail.devices.length}</dd></div>
+          </dl>
 
-          {/* 🔴 并集读数：回答的是"他**此刻**实际能用什么"，不是"库里有哪些行"。
-              判定住在服务端（`admin.routes.ts::projectEntitlements` 调的就是守卫那批函数），
-              所以后台念的与线上拦的是同一次裁决。下面「订阅」那一节仍保留逐行 ——
-              它答的是"哪一行的问题"，两格不互相替代。 */}
-          <p className="ht-settings__hint" data-testid="admin-user-entitlements">
-            {t('web.admin.user.entitlements')}
-          </p>
-          {detail.entitlements.map((item) => {
-            const labelKey = capabilityLabelKey(item.capability);
-            const reasonKey = entitlementReasonKey(item.reason);
-            const sources = item.sources.map((source) => {
-              const providerKey = providerLabelKey(source.provider);
-              return t('web.admin.user.entitlementSource', {
-                provider: providerKey === null ? (source.provider ?? '—') : t(providerKey),
-                priceId: source.priceId ?? '—',
-                until: formatTime(source.currentPeriodEnd),
+          <div className="hta-entlist" data-testid="admin-user-entitlements">
+            {detail.entitlements.map((item) => {
+              const labelKey = capabilityLabelKey(item.capability);
+              const reasonKey = entitlementReasonKey(item.reason);
+              const sources = item.sources.map((source) => {
+                const providerKey = providerLabelKey(source.provider);
+                return t('web.admin.user.entitlementSource', {
+                  provider: providerKey === null ? (source.provider ?? '—') : t(providerKey),
+                  priceId: source.priceId ?? '—',
+                  until: formatTime(source.currentPeriodEnd),
+                });
               });
-            });
-            const tail = item.allowed
-              ? sources.length === 0
-                ? ` ${t('web.admin.user.entitlementNoRowSource')}`
-                : ` ${sources.join(' · ')}`
-              : reasonKey === null
-                ? ''
-                : ` ${t(reasonKey)}`;
-            return (
-              <p
-                key={item.capability}
-                className="ht-settings__hint"
-                data-testid={`admin-user-entitlement-${item.capability}`}
-              >
-                {labelKey === null ? item.capability : t(labelKey)} {item.allowed ? '✓' : '✕'}
-                {tail}
-              </p>
-            );
-          })}
+              return (
+                <div key={item.capability} className="hta-ent" data-testid={`admin-user-entitlement-${item.capability}`}>
+                  <span className={`hta-badge ${item.allowed ? 'hta-badge--success' : 'hta-badge--danger'}`}>{item.allowed ? '✓' : '✕'}</span>
+                  <span className="hta-ent__label">{labelKey === null ? item.capability : t(labelKey)}</span>
+                  {item.allowed
+                    ? (sources.length === 0 ? null : <span className="hta-ent__meta">{sources.join(' · ')}</span>)
+                    : (reasonKey === null ? null : <span className="hta-ent__meta">{t(reasonKey)}</span>)}
+                </div>
+              );
+            })}
+          </div>
 
-          {/* 同意留痕：对外文本承诺"记下当时那一套的版本指纹"，后台必须能一眼答出
-              "什么时候、哪一版"，并把"证明不了版本"与"根本没同意"分成两种显示。 */}
-          <p className="ht-settings__hint" data-testid="admin-user-consent">
-            {t('web.admin.user.consent')}:{' '}
-            {detail.user.termsAcceptedAt === null
-              ? t('web.admin.user.consentNone')
-              : `${formatTime(detail.user.termsAcceptedAt)} · ${
-                  detail.user.termsDocumentVersion ?? t('web.admin.user.consentNoVersion')
-                }`}
-          </p>
+          <dl className="hta-kv">
+            <div className="hta-kv__row"><dt>{t('web.admin.user.consent')}</dt><dd>{detail.user.termsAcceptedAt === null ? t('web.admin.user.consentNone') : `${formatTime(detail.user.termsAcceptedAt)} · ${detail.user.termsDocumentVersion ?? t('web.admin.user.consentNoVersion')}`}</dd></div>
+          </dl>
 
           {/* 统一回执（审计 R1）：写动作成功/失败都折进 `store.feedback`，这里只按
               `tone` 渲染 —— 计时归宿主，回执字段只有一个来源。 */}

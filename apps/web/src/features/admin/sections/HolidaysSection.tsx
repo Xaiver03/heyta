@@ -132,7 +132,6 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
     // 🔴 返回**片段**而不是再套一层 `ht-settings__section`：外层那一节已经是
     // 一个带边框与内边距的盒子，套第二层会画成"框里有框"（其余标签页同样是片段）。
     <>
-      <p className="ht-settings__hint">{t('web.admin.holiday.lead')}</p>
 
       {/* ── 统一回执（InlineFeedback 渲染 store.feedback）──────────── */}
       {showFeedback && feedback !== null && (
@@ -299,7 +298,6 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
 
       {/* ── 录入一整年 ───────────────────────────────────────────── */}
       <h5 className="ht-settings__admin-h5">{t('web.admin.holiday.form.title')}</h5>
-      <p className="ht-settings__hint">{t('web.admin.holiday.form.lead')}</p>
       <form
         className="ht-settings__admin-detail"
         onSubmit={(event) => {

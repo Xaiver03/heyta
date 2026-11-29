@@ -41,7 +41,7 @@ import { RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { useAdminStore } from './store.js';
 
-import { ADMIN_TABS } from './nav.js';
+import { ADMIN_NAV_GROUPS, ADMIN_TABS } from './nav.js';
 
 import { AnnouncementsSection } from './sections/AnnouncementsSection.js';
 import { CouponsSection } from './sections/CouponsSection.js';
@@ -138,6 +138,10 @@ export function AdminPanel({
 
   // 独立后台页的标题与导航在 `AdminConsolePage` 那一侧，这里只留内容。
   const bareChrome = chrome === 'console';
+  const activeGroup = ADMIN_NAV_GROUPS.find((g) => g.entries.some((e) => e.key === tab));
+  const groupTabs = activeGroup?.entries ?? [];
+  const activeEntry = ADMIN_TABS.find((e) => e.key === tab);
+  const ActiveIcon = activeEntry?.icon;
 
   return (
     <div
@@ -179,6 +183,33 @@ export function AdminPanel({
             </button>
           </div>
         </>
+      )}
+
+      {bareChrome && activeEntry !== undefined && (
+        <div className="hta-pagehead">
+          {ActiveIcon !== undefined && (
+            <span className="hta-pagehead__icon" aria-hidden="true">
+              <ActiveIcon size={ICON_SIZE.sm} />
+            </span>
+          )}
+          <h2 className="hta-pagehead__title ht-type-numeric-summary">{t(activeEntry.labelKey)}</h2>
+        </div>
+      )}
+      {bareChrome && groupTabs.length > 1 && (
+        <div className="hta-subtabs" role="tablist">
+          {groupTabs.map((e) => (
+            <button
+              key={e.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === e.key}
+              className={`hta-subtab${tab === e.key ? ' hta-subtab--active' : ''}`}
+              onClick={() => store.setActiveTab(e.key)}
+            >
+              {t(e.labelKey)}
+            </button>
+          ))}
+        </div>
       )}
 
       {store.errorKey !== null && (

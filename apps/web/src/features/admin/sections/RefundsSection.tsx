@@ -251,7 +251,6 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
 
   return (
     <>
-      <p className="ht-settings__hint">{t('web.admin.refund.lead')}</p>
 
       {/* 唯一回执（审计 R1）：三枚写动作的成功/失败都折进 `store.feedback`，
           这里只按 `tone` 渲染 —— 计时归宿主，回执字段只有一个来源。占位符由动作回显填。 */}
@@ -318,7 +317,6 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
 
       {/* ── 开一张新申请 ─────────────────────────────────────────── */}
       <h5 className="ht-settings__admin-h5">{t('web.admin.refund.form.title')}</h5>
-      <p className="ht-settings__hint">{t('web.admin.refund.form.lead')}</p>
       <form
         className="ht-settings__admin-detail"
         onSubmit={(event) => {

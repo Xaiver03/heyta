@@ -202,10 +202,6 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
 
   return (
     <div data-testid="admin-grants">
-      {/* 🔴 这一句是**说明**，不是警告（用 `ht-settings__hint` 而不是红底那套）。 */}
-      <p className="ht-settings__hint" data-testid="admin-grants-lead">
-        {t('web.admin.grant.lead')}
-      </p>
       {/* 🔴 前置与定义分开两格：这一格说"哪一格得先有东西"，它是 409 的唯一成因。 */}
       <p className="ht-settings__hint" data-testid="admin-grants-precondition">
         {t('web.admin.grant.precondition')}
