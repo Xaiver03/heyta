@@ -3369,7 +3369,7 @@ export const zhCN = {
   'web.capture.panel.reminder.h1': '提前1小时',
   'web.capture.panel.reminder.d1': '提前1天',
   'web.ai.mention.aria': '选择要引用的任务',
-  'web.ai.attach.label': '附一张图',
+  'web.ai.attach.label': '添加附件',
   'web.ai.attach.busy': '正在压…',
   'web.ai.attach.hint': '也可以直接粘贴截图',
   'web.ai.attach.meta': '{width}×{height} · {kb} KB',
@@ -3379,6 +3379,12 @@ export const zhCN = {
   'web.ai.attach.badType': '只支持 PNG / JPEG / WebP',
   'web.ai.attach.tooBig': '这张图压完还是太大，换一张或截小一点',
   'web.ai.attach.undecodable': '这张图打不开（可能是坏文件）',
+  'web.ai.attach.unsupportedType': '这个文件类型还不支持解析（目前支持图片与文本类文件）',
+  'web.ai.attach.readFailed': '这个文件读不出来，换一个试试',
+  'web.ai.attach.empty': '这个文件是空的',
+  'web.ai.attach.parsed': '已解析 {chars} 字',
+  'web.ai.attach.truncated': '已截断',
+  'web.ai.attach.imageName': '图片',
 
   // ── Web · 截止时间怎么说（不是怎么算）──────────────────────
   //

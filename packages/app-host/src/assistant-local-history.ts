@@ -53,7 +53,7 @@
 
 import { MAX_ASSISTANT_MESSAGES } from '@heyta/ai';
 
-import type { ChatItem } from './assistant-local-transcript.js';
+import type { ChatAttachment, ChatItem } from './assistant-local-transcript.js';
 import { randomId } from './ids.js';
 
 /** 与 `heyta.ai.settings` / `heyta.sync.credentials` 并列。键名只在这里定义一次。 */
@@ -294,6 +294,28 @@ export function reviveStoredChatItems(entries: readonly unknown[]): readonly Cha
  * 只认四种 `role`；认不出来返回 `undefined`（丢掉这一条，而不是让整个面板报错）。
  * 🔴 未确认的提案在这里被标成 `expired` —— 界面对 `expired` 不渲染确认按钮。
  */
+/**
+ * 恢复用户消息上的附件元数据。**只认合法形状**：kind 是 image/text、name 是字符串、
+ * bytes 是有限非负数；任何一条不合法就整组丢弃（宁可少显示 chip，也不要渲染出
+ * "有附件但其实没有"的假象）。
+ */
+function reviveAttachments(raw: unknown): readonly ChatAttachment[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: ChatAttachment[] = [];
+  for (const entry of raw) {
+    if (entry === null || typeof entry !== 'object') return undefined;
+    const record = entry as Record<string, unknown>;
+    const kind = record['kind'];
+    const name = record['name'];
+    const bytes = record['bytes'];
+    if ((kind !== 'image' && kind !== 'text') || typeof name !== 'string' || typeof bytes !== 'number' || !Number.isFinite(bytes)) {
+      return undefined;
+    }
+    out.push({ kind, name, bytes });
+  }
+  return out.length === 0 ? undefined : out;
+}
+
 function reviveItem(entry: unknown, id: number): ChatItem | undefined {
   if (entry === null || typeof entry !== 'object') return undefined;
   const raw = entry as Record<string, unknown>;
@@ -301,8 +323,11 @@ function reviveItem(entry: unknown, id: number): ChatItem | undefined {
   const text = typeof raw['text'] === 'string' ? raw['text'] : undefined;
 
   switch (role) {
-    case 'user':
-      return text === undefined ? undefined : { id, role, text };
+    case 'user': {
+      if (text === undefined) return undefined;
+      const attachments = reviveAttachments(raw['attachments']);
+      return { id, role, text, ...(attachments === undefined ? {} : { attachments }) };
+    }
     case 'assistant':
       return text === undefined
         ? undefined

@@ -1,96 +1,153 @@
 /**
- * 图片附件区（捕获框与对话面板**共用**）
- * ====================================
+ * 附件区（助手输入框）—— **chip 带**
+ * ==================================
  *
- * 🔴 全部取值走 token（`--ht-*`），没有裸 hex / 裸 px —— 写 UI 的硬规则
- * （见 `docs/agents/design-system.md`）。缩略图的尺寸用 `--ht-size-chip-height`
- * 起算而不是另立一个数：它和输入框里的胶囊是同一档视觉重量。
+ * 一条附件 = 一枚 chip：图标（图片是缩略图，文本是文件图标）+ 文件名 + 元信息 + 移除。
+ * 形状参照 WeKnora 的 `AttachmentUpload` 预览条，但**取值全部走 token**
+ * （`--ht-*`，没有裸 hex / 裸 px —— 见 `docs/agents/design-system.md`）。
+ *
+ * 🔴 "输入框是唯一的框"（2026-11-02 产品负责人的话记在 `Attachment.tsx` 的 picker 上）：
+ * 附件按钮只是输入框内部左下角的一枚图标，chip 带落在输入框**上方**。
  */
 
-.ht-capture-attach {
+.ht-attach__picker {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 那枚"添加附件"按钮：纯图标，住在输入框内部左下角。 */
+.ht-attach__pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--ht-space-1);
+  color: var(--ht-color-foreground-muted);
+}
+
+/* 附件带与输入行之间的竖向容器（AssistantPanel 的 `data-heyta-chat-root`）。 */
+.ht-ai__attach-stack {
   display: flex;
   flex-direction: column;
+  gap: var(--ht-space-1);
+  width: 100%;
+}
+
+.ht-attach__below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+}
+
+.ht-attach__list {
+  display: flex;
   gap: var(--ht-space-2);
-  padding-block: var(--ht-space-2);
-}
-
-.ht-capture-attach__row {
-  display: flex;
-  align-items: center;
-  gap: var(--ht-space-3);
-  flex-wrap: wrap;
-}
-
-/* 那枚"附一张图"按钮：纯图标。
- *
- * 🔴 它旁边**曾经**有一条 `__hint`（「也可以直接粘贴截图」），而这一区在任务列与
- * 对话助手里**各挂一次** —— 一屏两遍同一句说明。说明文字在做事面上没有位置，
- * 这条 CSS 的删除和 `ImageAttach.tsx` 里那段注释是同一次改动。 */
-.ht-capture-attach__pick {
-  padding-inline: var(--ht-space-2);
-}
-
-.ht-capture-attach__list {
-  display: flex;
-  gap: var(--ht-space-3);
   flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ht-capture-attach__item {
-  display: flex;
+.ht-attach__chip {
+  display: inline-flex;
   align-items: center;
   gap: var(--ht-space-2);
+  max-inline-size: 100%;
+  min-inline-size: 0;
   padding: var(--ht-space-1) var(--ht-space-2);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   border-radius: var(--ht-radius-md);
   background: var(--ht-color-surface-raised);
 }
 
-.ht-capture-attach__thumb {
-  width: calc(var(--ht-size-chip-height) * 2);
-  height: var(--ht-size-chip-height);
+.ht-attach__thumb {
+  flex: 0 0 auto;
+  inline-size: calc(var(--ht-size-chip-height) * 1.4);
+  block-size: var(--ht-size-chip-height);
   object-fit: cover;
   border-radius: var(--ht-radius-sm);
   background: var(--ht-color-surface-sunken);
 }
 
-.ht-capture-attach__meta {
+.ht-attach__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--ht-size-chip-height);
+  block-size: var(--ht-size-chip-height);
+  border-radius: var(--ht-radius-sm);
+  background: var(--ht-color-surface-sunken);
   color: var(--ht-color-foreground-muted);
+}
+
+.ht-attach__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+  min-inline-size: 0;
+}
+
+.ht-attach__name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--ht-font-size-xs);
+  color: var(--ht-color-foreground);
+}
+
+.ht-attach__meta {
+  color: var(--ht-color-foreground-muted);
+  font-size: var(--ht-font-size-2xs);
   font-variant-numeric: tabular-nums;
 }
 
-.ht-capture-attach__remove {
+.ht-attach__remove {
+  flex: 0 0 auto;
   min-height: auto;
   padding-inline: var(--ht-space-1);
-}
-
-.ht-capture-attach__sum {
-  margin: 0;
   color: var(--ht-color-foreground-muted);
-  font-size: var(--ht-font-size-xs);
 }
 
-.ht-capture-attach__error {
+.ht-attach__error {
   margin: 0;
   color: var(--ht-color-danger);
   font-size: var(--ht-font-size-xs);
 }
 
-/*
- * 对话面板里附件条与输入行的**竖向容器**。
- *
- * ⚠️ 它住在 `image-attach.css` 而不是 `assistant-layout.css` 是**权宜**：
- * 后者当时正被另一条并行轨道改写，两处同时改同一个文件只会制造冲突。
- * 等那条轨道落库后，这个类应当搬进 `styles/app/assistant-layout.css`，
- * 与 `.ht-ai__composer` 放在一起（它们是一组）。
- */
-.ht-ai__attach-stack {
+/* ── 已发送的用户消息里的附件 chip（只读，只显示"这条带过什么"）─────────── */
+
+.ht-ai__user-msg {
   display: flex;
   flex-direction: column;
   gap: var(--ht-space-1);
-  width: 100%;
+  min-inline-size: 0;
+}
+
+.ht-ai__user-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ht-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ht-ai__user-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ht-space-1) var(--ht-space-2);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: var(--ht-radius-sm);
+  color: var(--ht-color-foreground-muted);
+  font-size: var(--ht-font-size-2xs);
+}
+
+.ht-ai__user-attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
