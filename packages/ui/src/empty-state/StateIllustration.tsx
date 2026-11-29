@@ -14,7 +14,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   CalendarDays,
   CheckCircle2,
@@ -45,6 +45,14 @@ export interface StateIllustrationProps {
   readonly locale?: StateIllustrationLocale;
   /** 搜索等高频空态可以关闭入场动画，避免每次输入重播。 */
   readonly motion?: StateIllustrationMotion;
+  /**
+   * 尺寸档：
+   *   · `page` —— 页面级空态。尺寸**随视口放大**（96/144/192，≥1280 最宽），
+   *     不然一张 1440 宽的空白页里只有一个 64px 的图，整页显得又空又假；
+   *   · `inline` —— 默认。卡片内、进度卡等装饰位保持 64px 的既有尺寸。
+   *   只有页面级空态（`EmptyState` 的 `page` 档）才应该用 `page`。
+   */
+  readonly size?: 'inline' | 'page';
   readonly testID?: string;
 }
 
@@ -217,8 +225,13 @@ function CompleteScene({ styles, tokens }: { styles: ReturnType<typeof makeStyle
 }
 
 /** 语义空态插画：只画图形层，文案由 `EmptyState` 单独负责。 */
-export function StateIllustration({ variant, locale, motion = 'enter', testID }: StateIllustrationProps): React.JSX.Element {
+export function StateIllustration({ variant, locale, motion = 'enter', size = 'inline', testID }: StateIllustrationProps): React.JSX.Element {
   const tokens = useHeytaTokens();
+  // 页面级空态按视口放大：以最大间距 token（space.16 = 64）为基准做整数倍，
+  // 三档 96 / 112 / 144，随窗口宽度自适应，避免固定 64px 在大页面上显得空。
+  const { width: viewportWidth } = useWindowDimensions();
+  const artScale = size === 'page' ? (viewportWidth >= 1280 ? 2.25 : viewportWidth >= 768 ? 1.75 : 1.5) : 1;
+  const artSize = Math.round(tokens['space.16'] * artScale);
   const { reducedMotion, native } = useHeytaUiTheme();
   const styles = useMemo(() => makeStyles(tokens), [tokens]);
   const progress = useRef(new Animated.Value(1)).current;
@@ -264,6 +277,8 @@ export function StateIllustration({ variant, locale, motion = 'enter', testID }:
       importantForAccessibility="no-hide-descendants"
       testID={testID ?? `state-illustration-${variant}`}
       style={[styles.root, {
+        width: artSize,
+        height: artSize,
         opacity: progress,
         transform: [
           { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [tokens['space.2'], 0] }) },
@@ -274,7 +289,7 @@ export function StateIllustration({ variant, locale, motion = 'enter', testID }:
       {failedVariant === variant ? scene : (
         <Image
           source={{ uri: artwork }}
-          style={styles.root}
+          style={{ width: artSize, height: artSize }}
           resizeMode="contain"
           accessible={false}
           onError={() => setFailedVariant(variant)}

@@ -79,18 +79,30 @@ const renderHtml = async (node: React.ReactElement): Promise<string> => {
   const html = host.firstElementChild?.outerHTML ?? '<none>';
   return html
     .replace(/url\(&quot;data:[^)]*&quot;\)/gu, 'url(DATA)')
-    .replace(/src="data:[^"]*"/gu, 'src=DATA');
+    .replace(/src="data:[^"]*"/gu, 'src=DATA')
+    // 🔴 插画尺寸自 2026-11-29 起随视口自适应（page 档 112/144/192；见
+    //    `StateIllustration.tsx` 的 `size` 档）。jsdom 的默认视口与真浏览器不同
+    //    ⇒ 那个 px 数会变。把它归一成 `SIZE`，让本 spec 继续只守**结构**
+    //    （markup 有没有被换掉、槽位有没有丢），不因"图变大了"而红。
+    //    给定内联尺寸后 RNW 不再输出宽高的原子类，class 名因此稳定，归一尺寸后
+    //    逐字节仍然可比。
+    .replace(/width: \d+(?:\.\d+)?px; height: \d+(?:\.\d+)?px;/g, 'width: SIZE; height: SIZE;');
 };
 
 /**
  * 黄金结构 —— **从改动前的捕获里逐字抄来**。
  *
  * 只有两处是参数：标题与提示的文字节点。其余一个字符都不许动。
+ *
+ * ⚠️ 2026-11-29 人工改动一处（不是重新生成）：插画改为随视口自适应后，
+ * `state-illustration-tasks` 与 `state-artwork-tasks` 两层的宽高改由内联样式承担
+ * （112/144/192px），RNW 不再输出 `r-height-…/r-width-…` 原子类。结构其余部分
+ * （根 `ht-empty`、标题 `<p>`、无 hint）逐字不变 —— 本 spec 的首要职责仍在。
  */
 const goldenHtml = (title: string): string =>
   '<div class="ht-empty" data-testid="empty-state">' +
-  '<div aria-hidden="true" class="css-view-g5y9jx r-alignItems-1awozwy r-height-sga3zk r-justifyContent-1777fci r-width-7a29px" style="opacity: 1; transform: translateY(0px) scale(1);" data-testid="state-illustration-tasks">' +
-  '<div class="css-view-g5y9jx r-flexBasis-1mlwlqe r-overflow-1udh08x r-zIndex-417010 r-alignItems-1awozwy r-height-sga3zk r-justifyContent-1777fci r-width-7a29px" data-testid="state-artwork-tasks">' +
+  '<div aria-hidden="true" class="css-view-g5y9jx r-alignItems-1awozwy r-justifyContent-1777fci" style="width: SIZE; height: SIZE; opacity: 1; transform: translateY(0px) scale(1);" data-testid="state-illustration-tasks">' +
+  '<div class="css-view-g5y9jx r-flexBasis-1mlwlqe r-overflow-1udh08x r-zIndex-417010" style="width: SIZE; height: SIZE;" data-testid="state-artwork-tasks">' +
   '<div class="css-view-g5y9jx r-backgroundColor-1niwhzg r-backgroundPosition-vvn4in r-backgroundRepeat-u6sd8q r-bottom-1p0dtai r-height-1pi2tsx r-left-1d2f490 r-position-u8s1d r-right-zchlnj r-top-ipm5af r-width-13qz1uu r-zIndex-1wyyakw r-backgroundSize-ehq7j7" style="background-image: url(DATA);">' +
   '</div>' +
   '<img alt="" draggable="false" class="css-accessibilityImage-9pa8cd" src=DATA>' +

@@ -48,7 +48,7 @@ export function EmptyState({ filter }: { filter: TaskFilter }): React.JSX.Elemen
     <div className="ht-empty" data-testid="empty-state">
       {view.illustration === undefined ? null : (
         <HeytaUiProvider>
-          <StateIllustration variant={view.illustration} />
+          <StateIllustration variant={view.illustration} size="page" />
         </HeytaUiProvider>
       )}
       <p className="ht-empty__title ht-type-row-title">{view.title}</p>

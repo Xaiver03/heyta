@@ -1,0 +1,35 @@
+{
+  "what": "六类空态插画（任务 tasks / 便签 notes / 习惯 habits / 日历·时间线 calendar / 搜索 search / 完成 complete），用作共享 StateIllustration 的离线运行时资源。",
+  "why": "产品负责人 2026-11-29：空态应当是符合 heyta 画风的插画（纸感手绘漫画），并且插画尺寸要随页面自适应，不能固定一个 64px 的小图标让整页显空。此前 commit 6d099ecc（'空状态统一灰底'，2026-11-22）把原先六张互不相同的 128px 插画替换成了同一张 220px 灰底占位图，界面退化成一个小灰块——本次按同一画风重做。",
+  "generator": "MOSS 文生图（本地 ComfyUI）",
+  "model": "moss_image_sft_int8_convrot.safetensors",
+  "route": "本机 ComfyUI http://127.0.0.1:8188，工作流 /Volumes/RocaSSD/comfyui/workflows/moss_api_test.json；逐张 768x768。",
+  "generatedAt": "2026-11-29",
+  "style": "纸感手绘漫画：暖白纸底、细墨线、平涂、锁定色板；应用面一律画成抽象圆角卡与空白短横线，不画真实 UI、无文字/数字/logo。",
+  "palette": "纸 #FAF7F1 · 墨 #1F2937 · 靛蓝 #2563EB · 暖橙 #E8833A · 雾灰蓝 #94A3B8 · 暖砂 #E4D8C3",
+  "postProcess": "去纸底为透明（从边缘 flood 近白/低彩度像素）→ 裁到内容包围盒 → 方形留白 8% → 缩放 224 → 轻度中值滤波（3）压纸纹、降体积。",
+  "runtimeEmbodiment": "处理后的 PNG 以 base64 data URI 写入 packages/ui/src/empty-state/state-artwork.generated.json；单份存储，zh-CN 与 en 共享同一对象引用（StateIllustration.artwork.ts）。",
+  "runtimeFiles": [
+    "runtime/tasks.png",
+    "runtime/notes.png",
+    "runtime/habits.png",
+    "runtime/calendar.png",
+    "runtime/search.png",
+    "runtime/complete.png"
+  ],
+  "prompts": [
+    "prompt-tasks.txt",
+    "prompt-notes.txt",
+    "prompt-habits.txt",
+    "prompt-calendar.txt",
+    "prompt-search.txt",
+    "prompt-complete.txt"
+  ],
+  "rawOriginals": "768x768 原图不入库，保留在 .local/empty-state-art/raw/，可由上面六个提示词原样重生成。",
+  "notes": "habits 首轮出图把『周一~周五』写进格子、calendar 首轮出图带日期数字 1-4，均违反『无文字/无数字』的硬约束，已按同一画风重生成 v2（无文字无数字）；对应的提示词即本目录 prompt-habits.txt / prompt-calendar.txt。其余四张首轮即达标。",
+  "license": "由本项目以自有本机模型生成，随本仓库 MIT 分发；不含任何第三方素材。",
+  "consumers": [
+    "packages/ui/src/empty-state/StateIllustration.tsx",
+    "apps/web/src/features/shell/EmptyState.tsx"
+  ]
+}

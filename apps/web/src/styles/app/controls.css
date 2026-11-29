@@ -459,10 +459,23 @@
 }
 
 /* 🔴 空态竖直居中（2026-11-18，对照滴答：空态在剩余高度里居中，不贴顶）。
-   判据：内容列（`.ht-content`，flex 列、有确定高度）里，**只装一张空态**的那个
-   直接子块，用 `margin-block:auto` 吃掉上下剩余空间 ⇒ 整块落在竖直中部。
-   只命中"直接子块且其内含空态"这一种形状，不动含其它内容的页面。 */
-.ht-content > :has(> [data-testid="empty-state"]) {
+   判据：内容列（`.ht-content`，flex 列、有确定高度）里，**只装一张页面级空态**的
+   那个直接子块，用 `margin-block:auto` 吃掉上下剩余空间 ⇒ 整块落在竖直中部。
+
+   命中依据是共享 `EmptyState`（page 档）在 DOM 上打出的稳定标记
+   `data-ht-empty-state`（`EmptyState.tsx` 的 `dataSet`；原生端忽略），以及壳里
+   `.ht-empty` 上那枚同名属性。这样收集箱 / 时间线 / 便签 / 回收站 / 倒数日等
+   所有走共享空态的视图**落在同一条竖直轴线上**，不再各自贴顶或各自居中。
+
+   🔴 `:not(:has(> :not(...)))` 是**安全闸**：只对"直接子节点只有一个空态"的纯空
+   容器生效。像便签 / 回收站那种"顶部还有输入框或标题、空态只是其中一个子块"的视图
+   **不会**被整块提中，避免把输入框也顶到页面中间。
+   收集箱那枚是壳里手写的 `[data-testid="empty-state"]`（不是共享组件，没打 dataSet
+   标记），所以用第二组选择器按 testID 兜住。 */
+.ht-content > [data-testid="empty-state"],
+.ht-content > :has(> [data-testid="empty-state"]):not(:has(> :not([data-testid="empty-state"]))),
+.ht-content > [data-ht-empty-state],
+.ht-content > :has(> [data-ht-empty-state]):not(:has(> :not([data-ht-empty-state]))) {
   margin-block: auto;
 }
 
