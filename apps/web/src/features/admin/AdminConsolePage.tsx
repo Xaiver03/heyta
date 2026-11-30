@@ -79,6 +79,7 @@ export function AdminConsolePage(): React.JSX.Element {
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginDismissed, setLoginDismissed] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
+  const activeNav = ADMIN_NAV_GROUPS.find((g) => g.entries.some((e) => e.key === store.activeTab));
 
   // 🔴 admin 是独立启动壳（ADR-0078），且它一进来就要 probe（联网）。ADR-0086「冷启动不主动弹」
   //   在这是死锁：AdminPanel 要 networkAllowed 才挂载 → probe 才发 fetch → 闸门才打开隐私面板；
@@ -99,6 +100,9 @@ export function AdminConsolePage(): React.JSX.Element {
       <header className="ht-settings__console-bar">
         <h1 className="ht-settings__console-title ht-type-headline">
           <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" /> {t('web.admin.console.title')}
+          {activeNav === undefined ? null : (
+            <span className="ht-settings__console-crumb"> / {t(activeNav.labelKey)}</span>
+          )}
         </h1>
         <div className="ht-settings__console-barActions">
           <button

@@ -725,3 +725,6 @@
 
 /* 概览分组标题：灰色小字（X-C 分组标题样式） */
 .ht-settings__console-content .hta-group__title { font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); color: var(--ht-color-foreground-muted); margin: var(--ht-space-3) 0 var(--ht-space-2); }
+
+/* 顶部面包屑：分组灰字 */
+.ht-settings__console-crumb { color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-regular); }
