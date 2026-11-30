@@ -64,6 +64,7 @@ import { PlansSection } from './sections/PlansSection.js';
 import { ChannelRevenueSection } from './sections/ChannelRevenueSection.js';
 import { ExpiringSection } from './sections/ExpiringSection.js';
 import { ModerationSection } from './sections/ModerationSection.js';
+import { RateLimitSection } from './sections/RateLimitSection.js';
 
 export function AdminPanel({
   active = true,
@@ -97,6 +98,7 @@ export function AdminPanel({
       case 'channel': break;
       case 'expiring': break;
       case 'moderation': break;
+      case 'ratelimit': break;
       default: break;
     }
   };
@@ -326,6 +328,9 @@ export function AdminPanel({
 
       {/* ── 内容审核 ─────────────────────────────────── */}
       {tab === 'moderation' && <ModerationSection />}
+
+      {/* ── 限流记录 ─────────────────────────────────── */}
+      {tab === 'ratelimit' && <RateLimitSection />}
 
     </div>
   );
