@@ -20,6 +20,7 @@ import {
   Package,
   BarChart3,
   AlarmClock,
+  ShieldCheck,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -75,6 +76,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'channel', labelKey: 'web.admin.tab.channel', icon: BarChart3, group: 'revenue' },
   { key: 'expiring', labelKey: 'web.admin.tab.expiring', icon: AlarmClock, group: 'revenue' },
   { key: 'announcements', labelKey: 'web.admin.tab.announcements', icon: Megaphone, group: 'content' },
+  { key: 'moderation', labelKey: 'web.admin.tab.moderation', icon: ShieldCheck, group: 'content' },
   { key: 'holidays', labelKey: 'web.admin.tab.holidays', icon: CalendarDays, group: 'system' },
   { key: 'refunds', labelKey: 'web.admin.tab.refunds', icon: Undo2, group: 'revenue' },
   { key: 'ai-gateway', labelKey: 'web.admin.tab.aiGateway', icon: Bot, group: 'system' },
