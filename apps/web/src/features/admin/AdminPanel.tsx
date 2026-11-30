@@ -56,6 +56,7 @@ import { SubscriptionsSection } from './sections/SubscriptionsSection.js';
 import { UsersSection } from './sections/UsersSection.js';
 import { AiGatewaySection } from './sections/AiGatewaySection.js';
 import { MarketingSection } from './sections/MarketingSection.js';
+import { FeedbackSection } from './sections/FeedbackSection.js';
 
 export function AdminPanel({
   active = true,
@@ -81,6 +82,7 @@ export function AdminPanel({
       case 'holidays': void store.loadHolidayYears(); break;
       case 'refunds': void store.loadRefunds(); break;
       case 'marketing': break;
+      case 'feedback': break;
       default: break;
     }
   };
@@ -286,6 +288,9 @@ export function AdminPanel({
 
       {/* ── 营销活动 ─────────────────────────────────── */}
       {tab === 'marketing' && <MarketingSection />}
+
+      {/* ── 帮助与反馈 ───────────────────────────────── */}
+      {tab === 'feedback' && <FeedbackSection />}
 
     </div>
   );
