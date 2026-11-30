@@ -69,20 +69,22 @@ export function CouponsSection({
           rowKey={(coupon) => coupon.id}
           loading={coupons === null}
           emptyTitle={t('web.admin.list.none')}
+          footer={
+            coupons === null ? null : (
+              <Pager
+                total={coupons.total}
+                offset={coupons.offset}
+                onPrev={() => {
+                  void store.loadCoupons(Math.max(0, coupons.offset - ADMIN_PAGE_SIZE));
+                }}
+                onNext={() => {
+                  void store.loadCoupons(coupons.offset + ADMIN_PAGE_SIZE);
+                }}
+              />
+            )
+          }
         />
       </div>
-      {coupons !== null && (
-        <Pager
-          total={coupons.total}
-          offset={coupons.offset}
-          onPrev={() => {
-            void store.loadCoupons(Math.max(0, coupons.offset - ADMIN_PAGE_SIZE));
-          }}
-          onNext={() => {
-            void store.loadCoupons(coupons.offset + ADMIN_PAGE_SIZE);
-          }}
-        />
-      )}
     </>
   );
 }

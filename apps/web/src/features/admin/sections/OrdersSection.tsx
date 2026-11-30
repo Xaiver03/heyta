@@ -132,19 +132,21 @@ export function OrdersSection({
         emptyTitle={t('web.admin.list.none')}
         caption={t('web.admin.tab.orders')}
         testID="admin-orders"
+        footer={
+          orders === null ? null : (
+            <Pager
+              total={orders.total}
+              offset={orders.offset}
+              onPrev={() => {
+                void store.loadOrders(Math.max(0, orders.offset - ADMIN_PAGE_SIZE));
+              }}
+              onNext={() => {
+                void store.loadOrders(orders.offset + ADMIN_PAGE_SIZE);
+              }}
+            />
+          )
+        }
       />
-      {orders !== null && (
-        <Pager
-          total={orders.total}
-          offset={orders.offset}
-          onPrev={() => {
-            void store.loadOrders(Math.max(0, orders.offset - ADMIN_PAGE_SIZE));
-          }}
-          onNext={() => {
-            void store.loadOrders(orders.offset + ADMIN_PAGE_SIZE);
-          }}
-        />
-      )}
     </>
   );
 }
