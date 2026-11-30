@@ -569,7 +569,7 @@
 }
 
 /* ════ admin-v2 外壳（shadcn/Apple；全 --ht-* token）════ */
-.ht-settings__console { display: flex; flex-direction: column; height: 100svh; overflow: hidden; background: var(--ht-color-background); }
+.ht-settings__console { display: flex; flex-direction: column; height: 100svh; overflow: hidden; background: var(--ht-color-surface-subtle); }
 .ht-settings__console-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--ht-space-3); height: var(--ht-size-field-height); padding-inline: var(--ht-space-5); background: var(--ht-color-surface); border-bottom: 1px solid var(--ht-color-border-subtle); }
 .ht-settings__console-title { display: flex; align-items: center; gap: var(--ht-space-2); margin: 0; font-family: var(--ht-font-sans); letter-spacing: -0.01em; color: var(--ht-color-foreground); }
 .ht-settings__console-barActions { display: flex; align-items: center; gap: var(--ht-space-2); }
@@ -581,8 +581,9 @@
 .ht-settings__console-navItem { display: flex; align-items: center; gap: var(--ht-space-2); width: 100%; height: 2.125rem; padding-inline: var(--ht-space-2); border: 0; border-radius: var(--ht-radius-md); background: transparent; color: var(--ht-color-foreground-muted); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); text-align: left; cursor: pointer; transition: background var(--ht-duration-fast) ease, color var(--ht-duration-fast) ease; }
 .ht-settings__console-navItem:hover { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground); }
 .ht-settings__console-navItem:active { background: var(--ht-color-surface-sunken); }
-.ht-settings__console-navItem--current { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
-.ht-settings__console-content { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: var(--ht-space-6) var(--ht-space-5); background: var(--ht-color-background); }
+.ht-settings__console-navItem--current { background: var(--ht-color-foreground); color: var(--ht-color-surface); }
+.ht-settings__console-navItem--current:hover { background: var(--ht-color-foreground); color: var(--ht-color-surface); }
+.ht-settings__console-content { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: var(--ht-space-6); background: var(--ht-color-surface-subtle); }
 .ht-settings__console-status { max-width: var(--ht-size-capture-panel-max-width); margin: var(--ht-space-6) auto; display: flex; flex-direction: column; gap: var(--ht-space-3); align-items: flex-start; }
 
 /* ── admin-v2 页头 + 组内二级 tab ───────────────────────── */
@@ -630,3 +631,8 @@
 
 /* AI 网关宽表：表头不折行（hta- 族，不计 ht-* 基线） */
 .hta-admin-table th { white-space: nowrap; }
+
+/* X-C 浅色卡：表头浅灰 + 细线（照抄 pay-admin 订单表视觉） */
+.ht-settings__console-content thead th { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-medium); }
+.ht-settings__console-content table { width: 100%; border-collapse: collapse; }
+.ht-settings__console-content tbody tr { border-top: 1px solid var(--ht-color-border-subtle); }
