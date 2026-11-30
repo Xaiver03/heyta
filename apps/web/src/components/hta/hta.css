@@ -437,6 +437,10 @@
   inline-size: 100%;
   max-block-size: var(--ht-layout-panel-max-height);
   overflow: auto;
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: var(--ht-radius-lg);
+  box-shadow: var(--ht-shadow-lg);
 }
 
 .hta-table {
@@ -447,7 +451,7 @@
 }
 
 .hta-table__cell {
-  padding: var(--ht-space-2) var(--ht-space-3);
+  padding: var(--ht-space-3) var(--ht-space-4);
   border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   text-align: start;
   vertical-align: middle;
@@ -467,7 +471,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: var(--ht-z-sticky);
-  background: var(--ht-color-surface);
+  background: var(--ht-color-surface-subtle);
   color: var(--ht-color-foreground-muted);
   font-weight: var(--ht-font-weight-medium);
 }
