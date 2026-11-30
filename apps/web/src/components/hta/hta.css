@@ -612,3 +612,11 @@
 .hta-quicknav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ht-space-2); margin-block-end: var(--ht-space-4); }
 .hta-quicknav__item { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-3) var(--ht-space-4); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); cursor: pointer; font-size: var(--ht-font-size-sm); font-family: inherit; }
 .hta-quicknav__item:hover { background: var(--ht-color-surface-sunken); }
+
+/* 概览状态分布条（真实 byStatus 数据） */
+.hta-statusbars { display: flex; flex-direction: column; gap: var(--ht-space-2); }
+.hta-statusbars__row { display: flex; align-items: center; gap: var(--ht-space-3); font-size: var(--ht-font-size-sm); }
+.hta-statusbars__label { inline-size: 8rem; flex: 0 0 auto; color: var(--ht-color-foreground-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hta-statusbars__track { flex: 1 1 auto; block-size: 1rem; background: var(--ht-color-surface-sunken); border-radius: var(--ht-radius-md); overflow: hidden; }
+.hta-statusbars__fill { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); opacity: 0.85; }
+.hta-statusbars__val { inline-size: 3rem; flex: 0 0 auto; text-align: end; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }

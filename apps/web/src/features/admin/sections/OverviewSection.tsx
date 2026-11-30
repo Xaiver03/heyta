@@ -19,6 +19,25 @@ import { formatMoney } from './shared.js';
  * 指标卡走共享 `MetricGrid` + `StatCard`。本仓没有通用的「纵向栈」类，分组容器
  * 只能复用既有分组类 —— 不在 features 里写内联样式，也不在此单文件改动范围内新增 CSS。
  */
+function StatusBars({ rows, total }: { rows: readonly { status: string; count: number }[]; total: number }) {
+  return (
+    <div className="hta-statusbars">
+      {rows.map((row) => {
+        const pct = total > 0 ? `${Math.round((row.count / total) * 100)}%` : '0%';
+        return (
+          <div key={row.status} className="hta-statusbars__row">
+            <span className="hta-statusbars__label">{row.status}</span>
+            <span className="hta-statusbars__track">
+              <span className="hta-statusbars__fill" style={{ inlineSize: pct }} />
+            </span>
+            <span className="hta-statusbars__val">{row.count}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function OverviewSection({
   store,
 }: {
@@ -89,15 +108,10 @@ export function OverviewSection({
         </MetricGrid>
         {subscriptions.byStatus.length === 0 ? null : (
           <>
-            <MetricGrid>
-              {subscriptions.byStatus.map((row) => (
-                <StatCard
-                  key={row.status ?? '—'}
-                  label={row.status ?? '—'}
-                  value={row.count}
-                />
-              ))}
-            </MetricGrid>
+            <StatusBars
+              rows={subscriptions.byStatus.map((r) => ({ status: r.status ?? '—', count: r.count }))}
+              total={subscriptions.total}
+            />
           </>
         )}
       </section>
@@ -110,11 +124,7 @@ export function OverviewSection({
         </MetricGrid>
         {orders.byStatus.length === 0 ? null : (
           <>
-            <MetricGrid>
-              {orders.byStatus.map((row) => (
-                <StatCard key={row.status} label={row.status} value={row.count} />
-              ))}
-            </MetricGrid>
+            <StatusBars rows={orders.byStatus.map((r) => ({ status: r.status, count: r.count }))} total={orders.total} />
           </>
         )}
         {orders.paidByCurrency.length === 0 ? null : (
