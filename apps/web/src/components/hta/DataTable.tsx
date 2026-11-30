@@ -47,6 +47,8 @@ export interface DataTableProps<T> {
   /** 表格的可访问名（视觉隐藏的 `<caption>`）。 */
   readonly caption?: string;
   readonly testID?: string;
+  /** 卡内底部（如分页），落在表格卡内右下。 */
+  readonly footer?: ReactNode;
 }
 
 function toggleSort(current: DataTableSort | undefined, key: string): DataTableSort {
@@ -78,6 +80,7 @@ export function DataTable<T>({
   onRowClick,
   caption,
   testID,
+  footer,
 }: DataTableProps<T>): React.JSX.Element {
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
 
@@ -203,6 +206,7 @@ export function DataTable<T>({
           })}
         </tbody>
       </table>
+      {footer === undefined ? null : <div className="hta-table__footer">{footer}</div>}
     </div>
   );
 

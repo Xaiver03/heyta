@@ -201,21 +201,22 @@ export function UsersSection({
           onRowClick={(user) => {
             void store.openUser(user.id);
           }}
+          footer={
+            users === null ? null : (
+              <Pager
+                total={users.total}
+                offset={users.offset}
+                onPrev={() => {
+                  void store.loadUsers({ offset: Math.max(0, users.offset - ADMIN_PAGE_SIZE) });
+                }}
+                onNext={() => {
+                  void store.loadUsers({ offset: users.offset + ADMIN_PAGE_SIZE });
+                }}
+              />
+            )
+          }
         />
       </div>
-
-      {users !== null && (
-        <Pager
-          total={users.total}
-          offset={users.offset}
-          onPrev={() => {
-            void store.loadUsers({ offset: Math.max(0, users.offset - ADMIN_PAGE_SIZE) });
-          }}
-          onNext={() => {
-            void store.loadUsers({ offset: users.offset + ADMIN_PAGE_SIZE });
-          }}
-        />
-      )}
 
       {detail !== null && (
         <SideSheet

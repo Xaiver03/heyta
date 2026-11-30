@@ -700,3 +700,6 @@
 
 /* 分页右对齐（X-C 分页在表格卡右下） */
 .ht-settings__console-content .hta-pager { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); }
+
+/* 分页落在表格卡内右下 */
+.hta-table__footer { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-4); border-top: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
