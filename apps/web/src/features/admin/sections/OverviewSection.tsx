@@ -27,9 +27,28 @@ export function OverviewSection({
   if (overview === null) return null;
 
   const { users, subscriptions, orders, coupons, invites } = overview;
+  const rate = (part: number, whole: number): string => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '0%');
+  const rates = [
+    { label: t('web.admin.overview.users.verified'), pct: rate(users.verified, users.total) },
+    { label: t('web.admin.overview.subs.active'), pct: rate(subscriptions.active, subscriptions.total) },
+    { label: t('web.admin.overview.coupons.enabled'), pct: rate(coupons.enabled, coupons.total) },
+  ];
 
   return (
     <div data-testid="admin-overview">
+      <div className="hta-ovrate">
+        {rates.map((r) => (
+          <div key={r.label} className="hta-ovrate__item">
+            <div className="hta-ovrate__head">
+              <span>{r.label}</span>
+              <span className="hta-ovrate__pct">{r.pct}</span>
+            </div>
+            <div className="hta-ovrate__track">
+              <span className="hta-ovrate__fill" style={{ inlineSize: r.pct }} />
+            </div>
+          </div>
+        ))}
+      </div>
       {/* 用户 */}
       <section className="hta-group">
         <h5 className="hta-group__title">{t('web.admin.tab.users')}</h5>

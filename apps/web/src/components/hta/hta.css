@@ -591,3 +591,11 @@
 
 /* X-C 卡头：标题 48px + 发丝分隔 */
 .hta-table-card__head { display: flex; align-items: center; min-block-size: 48px; padding: 0 var(--ht-space-5); border-bottom: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); font-weight: var(--ht-font-weight-semibold); color: var(--ht-color-foreground); position: sticky; inset-block-start: 0; background: var(--ht-color-surface); z-index: 1; }
+
+/* 概览关键比率可视化条 */
+.hta-ovrate { display: flex; flex-wrap: wrap; gap: var(--ht-space-5); margin-block-end: var(--ht-space-5); }
+.hta-ovrate__item { flex: 1 1 15rem; display: flex; flex-direction: column; gap: var(--ht-space-1); }
+.hta-ovrate__head { display: flex; justify-content: space-between; font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground-muted); }
+.hta-ovrate__pct { color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
+.hta-ovrate__track { block-size: 0.5rem; border-radius: var(--ht-radius-md); background: var(--ht-color-surface-sunken); overflow: hidden; }
+.hta-ovrate__fill { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); }
