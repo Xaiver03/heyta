@@ -740,3 +740,6 @@
 .ht-settings__console-content .hta-table__head .hta-table__cell { padding-block: var(--ht-xc-cell-pad-y-head); }
 .ht-settings__console-content .hta-stat-card { padding: var(--ht-xc-space-card); }
 .ht-settings__console-content .hta-pagehead__title { font-size: var(--ht-xc-font-title-sm); line-height: 1.25; letter-spacing: -0.01em; }
+
+/* 强制表格行内距（确保 12px 生效，勿被覆盖） */
+.ht-settings__console-content .hta-table__cell { padding-block: var(--ht-xc-cell-pad-y) !important; }
