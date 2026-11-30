@@ -136,7 +136,6 @@ export function UsersSection({
     {
       key: 'id',
       header: t('web.admin.grant.user'),
-      align: 'end',
       render: (user) => user.id,
     },
     {
@@ -158,7 +157,6 @@ export function UsersSection({
     {
       key: 'createdAt',
       header: t('web.admin.table.created'),
-      align: 'end',
       render: (user) => formatTime(user.createdAt),
     },
   ];

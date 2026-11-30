@@ -39,7 +39,6 @@ export function CouponsSection({
     {
       key: 'discount',
       header: t('web.admin.coupon.discount'),
-      align: 'end',
       render: (coupon) => formatDiscount(coupon),
     },
     {
@@ -50,7 +49,6 @@ export function CouponsSection({
     {
       key: 'redemptions',
       header: t('web.admin.overview.coupons.used'),
-      align: 'end',
       render: (coupon) =>
         coupon.maxRedemptions === null
           ? String(coupon.redemptions)

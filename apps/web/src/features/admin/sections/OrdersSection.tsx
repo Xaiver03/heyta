@@ -74,7 +74,6 @@ export function OrdersSection({
       // 一个「金额」列里放「原价 → 实付」：箭头本身说明哪个是折后价，
       // 既同时展示两个字段，又不必为「原价/实付」各造一个词条。
       header: t('web.admin.table.amount'),
-      align: 'end',
       render: (order) =>
         `${formatMoney(order.originalAmountMinor, order.currency)} → ${formatMoney(
           order.finalAmountMinor,

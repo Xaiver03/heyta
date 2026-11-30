@@ -131,7 +131,6 @@ export function AnnouncementsSection({
       key: 'actions',
       // 动作列表头留空：按钮文字本身说明动作，不需要列标题。
       header: '',
-      align: 'end',
       render: (row) =>
         pendingWithdrawId === row.id ? (
           <span className="ht-settings__admin-actions">

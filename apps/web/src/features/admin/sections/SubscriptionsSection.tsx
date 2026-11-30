@@ -94,7 +94,6 @@ export function SubscriptionsSection({
     {
       key: 'userId',
       header: t('web.admin.grant.user'),
-      align: 'end',
       render: (row) => row.userId,
     },
     {
@@ -125,13 +124,11 @@ export function SubscriptionsSection({
     {
       key: 'currentPeriodEnd',
       header: t('web.admin.table.expires'),
-      align: 'end',
       render: (row) => formatTime(row.currentPeriodEnd),
     },
     {
       key: 'createdAt',
       header: t('web.admin.table.created'),
-      align: 'end',
       render: (row) => formatTime(row.createdAt),
     },
   ];

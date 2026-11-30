@@ -160,13 +160,11 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
     {
       key: 'amount',
       header: t('web.admin.table.amount'),
-      align: 'end',
       render: (refund) => formatMoney(refund.amountMinor, refund.currency),
     },
     {
       key: 'period',
       header: t('web.admin.refund.days'),
-      align: 'end',
       render: (refund) => t('web.admin.refund.period').replace('{days}', String(refund.periodDays)),
     },
     {
@@ -198,7 +196,6 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
     {
       key: 'refundedAt',
       header: t('web.admin.refund.refundedAt'),
-      align: 'end',
       // TODO(server): 投影补 `refundedAt`（epoch ms）后删掉 `?? null` 兜底。
       render: (refund) => formatTime(refund.refundedAt ?? null),
     },
