@@ -6,6 +6,7 @@ import { Badge } from '../../../components/hta/Badge.js';
 import { Button } from '../../../components/hta/Button.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
 import { Select } from '../../../components/hta/Select.js';
+import { Tabs } from '../../../components/hta/Tabs.js';
 
 import { FormField } from '../../../lib/form/FormField.js';
 
@@ -36,6 +37,7 @@ export function MarketingSection() {
   const [name, setName] = useState('');
   const [typeKey, setTypeKey] = useState<MessageKey>('web.admin.marketing.type.fullReduction');
   const [discount, setDiscount] = useState('');
+  const [filter, setFilter] = useState<string>('all');
 
   const typeOptions = CAMPAIGN_TYPE_KEYS.map((key) => ({ value: key as string, label: t(key) }));
 
@@ -56,6 +58,14 @@ export function MarketingSection() {
       ),
     },
     { key: 'discount', header: t('web.admin.marketing.col.discount'), render: (r) => r.discount },
+  ];
+
+  const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const statusTabs = [
+    { key: 'all', label: t('web.admin.marketing.filter.all') },
+    { key: 'active', label: t('web.admin.marketing.status.active') },
+    { key: 'draft', label: t('web.admin.marketing.status.draft') },
+    { key: 'ended', label: t('web.admin.marketing.status.ended') },
   ];
 
   const submit = (event: React.FormEvent): void => {
@@ -108,9 +118,11 @@ export function MarketingSection() {
         </Button>
       </form>
 
+      <Tabs tabs={statusTabs} value={filter} onChange={setFilter} label={t('web.admin.marketing.filter.label')} />
+
       <DataTable<CampaignRow>
         title={t('web.admin.marketing.list')}
-        rows={rows}
+        rows={visible}
         columns={columns}
         rowKey={(row) => String(row.id)}
         emptyTitle={t('web.admin.list.none')}
