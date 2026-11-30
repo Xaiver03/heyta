@@ -62,6 +62,7 @@ import { AuditLogSection } from './sections/AuditLogSection.js';
 import { BlocklistSection } from './sections/BlocklistSection.js';
 import { PlansSection } from './sections/PlansSection.js';
 import { ChannelRevenueSection } from './sections/ChannelRevenueSection.js';
+import { ExpiringSection } from './sections/ExpiringSection.js';
 
 export function AdminPanel({
   active = true,
@@ -93,6 +94,7 @@ export function AdminPanel({
       case 'blocklist': break;
       case 'plans': break;
       case 'channel': break;
+      case 'expiring': break;
       default: break;
     }
   };
@@ -316,6 +318,9 @@ export function AdminPanel({
 
       {/* ── 渠道营收报表 ─────────────────────────────── */}
       {tab === 'channel' && <ChannelRevenueSection />}
+
+      {/* ── 订阅到期预警 ─────────────────────────────── */}
+      {tab === 'expiring' && <ExpiringSection />}
 
     </div>
   );
