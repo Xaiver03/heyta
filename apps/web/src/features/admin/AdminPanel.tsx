@@ -192,7 +192,7 @@ export function AdminPanel({
               <ActiveIcon size={ICON_SIZE.sm} />
             </span>
           )}
-          <h2 className="hta-pagehead__title ht-type-numeric-summary">{t(activeEntry.labelKey)}</h2>
+          <h2 className="hta-pagehead__title ht-type-detail-title">{t(activeEntry.labelKey)}</h2>
         </div>
       )}
       {bareChrome && groupTabs.length > 1 && (

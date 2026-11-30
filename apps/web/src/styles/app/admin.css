@@ -697,3 +697,6 @@
 .hta-searchbar__icon { position: absolute; inset-inline-start: var(--ht-space-3); color: var(--ht-color-foreground-subtle); pointer-events: none; }
 .hta-searchbar__input { inline-size: 100%; block-size: var(--ht-size-field-height); padding-inline-start: calc(var(--ht-space-3) * 2 + 1rem); padding-inline-end: var(--ht-space-3); border: var(--ht-border-width-thin) solid var(--ht-color-border); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); font-size: var(--ht-font-size-sm); }
 .hta-searchbar__input:focus { outline: none; border-color: var(--ht-color-primary); box-shadow: var(--ht-shadow-focus); }
+
+/* 分页右对齐（X-C 分页在表格卡右下） */
+.ht-settings__console-content .hta-pager { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); }
