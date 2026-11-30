@@ -646,3 +646,10 @@
   padding: var(--ht-space-4) var(--ht-space-5);
   margin-block-end: var(--ht-space-4);
 }
+
+/* admin 内容区表单紧凑：label 左定宽 + 控件右（X-C 表单节奏，替代全宽堆叠） */
+.ht-settings__console-content .ht-input-field--stacked {
+  grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr);
+  column-gap: var(--ht-space-4);
+  align-items: start;
+}
