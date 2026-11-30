@@ -665,3 +665,8 @@
   display: flex; flex-direction: column; gap: var(--ht-space-3); z-index: 401;
 }
 .ht-sheet-danger__actions { display: flex; justify-content: flex-end; gap: var(--ht-space-2); }
+
+/* 调休日期字段：textarea 为主 + 下方窄日期追加器（label 对齐主输入） */
+.hta-dayfield { display: flex; flex-direction: column; gap: var(--ht-space-2); inline-size: 100%; }
+.hta-dayfield > textarea { inline-size: 100%; }
+.hta-dayfield__add { inline-size: auto; max-inline-size: 12rem; }

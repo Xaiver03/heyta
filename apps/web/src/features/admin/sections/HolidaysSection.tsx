@@ -343,22 +343,25 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
                * 用原生 `<input type="date">`（reuse-map §18 的轻量档），
                * 避免为 `DatePicker` 的 `labels` 新增 i18n 词条。
                */}
-              <input
-                type="date"
-                aria-label={t('web.admin.holiday.form.offDays')}
-                data-testid="admin-holiday-off-date"
-                onChange={(event) => {
-                  appendDay('offDaysText', event.currentTarget.value);
-                  event.currentTarget.value = '';
-                }}
-              />
-              <textarea
-                {...fieldProps}
-                rows={4}
-                data-testid="admin-holiday-off-input"
-                value={form.offDaysText}
-                onChange={field('offDaysText')}
-              />
+              <div className="hta-dayfield">
+                <textarea
+                  {...fieldProps}
+                  rows={4}
+                  data-testid="admin-holiday-off-input"
+                  value={form.offDaysText}
+                  onChange={field('offDaysText')}
+                />
+                <input
+                  type="date"
+                  className="hta-dayfield__add"
+                  aria-label={t('web.admin.holiday.form.offDays')}
+                  data-testid="admin-holiday-off-date"
+                  onChange={(event) => {
+                    appendDay('offDaysText', event.currentTarget.value);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </div>
             </>
           )}
         </FormField>
@@ -366,22 +369,25 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
         <FormField id="admin-holiday-work-input" label={t('web.admin.holiday.form.workDays')}>
           {(fieldProps) => (
             <>
-              <input
-                type="date"
-                aria-label={t('web.admin.holiday.form.workDays')}
-                data-testid="admin-holiday-work-date"
-                onChange={(event) => {
-                  appendDay('workDaysText', event.currentTarget.value);
-                  event.currentTarget.value = '';
-                }}
-              />
-              <textarea
-                {...fieldProps}
-                rows={4}
-                data-testid="admin-holiday-work-input"
-                value={form.workDaysText}
-                onChange={field('workDaysText')}
-              />
+              <div className="hta-dayfield">
+                <textarea
+                  {...fieldProps}
+                  rows={4}
+                  data-testid="admin-holiday-work-input"
+                  value={form.workDaysText}
+                  onChange={field('workDaysText')}
+                />
+                <input
+                  type="date"
+                  className="hta-dayfield__add"
+                  aria-label={t('web.admin.holiday.form.workDays')}
+                  data-testid="admin-holiday-work-date"
+                  onChange={(event) => {
+                    appendDay('workDaysText', event.currentTarget.value);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </div>
             </>
           )}
         </FormField>
