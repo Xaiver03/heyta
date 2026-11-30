@@ -1,8 +1,8 @@
 import { AssistantIcon } from './AssistantIcon.js';
 import { MarkdownMessage } from './MarkdownMessage.js';
 import { Button } from '../../components/hta/index.js';
-import { useImageAttach } from './ImageAttach.js';
-import type { EncodedImage } from './image-encode.js';
+import { useAttachment } from './Attachment.js';
+import { composeModelText, type Attachment, type TextAttachment } from './attachments.js';
 import { MentionChips, MentionPicker } from './MentionPicker.js';
 import './mention.css';
 import { ICON_SIZE } from '@heyta/design-system';
@@ -63,6 +63,8 @@ import {
   Braces,
   ChevronDown,
   Clock,
+  FileText,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   Send,
@@ -143,7 +145,7 @@ import {
   loadAssistantHistory,
   saveAssistantHistory,
 } from './assistant-history.js';
-import type { ChatItem, WithoutId } from './assistant-transcript.js';
+import type { ChatAttachment, ChatItem, WithoutId } from './assistant-transcript.js';
 import { currentAccount, usePanelEphemeral, usePanelSession } from './panel-ephemeral.js';
 
 export interface AssistantPanelProps {
@@ -439,21 +441,31 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
    * 它在这里算而不是发送时算，因为披露必须在任何一次请求之前成立。
    */
   /**
-   * 附件图片。**只活在这个面板的内存里**：不进 op-log、不同步、不落会话历史。
+   * 附件（图片 + 文本文件）。**只活在这个面板的内存里**：不进 op-log、不同步、
+   * 不落会话历史（只落"这一轮带了哪些附件的名字/大小"，见 `ChatAttachment`）。
    * 与捕获那条同一条纪律（ADR-0005「AI 是输入法」—— 输入法不存你打的字）。
    */
-  const [images, setImages] = useState<readonly EncodedImage[]>([]);
+  const [attachments, setAttachments] = useState<readonly Attachment[]>([]);
+  /** 图片走多模态；文本文件随消息并进 prompt。两者在这里分一次流，供发送与披露共用。 */
+  const images = useMemo(
+    () => attachments.filter((item): item is Extract<Attachment, { kind: 'image' }> => item.kind === 'image'),
+    [attachments],
+  );
+  const textFiles = useMemo(
+    () => attachments.filter((item): item is TextAttachment => item.kind === 'text'),
+    [attachments],
+  );
   const [harnessUndo, setHarnessUndo] = useState<(() => Promise<unknown>) | null>(null);
   /** 流式阶段是否已开始准备工具调用（Harness 模式）——用于等待文案。 */
   const [harnessPreparing, setHarnessPreparing] = useState(false);
 
   /**
-   * 附件：图标进输入框内部左下角，缩略图落在字段下方（与任务列同一套形状）。
+   * 附件：图标进输入框内部左下角，chip 带落在字段上方（图片缩略图 / 文件 chip 同一条带）。
    * `pasteScope` 用对话根，别抢任务列与搜索框的粘贴。
    */
-  const attach = useImageAttach({
-    images,
-    onChange: setImages,
+  const attach = useAttachment({
+    attachments,
+    onChange: setAttachments,
     disabled: phase === 'running',
     pasteScope: '[data-heyta-chat-root]',
     testIdPrefix: 'chat-attach',
@@ -571,10 +583,20 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
 
   async function turn(text: string, epoch = controls.epoch): Promise<void> {
     if (!ephemeral.isCurrent() || epoch !== controls.epoch) return;
+    // 把"随附文件的文本"并进这一轮真正发给模型的那一段（界面气泡只显示用户敲的字）。
+    const outgoing = composeModelText(text, textFiles);
+    // 附件只属于这一条消息：在这里（真正开跑的那一刻）清空，避免下一句悄悄再带一次。
+    // ⚠️ 清空放在 turn 而不是 send：走披露流程时 turn 要等用户确认后才跑，
+    //    放早了会让"确认后发出"丢失图/文件；在披露阶段取消时附件也应当保留。
+    setAttachments([]);
     /** 本轮真进了 prompt 的记忆；宿主在拼 system 时回调。 */
     const usedMemory: { id: string; kind: string; text: string }[] = [];
     setPhase('running');
-    if (props.useCloudHarness === true) {
+    // 🔴 带图片的一轮**不走**云端 Harness：它的模型适配器目前只组装文本
+    // （`runAiTurnWithUndo` 的 user 轮是纯字符串），图片会被静默丢掉。
+    // 图片要走多模态的 `requestAssistantTurn`（带 `images` + `requires:['vision']`），
+    // 否则用户贴的截图既没有用上、界面上还看不出来。文本附件两条路都能带（已并进 outgoing）。
+    if (props.useCloudHarness === true && images.length === 0) {
       setHarnessPreparing(false);
       ephemeral.write(session.account, { live: EMPTY_LIVE });
       // 托管档：把本轮挂成服务端 run（best-effort —— journal 失败不影响 AI 本身）。
@@ -595,7 +617,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
         void journal?.record(type, payload).catch(() => undefined);
       };
       try {
-        const res = await runWebCloudTurn(text, {
+        const res = await runWebCloudTurn(outgoing, {
           routing: props.routing,
           consents: props.consents,
           grants: assistantGrants(),
@@ -654,7 +676,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
     abortRef.current = controller;
     const outcome = await requestAssistantTurn(
       {
-        text,
+        text: outgoing,
         // ⚠️ 图只在**第一步**发（循环里每步都会重建 messages，见 app-host 的注释）。
         ...(images.length === 0
           ? {}
@@ -745,10 +767,23 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
     // 经过同一阶段闸门。披露阶段同样不能再追加第二条待发送消息。
     if (controls.phase !== 'idle') return;
     const text = draft.trim();
-    // 🔴 只有图、没有字是**合法的一次提问**（"这张截图是什么"）。
+    // 🔴 只有附件、没有字是**合法的一次提问**（"这张截图/这个文件是什么"）。
     // 原来这里 `if (text === '') return;` 会把那条路整条掐掉。
-    if (text === '' && images.length === 0) return;
-    append({ role: 'user', text });
+    if (text === '' && attachments.length === 0) return;
+    // 用户气泡显示"用户敲的字 + 附件 chip"，不显示文件原文（否则像用户打了几万字）。
+    append({
+      role: 'user',
+      text,
+      ...(attachments.length === 0
+        ? {}
+        : {
+            attachments: attachments.map((item): ChatAttachment => ({
+              kind: item.kind,
+              name: item.name,
+              bytes: item.bytes,
+            })),
+          }),
+    });
     // 明说捕获：解析与落库都在领域/宿主层，这里只触发一次。
     // 不阻塞本轮 —— 记忆写失败不该让一句正常的提问发不出去。
     void useTaskStore
@@ -756,13 +791,14 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
       .captureMemories(text, props.autoExtractMemories === true)
       .catch(() => undefined);
     setDraft('');
-    // 图只属于这一条消息：发出去之后输入框回到"没附件"的状态，
-    // 否则下一句会**悄悄**再带一次同一张图。
-    setImages([]);
+    // ⚠️ 这里**不**清空附件：清空放在 `turn()` 真正开跑那一刻 ——
+    // 走披露流程时 turn 要等用户确认后才跑，放早了"确认后发出"会丢附件，
+    // 披露阶段取消时也应把附件还回来。
     // 🔴 先按规则试一次（本机、纯函数、零出境）：命中就说明这一句根本不会出境，
     // 那就**不该弹出境披露** —— 单步面板 `AiToolRun` 一直是这个顺序。
     // 判定住在 `@heyta/app-host`（和循环里那一次是同一个函数），壳不另写规则。
-    if (!assistantNeedsEgressDisclosure(text)) {
+    // ⚠️ 有附件时不短路：附件内容一定要过披露（它会被送到模型那边）。
+    if (attachments.length === 0 && !assistantNeedsEgressDisclosure(text)) {
       void turn(text);
       return;
     }
@@ -857,7 +893,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
       没有它，贴图会在别处把用户的图片吃掉。
     */
     <div className="ht-ai__attach-stack" data-heyta-chat-root="">
-      {attach.thumbs}
+      {attach.strip}
       <MentionChips segments={mentionSegmentsOfDraft} resolve={lookupMention} />
       <MentionPicker
         candidates={mentionList}
@@ -925,7 +961,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
           aria-label={t('web.ai.chat.send')}
           data-testid="ai-assistant-send-button"
           onClick={send}
-          disabled={draft.trim() === '' && images.length === 0}
+          disabled={draft.trim() === '' && attachments.length === 0}
         >
           <Send size={ICON_SIZE.xs} aria-hidden="true" />
           <span className="sr-only">{t('web.ai.chat.send')}</span>
@@ -1091,7 +1127,29 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
               className={`ht-ai__item ht-ai__item--${item.role}`}
               data-testid={`ai-chat-${item.role}`}
             >
-              {item.role === 'user' && <span>{item.text}</span>}
+              {item.role === 'user' && (
+                <div className="ht-ai__user-msg">
+                  {item.attachments !== undefined && item.attachments.length > 0 && (
+                    <ul className="ht-ai__user-attachments" data-testid="ai-chat-user-attachments">
+                      {item.attachments.map((attachment, attachmentIndex) => (
+                        <li
+                          key={`${attachment.kind}-${attachment.name}-${String(attachmentIndex)}`}
+                          className="ht-ai__user-attachment"
+                          data-kind={attachment.kind}
+                        >
+                          {attachment.kind === 'image' ? (
+                            <ImageIcon size={ICON_SIZE.xs} aria-hidden="true" />
+                          ) : (
+                            <FileText size={ICON_SIZE.xs} aria-hidden="true" />
+                          )}
+                          <span className="ht-ai__user-attachment-name">{attachment.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {item.text !== '' && <span>{item.text}</span>}
+                </div>
+              )}
 
               {item.role === 'assistant' && (
                 <>

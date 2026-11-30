@@ -1244,7 +1244,7 @@ export {
 } from './assistant-live.js';
 
 /** 跨端本地会话历史：宿主只注入存储，不另造恢复与账号隔离规则。 */
-export type { ChatItem, WithoutId } from './assistant-local-transcript.js';
+export type { ChatAttachment, ChatItem, WithoutId } from './assistant-local-transcript.js';
 export {
   ASSISTANT_HISTORY_STORAGE_KEY, ASSISTANT_HISTORY_VERSION, MAX_PERSISTED_ITEMS,
   truncateForPersistence, saveAssistantHistory, loadAssistantHistory, clearAssistantHistory,

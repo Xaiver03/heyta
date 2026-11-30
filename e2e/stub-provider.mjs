@@ -348,7 +348,13 @@ const server = createServer((req, res) => {
     // "观察结果真的被回送给了模型"，而不是只有界面渲染了个数字。
     const hasToolResult = messages.some((m) => m?.role === 'tool');
     const toolStep = messages.filter((m) => m?.role === 'tool').length;
-    calls.push({ feature, systemHead: system.slice(0, 40), hasToolResult, toolStep });
+    // 记录请求里带了几张图（多模态 content parts）。用来证明"图片真的出境了"，
+    // 而不是只看界面画了个 chip。与既有字段一样只是**只读诊断**，不改响应行为。
+    const imageParts = messages.reduce(
+      (n, m) => n + (Array.isArray(m?.content) ? m.content.filter((p) => p?.type === 'image_url').length : 0),
+      0,
+    );
+    calls.push({ feature, systemHead: system.slice(0, 40), hasToolResult, toolStep, imageParts });
 
     /**
      * 助手是**唯一**要回 `tool_calls` 的功能（其余四个只要一段文本）。

@@ -71,32 +71,53 @@ export function isImageInputType(type: string): type is ImageMediaType {
 }
 
 /**
+ * 这个 `File` 是不是我们可以当图片处理的。
+ *
+ * 🔴 比 {@link isImageInputType} 宽一档，理由是**真实剪贴板里的 MIME 不可靠**：
+ * 从 Finder / 某些 App 复制出来时，`.png` 的 `File.type` 常常是空串或
+ * `application/octet-stream`，而内容其实是能解的 PNG。只看 MIME 会把这些图
+ * 直接判成「不支持的类型」——那与"坏文件"一样让用户莫名其妙。
+ *
+ * 所以：MIME 在白名单里 → 收；否则**看扩展名**兜一次（只在 MIME 为空或仍是
+ * `image/*` 时）。最终能不能用仍由解码那一关说了算（解不开才报 undecodable）。
+ * SVG / GIF / HEIC 仍被排除：它们的扩展名不在 `IMAGE_EXTENSIONS` 里。
+ */
+const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'] as const;
+
+export function isSupportedImageFile(file: File): boolean {
+  if (isImageInputType(file.type)) return true;
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!(IMAGE_EXTENSIONS as readonly string[]).includes(ext)) return false;
+  return file.type === '' || file.type.startsWith('image/');
+}
+
+/**
  * 把 `File` / 剪贴板里的一张图编码到预算内。
  *
  * 不抛异常：所有失败都变成 {@link ImageFileError}，因为界面上要说话的是人，
  * 而不是控制台里的一行 `Error`。
  */
 export async function encodeImageForEgress(file: File): Promise<EncodeImageResult> {
-  if (!isImageInputType(file.type)) return { ok: false, error: 'bad-type' };
+  if (!isSupportedImageFile(file)) return { ok: false, error: 'bad-type' };
 
   const url = URL.createObjectURL(file);
   try {
-    const bitmap = await decode(url);
-    if (bitmap === null) return { ok: false, error: 'undecodable' };
+    const decoded = await decode(url);
+    if (decoded === null) return { ok: false, error: 'undecodable' };
 
-    const source = { width: bitmap.width, height: bitmap.height };
+    const source = { width: decoded.width, height: decoded.height };
     let target = requestImageDimensions(source.width, source.height);
 
     for (let round = 0; round <= MAX_DOWNSCALE_ROUNDS; round += 1) {
       // ① 先试 PNG：截图里的文字是无损的，能塞进预算就别用 JPEG。
-      const png = drawAndEncode(bitmap, target, 'image/png');
+      const png = drawAndEncode(decoded, target, 'image/png');
       if (png !== null && png.bytes <= IMAGE_BUDGET.maxBytesPerImage) {
         return { ok: true, image: { ...png, source } };
       }
 
       // ② 再试 JPEG 的三档质量。
       for (const quality of JPEG_QUALITIES) {
-        const jpeg = drawAndEncode(bitmap, target, 'image/jpeg', quality);
+        const jpeg = drawAndEncode(decoded, target, 'image/jpeg', quality);
         if (jpeg !== null && jpeg.bytes <= IMAGE_BUDGET.maxBytesPerImage) {
           return { ok: true, image: { ...jpeg, source } };
         }
@@ -119,48 +140,78 @@ export async function encodeImageForEgress(file: File): Promise<EncodeImageResul
 }
 
 /**
- * 从剪贴板事件里取图片。
+ * 从剪贴板事件里取**所有文件**（图片 + 文档 + 文本）。
  *
- * 🔴 这是**截图转任务**的主入口：用户在别处截了图，切回来直接 ⌘V。
- * 剪贴板里同时有文字和图片时优先图片 —— 用户按粘贴的意图是"我刚截的那张"。
+ * 🔴 这是**粘贴附件**的主入口：用户在别处截图或复制一个文件，切回来直接 ⌘V。
+ *
+ * 老版本只收 `type.startsWith('image/')`，于是粘贴一个 `.pdf` / `.md` / `.txt`
+ * 时会被**静默丢弃**（连一句"不支持"都没有）—— 用户只会觉得"粘贴没反应"。
+ * 现在把判定下放给上层：由 `accept()` 按类型分别处理（图片→多模态，文本→解析）。
+ * 纯文字粘贴（`kind:'string'`）不在这里拦，仍照常落进输入框。
  */
-export function imagesFromClipboard(data: DataTransfer | null): readonly File[] {
+export function filesFromClipboard(data: DataTransfer | null): readonly File[] {
   if (data === null) return [];
   const files: File[] = [];
   for (const item of Array.from(data.items)) {
     if (item.kind !== 'file') continue;
-    if (!item.type.startsWith('image/')) continue;
     const file = item.getAsFile();
     if (file !== null) files.push(file);
   }
   return files;
 }
 
+/** 已解码、可直接 `drawImage` 的一张图。`<img>` 与 `ImageBitmap` 都能喂给画布。 */
+interface DecodedImage {
+  readonly image: CanvasImageSource;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** 解码一张图。失败一律 `null`（调用方只需要知道"解不开"）。 */
-async function decode(url: string): Promise<ImageBitmap | null> {
-  // `createImageBitmap` 在 Safari 15+ / 所有 Chromium 上都有；没有就退回 `<img>`。
+async function decode(url: string): Promise<DecodedImage | null> {
+  /**
+   * 🔴 先试 `createImageBitmap`，**失败必须退回 `<img>`**（2026-11-30 实测根因）。
+   *
+   * 旧版只在 `createImageBitmap` **不存在**时才用 `<img>` —— 而它在所有 Chromium
+   * 里都存在，于是 `<img>` 那条兜底永远走不到。问题是 `createImageBitmap` 比
+   * `<img>` **严格**：合法图片（极小尺寸、特殊色彩配置、某些编码）会抛
+   * `InvalidStateError: The source image could not be decoded`，而 `<img>` 解得开。
+   * 表现就是用户粘贴一张**完全正常的截图**却被告知「这张图打不开（可能是坏文件）」。
+   * 实测：一张 1×1 的合法 PNG，`createImageBitmap` 抛错、`<img>` 正常 onload。
+   */
   if (typeof createImageBitmap === 'function') {
     try {
-      return await createImageBitmap(await (await fetch(url)).blob());
+      const blob = await (await fetch(url)).blob();
+      const bitmap = await createImageBitmap(blob);
+      return { image: bitmap, width: bitmap.width, height: bitmap.height };
     } catch {
-      return null;
+      /* 退回 <img> —— 见上面那段实测，不能在这里直接判"解不开"。 */
     }
   }
-  try {
-    return await new Promise<ImageBitmap>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el as unknown as ImageBitmap);
-      el.onerror = () => reject(new Error('decode-failed'));
-      el.src = url;
-    });
-  } catch {
-    return null;
-  }
+  return decodeViaImg(url);
+}
+
+/** 用 `<img>` 解码。比 `createImageBitmap` 宽容，作为兜底路径。 */
+function decodeViaImg(url: string): Promise<DecodedImage | null> {
+  return new Promise((resolve) => {
+    const el = new Image();
+    el.onload = () => {
+      const width = el.naturalWidth || el.width;
+      const height = el.naturalHeight || el.height;
+      if (width <= 0 || height <= 0) {
+        resolve(null);
+        return;
+      }
+      resolve({ image: el, width, height });
+    };
+    el.onerror = () => resolve(null);
+    el.src = url;
+  });
 }
 
 /** 画到目标尺寸并编码。画布拿不到（无 GPU / 内存不足）时返回 `null`。 */
 function drawAndEncode(
-  bitmap: ImageBitmap,
+  decoded: DecodedImage,
   target: { readonly width: number; readonly height: number },
   mediaType: ImageMediaType,
   quality?: number,
@@ -177,7 +228,7 @@ function drawAndEncode(
     ctx.fillStyle = JPEG_MATTE_COLOR;
     ctx.fillRect(0, 0, target.width, target.height);
   }
-  ctx.drawImage(bitmap, 0, 0, target.width, target.height);
+  ctx.drawImage(decoded.image, 0, 0, target.width, target.height);
 
   const dataUrl = canvas.toDataURL(mediaType, quality);
   const comma = dataUrl.indexOf(',');

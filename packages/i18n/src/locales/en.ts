@@ -3091,7 +3091,7 @@ export const en = {
   'web.capture.panel.reminder.h1': '1 hour before',
   'web.capture.panel.reminder.d1': '1 day before',
   'web.ai.mention.aria': 'Choose a task to mention',
-  'web.ai.attach.label': 'Attach an image',
+  'web.ai.attach.label': 'Attach a file',
   'web.ai.attach.busy': 'Compressing…',
   'web.ai.attach.hint': 'You can also paste a screenshot',
   'web.ai.attach.meta': '{width}×{height} · {kb} KB',
@@ -3101,6 +3101,12 @@ export const en = {
   'web.ai.attach.badType': 'Only PNG / JPEG / WebP',
   'web.ai.attach.tooBig': 'Still too large after compressing — try another image or a smaller crop',
   'web.ai.attach.undecodable': 'This image cannot be opened (possibly corrupt)',
+  'web.ai.attach.unsupportedType': 'This file type cannot be parsed yet (images and text files are supported)',
+  'web.ai.attach.readFailed': 'This file could not be read — try another one',
+  'web.ai.attach.empty': 'This file is empty',
+  'web.ai.attach.parsed': '{chars} chars parsed',
+  'web.ai.attach.truncated': 'truncated',
+  'web.ai.attach.imageName': 'Image',
 
   // ── Web · how a due date is *said* (not how it is computed) ───
   //

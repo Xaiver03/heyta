@@ -18,9 +18,26 @@ import type { AssistantDataCard } from './assistant-cards.js';
 import type { AiFailureReason } from '@heyta/ai';
 import type { LocalApiWriteResult } from '@heyta/local-api';
 
+/** 一条用户消息随附件时，**只存**这份元数据（不存字节 / 不存文件原文）。 */
+export interface ChatAttachment {
+  readonly kind: 'image' | 'text';
+  readonly name: string;
+  readonly bytes: number;
+}
+
 /** 界面上的一条消息。发送给模型的 `history` 由 `user`/`assistant` 两类拼出来。 */
 export type ChatItem =
-  | { readonly id: number; readonly role: 'user'; readonly text: string }
+  | {
+      readonly id: number;
+      readonly role: 'user';
+      readonly text: string;
+      /**
+       * 这条消息随附了哪些附件（图片 / 文本文件）。**只存名字、大小与 kind**：
+       * 图片字节与文件原文都只活在面板内存里（ADR-0005「AI 是输入法」），
+       * 落盘/恢复只需要让用户看得见"这条带过什么"。
+       */
+      readonly attachments?: readonly ChatAttachment[];
+    }
   | {
       readonly id: number;
       readonly role: 'assistant';
