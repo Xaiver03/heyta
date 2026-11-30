@@ -722,3 +722,6 @@
 .ht-settings__console-nav--collapsed .ht-settings__console-collapse { justify-content: center; }
 .ht-settings__console-nav--collapsed .ht-settings__console-navItem-label { display: none; }
 .ht-settings__console-nav--collapsed .ht-settings__console-collapse svg { transform: rotate(180deg); }
+
+/* 概览分组标题：灰色小字（X-C 分组标题样式） */
+.ht-settings__console-content .hta-group__title { font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); color: var(--ht-color-foreground-muted); margin: var(--ht-space-3) 0 var(--ht-space-2); }
