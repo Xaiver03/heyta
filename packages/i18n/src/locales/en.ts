@@ -6302,7 +6302,7 @@ export const en = {
   'web.admin.grant.sku': 'Tier',
   'web.admin.grant.skuPick': 'Pick a tier',
   'web.admin.grant.skuUnsellable': 'not issuable now',
-  'web.admin.grant.days': 'Days (only “grant” reads this)',
+  'web.admin.grant.days': 'Days',
   'web.admin.grant.daysHint': 'At most {max} days',
   'web.admin.grant.reason': 'Reason',
   'web.admin.grant.publish': 'Grant subscription',

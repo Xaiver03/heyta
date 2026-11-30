@@ -6845,7 +6845,7 @@ export const zhCN = {
   'web.admin.grant.sku': '档位',
   'web.admin.grant.skuPick': '选一档',
   'web.admin.grant.skuUnsellable': '现在发不了',
-  'web.admin.grant.days': '天数（只有「赠送」用得到）',
+  'web.admin.grant.days': '天数',
   'web.admin.grant.daysHint': '最多 {max} 天',
   'web.admin.grant.reason': '理由',
   'web.admin.grant.publish': '赠送订阅',
