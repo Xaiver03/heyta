@@ -12,6 +12,7 @@ import {
   UserPlus,
   Users,
   type LucideIcon,
+  Sparkles,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -19,7 +20,7 @@ import type { MessageKey } from '@heyta/i18n';
 import type { AdminTab } from './store.js';
 
 /** 侧栏分组：控制台（置顶不分组）/ 用户 / 收入与订阅 / 内容 / 系统。 */
-export type AdminNavGroupId = 'console' | 'users' | 'revenue' | 'content' | 'system';
+export type AdminNavGroupId = 'console' | 'users' | 'revenue' | 'content' | 'marketing' | 'system';
 
 export interface AdminNavEntry {
   key: AdminTab;
@@ -66,6 +67,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'holidays', labelKey: 'web.admin.tab.holidays', icon: CalendarDays, group: 'system' },
   { key: 'refunds', labelKey: 'web.admin.tab.refunds', icon: Undo2, group: 'revenue' },
   { key: 'ai-gateway', labelKey: 'web.admin.tab.aiGateway', icon: Bot, group: 'system' },
+  { key: 'marketing', labelKey: 'web.admin.tab.marketing', icon: Sparkles, group: 'marketing' },
 ];
 
 export interface AdminNavGroup {
@@ -84,5 +86,6 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   { id: 'users', labelKey: 'web.admin.tab.users', icon: Users, entries: ADMIN_TABS.filter((e) => e.group === 'users') },
   { id: 'revenue', labelKey: 'web.admin.nav.revenue', icon: CreditCard, entries: ADMIN_TABS.filter((e) => e.group === 'revenue') },
   { id: 'content', labelKey: 'web.admin.nav.content', icon: Megaphone, entries: ADMIN_TABS.filter((e) => e.group === 'content') },
+  { id: 'marketing', labelKey: 'web.admin.nav.marketing', icon: Sparkles, entries: ADMIN_TABS.filter((e) => e.group === 'marketing') },
   { id: 'system', labelKey: 'web.admin.nav.system', icon: CalendarDays, entries: ADMIN_TABS.filter((e) => e.group === 'system') },
 ];

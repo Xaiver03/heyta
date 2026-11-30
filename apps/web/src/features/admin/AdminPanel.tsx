@@ -55,6 +55,7 @@ import { RevenueSection } from './sections/RevenueSection.js';
 import { SubscriptionsSection } from './sections/SubscriptionsSection.js';
 import { UsersSection } from './sections/UsersSection.js';
 import { AiGatewaySection } from './sections/AiGatewaySection.js';
+import { MarketingSection } from './sections/MarketingSection.js';
 
 export function AdminPanel({
   active = true,
@@ -79,6 +80,7 @@ export function AdminPanel({
       case 'grants': void store.loadGrantHistory(0); void store.loadGrantBoard(); break;
       case 'holidays': void store.loadHolidayYears(); break;
       case 'refunds': void store.loadRefunds(); break;
+      case 'marketing': break;
       default: break;
     }
   };
@@ -281,6 +283,9 @@ export function AdminPanel({
 
       {/* ── AI 接入网关（上游配置）────────────────────────────── */}
       {tab === 'ai-gateway' && <AiGatewaySection store={store} />}
+
+      {/* ── 营销活动 ─────────────────────────────────── */}
+      {tab === 'marketing' && <MarketingSection />}
 
     </div>
   );
