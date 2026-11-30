@@ -22,6 +22,9 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { ICON_SIZE } from '@heyta/design-system';
+import { Search } from 'lucide-react';
+
 import type { AdminGrantSku, AdminUserRow } from '@heyta/app-host';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
@@ -116,15 +119,19 @@ export function UserPicker({
     <>
       <FormField id={`${id}-search`} label={t('web.admin.grant.searchUser')} layout={layout}>
         {(field) => (
-          <input
-            {...field}
-            className="ht-input"
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-          />
+          <div className="hta-searchbar">
+            <Search size={ICON_SIZE.xs} aria-hidden="true" className="hta-searchbar__icon" />
+            <input
+              {...field}
+              className="hta-searchbar__input"
+              type="search"
+              placeholder={t('web.admin.grant.searchUser')}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+            />
+          </div>
         )}
       </FormField>
 
