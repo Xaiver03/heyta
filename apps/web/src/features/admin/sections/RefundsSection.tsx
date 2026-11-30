@@ -272,29 +272,22 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
           void store.loadRefunds({ userId: filter });
         }}
       >
-        <FormField id="admin-refund-filter" label={t('web.admin.refund.filter')} layout="inline">
-          {(fieldProps) => (
-            <div className="ht-input-field__fieldrow">
-              <input
-                {...fieldProps}
-                className="ht-input"
-                type="search"
-                inputMode="numeric"
-                data-testid="admin-refund-filter"
-                value={filter}
-                placeholder={t('web.admin.refund.filter')}
-                onChange={(event) => {
-                  setFilter(event.target.value);
-                }}
-              />
-              <IconButton
-                type="submit"
-                label={t('web.admin.refund.filter.submit')}
-                icon={<Search size={ICON_SIZE.xs} aria-hidden="true" />}
-              />
-            </div>
-          )}
-        </FormField>
+        <div className="hta-searchbar">
+          <Search size={ICON_SIZE.xs} aria-hidden="true" className="hta-searchbar__icon" />
+          <input
+            id="admin-refund-filter"
+            className="hta-searchbar__input"
+            type="search"
+            inputMode="numeric"
+            data-testid="admin-refund-filter"
+            value={filter}
+            placeholder={t('web.admin.refund.filter')}
+            aria-label={t('web.admin.refund.filter')}
+            onChange={(event) => {
+              setFilter(event.target.value);
+            }}
+          />
+        </div>
       </form>
 
       {/* 无 offset ⇒ 不分页，只读最新一批。TODO(server): 需后端支持 offset 分页（见文件头）。 */}
