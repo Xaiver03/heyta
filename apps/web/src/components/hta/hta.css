@@ -446,7 +446,7 @@
 .hta-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ht-font-size-sm);
+  font-size: var(--ht-font-size-13);
   color: var(--ht-color-foreground);
 }
 

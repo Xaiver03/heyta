@@ -371,6 +371,7 @@
   --ht-font-size-2xs: 0.6875rem; /* 11px — 仅极致紧凑标签 */
   --ht-font-size-xs: 0.75rem;    /* 12px — 辅助文字下限 */
   --ht-font-size-sm: 0.875rem;   /* 14px — 密集列表 */
+  --ht-font-size-13: 0.8125rem;  /* 13px — X-C 表格密度 */
   /**
    * 13px —— **DSH 对齐新增的一档**。
    *

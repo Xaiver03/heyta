@@ -655,7 +655,7 @@
 }
 
 /* Radix 危险确认：遮罩 + 居中白卡（Radix Portal DOM 下补定位） */
-.ht-sheet-danger__overlay { position: fixed; inset: 0; background: rgb(0 0 0 / 0.42); z-index: 400; }
+.ht-sheet-danger__overlay { position: fixed; inset: 0; background: var(--ht-color-overlay); z-index: 400; }
 .ht-sheet-danger__dialog {
   position: fixed; inset-inline: 0; margin-inline: auto; inset-block-start: 50%;
   transform: translateY(-50%); inline-size: min(30rem, calc(100vw - 2rem));
