@@ -607,3 +607,8 @@
 .hta-funnel__track { flex: 1 1 auto; block-size: 1.25rem; background: var(--ht-color-surface-sunken); border-radius: var(--ht-radius-md); overflow: hidden; }
 .hta-funnel__bar { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); opacity: 0.85; }
 .hta-funnel__val { inline-size: 3rem; flex: 0 0 auto; text-align: end; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
+
+/* 概览分类快捷入口 */
+.hta-quicknav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ht-space-2); margin-block-end: var(--ht-space-4); }
+.hta-quicknav__item { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-3) var(--ht-space-4); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); cursor: pointer; font-size: var(--ht-font-size-sm); font-family: inherit; }
+.hta-quicknav__item:hover { background: var(--ht-color-surface-sunken); }

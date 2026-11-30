@@ -1,6 +1,8 @@
 import { useI18n } from '@heyta/i18n/provider';
 
+import { ICON_SIZE } from '@heyta/design-system';
 import { MetricGrid, StatCard } from '../../../components/hta/index.js';
+import { ADMIN_NAV_GROUPS } from '../nav.js';
 
 import type { AdminStoreState } from '../store.js';
 
@@ -36,6 +38,24 @@ export function OverviewSection({
 
   return (
     <div data-testid="admin-overview">
+      <div className="hta-quicknav">
+        {ADMIN_NAV_GROUPS.map((group) => {
+          const GroupIcon = group.icon;
+          const first = group.entries[0];
+          if (first === undefined) return null;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              className="hta-quicknav__item"
+              onClick={() => store.setActiveTab(first.key)}
+            >
+              <GroupIcon size={ICON_SIZE.sm} aria-hidden="true" />
+              <span>{t(group.labelKey)}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="hta-ovrate">
         {rates.map((r) => (
           <div key={r.label} className="hta-ovrate__item">
