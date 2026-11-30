@@ -287,6 +287,8 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
               setFilter(event.target.value);
             }}
           />
+          <Button type="submit" tone="primary" size="sm">{t('web.admin.query')}</Button>
+          <Button type="button" tone="secondary" size="sm" onClick={() => { setFilter(''); }}>{t('web.admin.reset')}</Button>
         </div>
       </form>
 
