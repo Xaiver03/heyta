@@ -670,3 +670,12 @@
 .hta-dayfield { display: flex; flex-direction: column; gap: var(--ht-space-2); inline-size: 100%; }
 .hta-dayfield > textarea { inline-size: 100%; }
 .hta-dayfield__add { inline-size: auto; max-inline-size: 12rem; }
+
+/* admin 内容区空态包白卡（暂无数据不再裸浮浅灰底） */
+.ht-settings__console-content .hta-list-state {
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: var(--ht-radius-lg);
+  box-shadow: var(--ht-shadow-lg);
+  padding: var(--ht-space-8) var(--ht-space-6);
+}
