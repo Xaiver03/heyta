@@ -1201,3 +1201,7 @@
     --ht-material-edge-highlight: var(--ht-color-border);
   }
 }
+
+  /* ── X-C token 对照（仅 admin 局部覆盖圆角） ── */
+  --ht-xc-radius-md: 0.625rem;   /* 10px — X-C */
+  --ht-xc-radius-lg: 0.875rem;   /* 14px — X-C */

@@ -728,3 +728,9 @@
 
 /* 顶部面包屑：分组灰字 */
 .ht-settings__console-crumb { color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-regular); }
+
+/* admin 局部：圆角对齐 X-C(10/14)，不动 primary */
+.ht-settings__console {
+  --ht-radius-md: var(--ht-xc-radius-md);
+  --ht-radius-lg: var(--ht-xc-radius-lg);
+}
