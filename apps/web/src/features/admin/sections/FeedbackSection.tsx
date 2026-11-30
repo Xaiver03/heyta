@@ -4,7 +4,7 @@ import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-import { Select } from '../../../components/hta/Select.js';
+import { Tabs } from '../../../components/hta/Tabs.js';
 
 type FeedbackStatus = 'open' | 'progress' | 'closed';
 
@@ -49,22 +49,14 @@ export function FeedbackSection() {
     { key: 'at', header: t('web.admin.feedback.col.at'), render: (r) => r.at },
   ];
 
-  const filterOptions = [
-    { value: 'all', label: t('web.admin.feedback.filter.all') },
-    ...STATUSES.map((s) => ({ value: s, label: t(`web.admin.feedback.status.${s}` as MessageKey) })),
+  const statusTabs = [
+    { key: 'all', label: t('web.admin.feedback.filter.all') },
+    ...STATUSES.map((s) => ({ key: s, label: t(`web.admin.feedback.status.${s}` as MessageKey) })),
   ];
 
   return (
     <div data-testid="admin-feedback">
-      <div className="ht-settings__admin-filterbar">
-        <Select
-          id="admin-feedback-filter"
-          label={t('web.admin.feedback.filter.label')}
-          value={filter}
-          onChange={setFilter}
-          options={filterOptions}
-        />
-      </div>
+      <Tabs tabs={statusTabs} value={filter} onChange={setFilter} label={t('web.admin.feedback.filter.label')} />
 
       <DataTable<FeedbackRow>
         title={t('web.admin.feedback.list')}
