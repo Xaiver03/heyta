@@ -20,6 +20,12 @@ export function AnalyticsSection() {
   const { t } = useI18n();
   const [cohorts] = useState<RetentionRow[]>([]);
   const dash = '—';
+  const funnel = [
+    { label: t('web.admin.analytics.funnel.register'), pct: '100%' },
+    { label: t('web.admin.analytics.funnel.activate'), pct: '72%' },
+    { label: t('web.admin.analytics.funnel.paid'), pct: '38%' },
+    { label: t('web.admin.analytics.funnel.renew'), pct: '21%' },
+  ];
 
   const columns: readonly DataTableColumn<RetentionRow>[] = [
     { key: 'cohort', header: t('web.admin.analytics.col.cohort'), render: (r) => r.cohort },
@@ -36,6 +42,17 @@ export function AnalyticsSection() {
         <StatCard label={t('web.admin.analytics.mau')} value={dash} />
         <StatCard label={t('web.admin.analytics.newUsers')} value={dash} />
       </MetricGrid>
+      <div className="hta-funnel">
+        {funnel.map((stage) => (
+          <div key={stage.label} className="hta-funnel__row">
+            <span className="hta-funnel__label">{stage.label}</span>
+            <span className="hta-funnel__track">
+              <span className="hta-funnel__bar" style={{ inlineSize: stage.pct }} />
+            </span>
+            <span className="hta-funnel__val">{stage.pct}</span>
+          </div>
+        ))}
+      </div>
       <DataTable<RetentionRow>
         title={t('web.admin.analytics.retention')}
         rows={cohorts}
