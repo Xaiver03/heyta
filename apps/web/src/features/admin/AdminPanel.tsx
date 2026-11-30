@@ -57,6 +57,7 @@ import { UsersSection } from './sections/UsersSection.js';
 import { AiGatewaySection } from './sections/AiGatewaySection.js';
 import { MarketingSection } from './sections/MarketingSection.js';
 import { FeedbackSection } from './sections/FeedbackSection.js';
+import { PushSection } from './sections/PushSection.js';
 
 export function AdminPanel({
   active = true,
@@ -83,6 +84,7 @@ export function AdminPanel({
       case 'refunds': void store.loadRefunds(); break;
       case 'marketing': break;
       case 'feedback': break;
+      case 'push': break;
       default: break;
     }
   };
@@ -291,6 +293,9 @@ export function AdminPanel({
 
       {/* ── 帮助与反馈 ───────────────────────────────── */}
       {tab === 'feedback' && <FeedbackSection />}
+
+      {/* ── 触达与推送 ───────────────────────────────── */}
+      {tab === 'push' && <PushSection />}
 
     </div>
   );

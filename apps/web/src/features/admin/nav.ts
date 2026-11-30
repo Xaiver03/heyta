@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   Sparkles,
   MessageSquare,
+  Send,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -69,6 +70,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'refunds', labelKey: 'web.admin.tab.refunds', icon: Undo2, group: 'revenue' },
   { key: 'ai-gateway', labelKey: 'web.admin.tab.aiGateway', icon: Bot, group: 'system' },
   { key: 'marketing', labelKey: 'web.admin.tab.marketing', icon: Sparkles, group: 'marketing' },
+  { key: 'push', labelKey: 'web.admin.tab.push', icon: Send, group: 'marketing' },
   { key: 'feedback', labelKey: 'web.admin.tab.feedback', icon: MessageSquare, group: 'ops' },
 ];
 
