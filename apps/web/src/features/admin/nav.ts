@@ -18,6 +18,7 @@ import {
   ScrollText,
   Ban,
   Package,
+  BarChart3,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -70,6 +71,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'coupons', labelKey: 'web.admin.tab.coupons', icon: TicketPercent, group: 'revenue' },
   { key: 'invites', labelKey: 'web.admin.tab.invites', icon: UserPlus, group: 'revenue' },
   { key: 'revenue', labelKey: 'web.admin.tab.revenue', icon: ChartColumn, group: 'revenue' },
+  { key: 'channel', labelKey: 'web.admin.tab.channel', icon: BarChart3, group: 'revenue' },
   { key: 'announcements', labelKey: 'web.admin.tab.announcements', icon: Megaphone, group: 'content' },
   { key: 'holidays', labelKey: 'web.admin.tab.holidays', icon: CalendarDays, group: 'system' },
   { key: 'refunds', labelKey: 'web.admin.tab.refunds', icon: Undo2, group: 'revenue' },

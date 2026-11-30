@@ -61,6 +61,7 @@ import { PushSection } from './sections/PushSection.js';
 import { AuditLogSection } from './sections/AuditLogSection.js';
 import { BlocklistSection } from './sections/BlocklistSection.js';
 import { PlansSection } from './sections/PlansSection.js';
+import { ChannelRevenueSection } from './sections/ChannelRevenueSection.js';
 
 export function AdminPanel({
   active = true,
@@ -91,6 +92,7 @@ export function AdminPanel({
       case 'audit': break;
       case 'blocklist': break;
       case 'plans': break;
+      case 'channel': break;
       default: break;
     }
   };
@@ -311,6 +313,9 @@ export function AdminPanel({
 
       {/* ── 套餐与方案 ───────────────────────────────── */}
       {tab === 'plans' && <PlansSection />}
+
+      {/* ── 渠道营收报表 ─────────────────────────────── */}
+      {tab === 'channel' && <ChannelRevenueSection />}
 
     </div>
   );
