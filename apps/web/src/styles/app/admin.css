@@ -706,3 +706,7 @@
 
 /* 页头「刷新」按钮靠右 */
 .hta-pagehead__refresh { margin-inline-start: auto; }
+
+/* 搜索框带查询/重置按钮时可更宽 */
+.hta-searchbar { max-inline-size: 44rem; }
+.hta-searchbar > .hta-searchbar__input { flex: 1 1 auto; }

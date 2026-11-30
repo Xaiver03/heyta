@@ -6186,6 +6186,8 @@ export const zhCN = {
   'web.admin.loading': '正在加载…',
   'web.admin.retry': '重试',
   'web.admin.refresh': '刷新',
+  'web.admin.query': '查询',
+  'web.admin.reset': '重置',
   'web.admin.error.unconfigured': '没有配置服务器地址，管理后台不可用。',
   'web.admin.error.no-token': '尚未登录，管理后台不可用。',
   'web.admin.error.network': '连不上服务器，请检查网络后重试。',
