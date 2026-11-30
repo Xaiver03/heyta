@@ -68,6 +68,7 @@ import { RateLimitSection } from './sections/RateLimitSection.js';
 import { AnalyticsSection } from './sections/AnalyticsSection.js';
 import { AutoDiscountSection } from './sections/AutoDiscountSection.js';
 import { ExportSection } from './sections/ExportSection.js';
+import { ExperimentSection } from './sections/ExperimentSection.js';
 
 export function AdminPanel({
   active = true,
@@ -105,6 +106,7 @@ export function AdminPanel({
       case 'analytics': break;
       case 'auto-discount': break;
       case 'export': break;
+      case 'experiment': break;
       default: break;
     }
   };
@@ -346,6 +348,9 @@ export function AdminPanel({
 
       {/* ── 导出中心 ─────────────────────────────────── */}
       {tab === 'export' && <ExportSection />}
+
+      {/* ── A/B 实验 ─────────────────────────────────── */}
+      {tab === 'experiment' && <ExperimentSection />}
 
     </div>
   );

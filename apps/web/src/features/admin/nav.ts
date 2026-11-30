@@ -25,6 +25,7 @@ import {
   Activity,
   Percent,
   Download,
+  FlaskConical,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -91,6 +92,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'marketing', labelKey: 'web.admin.tab.marketing', icon: Sparkles, group: 'marketing' },
   { key: 'push', labelKey: 'web.admin.tab.push', icon: Send, group: 'marketing' },
   { key: 'auto-discount', labelKey: 'web.admin.tab.autoDiscount', icon: Percent, group: 'marketing' },
+  { key: 'experiment', labelKey: 'web.admin.tab.experiment', icon: FlaskConical, group: 'marketing' },
   { key: 'feedback', labelKey: 'web.admin.tab.feedback', icon: MessageSquare, group: 'ops' },
 ];
 
