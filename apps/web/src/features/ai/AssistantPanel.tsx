@@ -2,6 +2,7 @@ import { AssistantIcon } from './AssistantIcon.js';
 import { MarkdownMessage } from './MarkdownMessage.js';
 import { Button } from '../../components/hta/index.js';
 import { useAttachment } from './Attachment.js';
+import { FileKindIcon } from './FileKindIcon.js';
 import { composeModelText, type Attachment, type TextAttachment } from './attachments.js';
 import { MentionChips, MentionPicker } from './MentionPicker.js';
 import './mention.css';
@@ -63,7 +64,6 @@ import {
   Braces,
   ChevronDown,
   Clock,
-  FileText,
   Image as ImageIcon,
   Maximize2,
   Minimize2,
@@ -1140,7 +1140,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
                           {attachment.kind === 'image' ? (
                             <ImageIcon size={ICON_SIZE.xs} aria-hidden="true" />
                           ) : (
-                            <FileText size={ICON_SIZE.xs} aria-hidden="true" />
+                            <FileKindIcon name={attachment.name} />
                           )}
                           <span className="ht-ai__user-attachment-name">{attachment.name}</span>
                         </li>

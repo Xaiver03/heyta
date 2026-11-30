@@ -1089,7 +1089,7 @@ test.describe('运营管理后台（真浏览器）', () => {
    * 点「给他发一份」→ 落到发放格且编号已经带着。中间任何一步靠"抄下来再粘过去"
    * 都会在这一趟红（那条路径本文件已经不许存在了）。
    */
-  test('🔴 用户详情念并集读数，「给他发一份」把目标带进发放格子', async ({ page }) => {
+  test('🔴 用户详情念并集读数，抽屉里直接赠送（不跳页、不填编号）', async ({ page }) => {
     const problems = captureProblems(page);
     const fake = defaultFake();
     const { adminCalls } = await seed({ page, fake });
@@ -1133,20 +1133,14 @@ test.describe('运营管理后台（真浏览器）', () => {
       `保存的右边界 ${String(Math.round(save!.x + save!.width))} 出了卡片右边界 ${String(Math.round(card!.x + card!.width))}`,
     ).toBeLessThanOrEqual(Math.round(card!.x + card!.width));
 
-    await detail.getByTestId('admin-grant-for-user').click();
-
-    // 落到发放格：编号已经带着（7 就是详情里那个人的 id），其余三格照旧空着。
-    // ⚠️ 这里走 `getByLabel` 不是 testid：那三个控件的 `id` 由 `FormField` 发下去，
-    // 界面上没有 `data-testid`，用 testid 会得到一个"永远等不到"的假红。
-    await expect(page.getByTestId('admin-grants')).toBeVisible();
-    await expect(page.getByLabel('账号编号')).toHaveValue('7');
-    await expect(page.getByLabel('档位')).toHaveValue('');
-    await expect(page.getByLabel('理由（会进发放记录）')).toHaveValue('');
-    // 切格子这一步走的还是那条按需加载（档位与记录各读一次）。
+    // 统一到用户：抽屉里**直接**有「赠送订阅」的构成器（档位/天数/理由），
+    // 不跳页、也不填账号编号。仍在用户格，发放格没有渲染。
+    await expect(detail.getByLabel('档位')).toBeVisible();
+    await expect(detail.getByRole('button', { name: '赠送订阅' })).toBeVisible();
+    await expect(page.getByTestId('admin-user-detail')).toBeVisible();
+    await expect(page.getByTestId('admin-grants')).toHaveCount(0);
+    // 构成器按需读了档位投影（没有它下拉是空的）。
     expect(adminCalls).toContain('GET /skus');
-    // 第一屏就读得到前置，不用撞一次 409 才知道顺序错了。
-    await expect(page.getByTestId('admin-grants-precondition')).toContainText('先赠送');
-    await shoot(page, page.getByTestId('admin-grants'), 'admin-grants-prefilled.png', EVIDENCE);
 
     assertNoProblems(problems);
   });

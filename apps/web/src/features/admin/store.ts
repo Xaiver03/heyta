@@ -682,6 +682,13 @@ export interface AdminStoreState {
   /** 运营在发放输入框里自己改目标账号。 */
   setGrantTarget: (value: string) => void;
   /**
+   * 按邮箱/编号搜统一用户列表（发放页与订阅页的用户选择器用）。
+   *
+   * 🔴 它读的就是 `/api/admin/users` —— 与「用户」那一格同一张表、同一份服务端投影。
+   * 发放的目标从此不再靠"抄账号编号"，而是从这套统一用户里挑人。空串不发请求。
+   */
+  searchUsers: (q: string) => Promise<AdminUserRow[]>;
+  /**
    * 🔴 从「用户」那一格的行直接搬进发放格子：填好账号编号 + 切格子。
    *
    * 为什么不是"把整张表单搬过去"：这一格只有「是谁」值得跨格子存活（一次给同一个人
@@ -696,11 +703,11 @@ export interface AdminStoreState {
    * `"abc"` 变成 `NaN`、`JSON.stringify` 把它写成 `null`、服务端按"天数不合法"拒 ——
    * 那条 400 就是这一格该有的答案，界面不许替它先拦一次（拦了就是第二套标准）。
    */
-  grantSubscription: (input: GrantFormInput) => Promise<boolean>;
+  grantSubscription: (input: GrantFormInput, userId?: number) => Promise<boolean>;
   /** 免费升级：只换档位，**一天都不加**（服务端那一条判据钉的就是它不写 `currentPeriodEnd`）。 */
-  upgradeGrant: (input: GrantFormInput) => Promise<boolean>;
+  upgradeGrant: (input: GrantFormInput, userId?: number) => Promise<boolean>;
   /** 收回发放：只作用在发放行上。付费行一格不动 —— 停掉付费订阅是退款的职责（ADR-0053）。 */
-  revokeGrant: (input: GrantFormInput) => Promise<boolean>;
+  revokeGrant: (input: GrantFormInput, userId?: number) => Promise<boolean>;
   clearGrantNotice: () => void;
 
   loadHolidayYears: () => Promise<void>;
@@ -718,6 +725,13 @@ export interface AdminStoreState {
   rejectRefund: (id: number, noteText: string) => Promise<void>;
   clearRefundNotice: () => void;
   openUser: (id: number) => Promise<void>;
+  /**
+   * 重读一个人此刻的详情，**不把 `detail` 先清成 null**。
+   *
+   * 与 `openUser` 的唯一差别：发放这类动作完成时抽屉是**开着**的，`openUser` 先
+   * `set({detail:null})` 会让抽屉卸载再重挂（视觉闪一下、抽屉里的临时状态也丢）。
+   */
+  refreshUserDetail: (id: number) => Promise<void>;
   closeUser: () => void;
   /**
    * 切分区，并把三个**一次性提示**清掉。
@@ -1169,6 +1183,13 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     set({ grantTarget: value });
   },
 
+  searchUsers: async (q) => {
+    const trimmed = q.trim();
+    if (trimmed === '') return [];
+    const result = await fetchAdminUsers(clientOptions(), { q: trimmed, limit: 8 });
+    return result.ok ? result.data.items : [];
+  },
+
   openGrantForUser: (userId) => {
     // 「是谁」先落到 store，再走 `setActiveTab`，不是直接 `set({ activeTab })`：
     // 那一趟负责把每一格的服务端回显清掉，而面板那个 `switch (tab)` 会在这时把档位
@@ -1178,12 +1199,12 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     get().setActiveTab('grants');
   },
 
-  grantSubscription: async (input) => {
+  grantSubscription: async (input, userId) => {
     if (!beginPending(get, set, 'grant')) return false;
     try {
       set({ loading: true, grantNotice: null, grantCode: null });
       const result = await adminGrantSubscription(clientOptions(), {
-        userId: Number(get().grantTarget),
+        userId: userId ?? Number(get().grantTarget),
         sku: input.sku,
         days: Number(input.daysText),
         reason: input.reasonText,
@@ -1207,12 +1228,12 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     }
   },
 
-  upgradeGrant: async (input) => {
+  upgradeGrant: async (input, userId) => {
     if (!beginPending(get, set, 'upgrade')) return false;
     try {
       set({ loading: true, grantNotice: null, grantCode: null });
       const result = await adminUpgradeSubscription(clientOptions(), {
-        userId: Number(get().grantTarget),
+        userId: userId ?? Number(get().grantTarget),
         sku: input.sku,
         reason: input.reasonText,
       });
@@ -1233,12 +1254,12 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     }
   },
 
-  revokeGrant: async (input) => {
+  revokeGrant: async (input, userId) => {
     if (!beginPending(get, set, 'revoke')) return false;
     try {
       set({ loading: true, grantNotice: null, grantCode: null });
       const result = await adminRevokeSubscriptionGrant(clientOptions(), {
-        userId: Number(get().grantTarget),
+        userId: userId ?? Number(get().grantTarget),
         reason: input.reasonText,
       });
       if (!result.ok) {
@@ -1462,6 +1483,11 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
 
   closeUser: () => {
     set({ detail: null, actionNotice: null });
+  },
+
+  refreshUserDetail: async (id) => {
+    const result = await fetchAdminUser(clientOptions(), id);
+    if (result.ok) set({ detail: result.data, errorKey: null });
   },
 
   unlockUser: async (id) => {

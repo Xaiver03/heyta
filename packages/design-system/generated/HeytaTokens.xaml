@@ -44,6 +44,13 @@
     <SolidColorBrush x:Key="HeytaColorInfo" Color="#FF0284C7" />
     <SolidColorBrush x:Key="HeytaColorInfoStrong" Color="#FF0369A1" />
     <SolidColorBrush x:Key="HeytaColorInfoSubtle" Color="#FFF0F9FF" />
+    <SolidColorBrush x:Key="HeytaColorFileDoc" Color="#FF2563EB" />
+    <SolidColorBrush x:Key="HeytaColorFileSheet" Color="#FF059669" />
+    <SolidColorBrush x:Key="HeytaColorFileSlide" Color="#FFD97706" />
+    <SolidColorBrush x:Key="HeytaColorFilePdf" Color="#FFDC2626" />
+    <SolidColorBrush x:Key="HeytaColorFileMedia" Color="#FFA21CAF" />
+    <SolidColorBrush x:Key="HeytaColorFileCode" Color="#FF0E7490" />
+    <SolidColorBrush x:Key="HeytaColorFileGeneric" Color="#FF475569" />
     <SolidColorBrush x:Key="HeytaColorCalendarDayOff" Color="#FF2563EB" />
     <SolidColorBrush x:Key="HeytaColorCalendarDayWork" Color="#FF475569" />
     <SolidColorBrush x:Key="HeytaColorWeekend" Color="#FFDC2626" />

@@ -19,7 +19,6 @@ import { MenuItem, MenuSection } from '../../../lib/menu/AnchoredMenu.js';
 import {
   ADMIN_PAGE_SIZE,
   EMPTY_GRANT_FORM,
-  capabilityLabelKey,
   grantCodeKey,
   type AdminStoreState,
   type GrantFormInput,
@@ -28,6 +27,7 @@ import {
 import { FormField } from '../../../lib/form/FormField.js';
 
 import { Pager, formatTime } from './shared.js';
+import { UserPicker, buildSkuOptions } from './GrantComposer.js';
 
 /**
  * 发放记录的 `action` 词 → 词条 key。**穷举**，漏一个编译期就红。
@@ -109,22 +109,11 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
    * TODO(store): `AdminGrantSku` 目前只有 `priceId + grants + sellable`、没有独立的
    * 展示名字段；要一处给"档名"而不是靠能力名拼，需 app-host 的 SKU 投影补 `name`。
    */
-  const skuOptions: readonly SelectOption[] =
-    board === null
-      ? []
-      : board.skus.map((sku) => {
-          const readable = sku.grants
-            .map((grant) => {
-              const key = capabilityLabelKey(grant);
-              return key === null ? grant : t(key);
-            })
-            .join(' · ');
-          const name = readable === '' ? sku.priceId : `${sku.priceId} · ${readable}`;
-          return {
-            value: sku.priceId,
-            label: sku.sellable ? name : `${name} · ${t('web.admin.grant.skuUnsellable')}`,
-          };
-        });
+  const skuOptions: readonly SelectOption[] = buildSkuOptions(
+    board?.skus,
+    t,
+    t('web.admin.grant.skuUnsellable'),
+  );
 
   const submit = (action: 'grant' | 'upgrade' | 'revoke'): void => {
     void (async () => {
@@ -212,19 +201,13 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
       >
         <h4 className="ht-settings__admin-h4">{t('web.admin.grant.compose')}</h4>
 
-        <FormField id="admin-grant-user" label={t('web.admin.grant.user')}>
-          {(field) => (
-            <input
-              {...field}
-              type="text"
-              inputMode="numeric"
-              value={store.grantTarget}
-              onChange={(event) => {
-                store.setGrantTarget(event.target.value);
-              }}
-            />
-          )}
-        </FormField>
+        <UserPicker
+          store={store}
+          id="admin-grant-user"
+          value={store.grantTarget}
+          onChange={store.setGrantTarget}
+          layout="stacked"
+        />
 
         {board === null ? (
           <p className="ht-settings__hint">{t('web.admin.loading')}</p>

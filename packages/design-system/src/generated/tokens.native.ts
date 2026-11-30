@@ -51,6 +51,13 @@ export interface HeytaNativeTokens {
   readonly 'color.info': string;
   readonly 'color.info-strong': string;
   readonly 'color.info-subtle': string;
+  readonly 'color.file-doc': string;
+  readonly 'color.file-sheet': string;
+  readonly 'color.file-slide': string;
+  readonly 'color.file-pdf': string;
+  readonly 'color.file-media': string;
+  readonly 'color.file-code': string;
+  readonly 'color.file-generic': string;
   readonly 'color.calendar-day-off': string;
   readonly 'color.calendar-day-work': string;
   readonly 'color.weekend': string;
@@ -307,6 +314,13 @@ export const lightTokens: HeytaNativeTokens = {
   'color.info': "#0284c7",
   'color.info-strong': "#0369a1",
   'color.info-subtle': "#f0f9ff",
+  'color.file-doc': "#2563eb",
+  'color.file-sheet': "#059669",
+  'color.file-slide': "#d97706",
+  'color.file-pdf': "#dc2626",
+  'color.file-media': "#a21caf",
+  'color.file-code': "#0e7490",
+  'color.file-generic': "#475569",
   'color.calendar-day-off': "#2563eb",
   'color.calendar-day-work': "#475569",
   'color.weekend': "#dc2626",
@@ -545,6 +559,13 @@ export const darkTokens: HeytaNativeTokens = {
   'color.info': "#38bdf8",
   'color.info-strong': "#7dd3fc",
   'color.info-subtle': "#0284c729",
+  'color.file-doc': "#60a5fa",
+  'color.file-sheet': "#34d399",
+  'color.file-slide': "#fbbf24",
+  'color.file-pdf': "#f87171",
+  'color.file-media': "#e879f9",
+  'color.file-code': "#22d3ee",
+  'color.file-generic': "#cbd5e1",
   'color.calendar-day-off': "#60a5fa",
   'color.calendar-day-work': "#cbd5e1",
   'color.weekend': "#f87171",

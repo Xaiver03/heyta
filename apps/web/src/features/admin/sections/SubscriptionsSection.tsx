@@ -1,9 +1,13 @@
+import { useState } from 'react';
+
 import type { AdminSubscriptionRow } from '@heyta/app-host';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
 import {
   Badge,
+  Button,
   DataTable,
+  SideSheet,
   type BadgeTone,
   type DataTableColumn,
 } from '../../../components/hta/index.js';
@@ -16,6 +20,7 @@ import {
 } from '../store.js';
 
 import { Pager, formatTime } from './shared.js';
+import { GrantComposer, UserPicker } from './GrantComposer.js';
 
 /**
  * 订阅状态 → 徽标语义色。
@@ -69,6 +74,8 @@ export function SubscriptionsSection({
   store: AdminStoreState;
 }): React.JSX.Element {
   const { t } = useI18n();
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftTarget, setGiftTarget] = useState('');
 
   const subscriptions = store.subscriptions;
   // 首屏（还没拉过、也没有失败）→ 骨架；失败 → ErrorState。刷新已知条数时不叠骨架。
@@ -131,6 +138,19 @@ export function SubscriptionsSection({
 
   return (
     <>
+      <div className="ht-settings__admin-actions">
+        <Button
+          tone="secondary"
+          data-testid="admin-subscriptions-gift"
+          onClick={() => {
+            setGiftTarget('');
+            setGiftOpen(true);
+          }}
+        >
+          {t('web.admin.subscriptions.give')}
+        </Button>
+      </div>
+
       {/* 外层保留 `data-testid`（e2e 的定位钩子），不把它交给 DataTable，
           否则 ListState 与 <table> 会各带一份同名 testid（strict mode 命中两个）。 */}
       <div data-testid="admin-subscriptions">
@@ -158,6 +178,46 @@ export function SubscriptionsSection({
             void store.loadSubscriptions(subscriptions.offset + ADMIN_PAGE_SIZE);
           }}
         />
+      )}
+
+      {giftOpen && (
+        <SideSheet
+          testId="admin-subscription-gift"
+          labelledBy="admin-subscription-gift-title"
+          title={t('web.admin.grant.giftTitle')}
+          onCancel={() => {
+            setGiftOpen(false);
+          }}
+          footer={
+            <div className="ht-settings__admin-actions">
+              <Button
+                tone="secondary"
+                onClick={() => {
+                  setGiftOpen(false);
+                }}
+              >
+                {t('web.admin.close')}
+              </Button>
+            </div>
+          }
+        >
+          <UserPicker
+            store={store}
+            id="admin-subscription-gift-user"
+            value={giftTarget}
+            onChange={setGiftTarget}
+            layout="stacked"
+          />
+          <GrantComposer
+            key={giftTarget}
+            store={store}
+            userId={Number(giftTarget)}
+            withUpgradeRevoke={false}
+            onDone={() => {
+              void store.loadSubscriptions(subscriptions?.offset ?? 0);
+            }}
+          />
+        </SideSheet>
       )}
     </>
   );

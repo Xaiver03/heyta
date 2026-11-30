@@ -6336,6 +6336,12 @@ export const en = {
   // Without it the first screen cannot be read as "upgrade needs an existing grant row", and the
   // operator only learns the order was wrong after the 409.
   // Handoff from the user rows: saves "copy the account id → switch tab → paste it".
+  'web.admin.grant.searchUser': 'Search users by email',
+  'web.admin.grant.matchUser': 'Matching users',
+  'web.admin.grant.pickUser': 'Pick a user',
+  'web.admin.grant.selected': 'Selected: {label}',
+  'web.admin.grant.giftTitle': 'Grant subscription',
+  'web.admin.subscriptions.give': 'Grant subscription',
   'web.admin.users.grantFor': 'Issue a grant',
   // -- Command palette (coverage #6) and shortcut overview (#7) -----------
   'web.commandPalette.title': 'Command palette',

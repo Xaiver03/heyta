@@ -41,6 +41,13 @@
 @define-color ht_color_info #0284c7;
 @define-color ht_color_info_strong #0369a1;
 @define-color ht_color_info_subtle #f0f9ff;
+@define-color ht_color_file_doc #2563eb;
+@define-color ht_color_file_sheet #059669;
+@define-color ht_color_file_slide #d97706;
+@define-color ht_color_file_pdf #dc2626;
+@define-color ht_color_file_media #a21caf;
+@define-color ht_color_file_code #0e7490;
+@define-color ht_color_file_generic #475569;
 @define-color ht_color_calendar_day_off #2563eb;
 @define-color ht_color_calendar_day_work #475569;
 @define-color ht_color_weekend #dc2626;

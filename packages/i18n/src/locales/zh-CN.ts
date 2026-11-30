@@ -6878,6 +6878,12 @@ export const zhCN = {
   // 🔴 这一句写的是**前置**，不是三种动作的定义（定义在 `grant.lead`）。少了它，
   // 第一屏读不出"升档要先有一条赠送"，运营要在 409 之后才知道自己走错了顺序。
   // 用户那一格的搬运入口：省掉"抄下账号编号 → 切格子 → 粘进去"这三步。
+  'web.admin.grant.searchUser': '按邮箱搜用户',
+  'web.admin.grant.matchUser': '匹配的用户',
+  'web.admin.grant.pickUser': '选一个用户',
+  'web.admin.grant.selected': '已选：{label}',
+  'web.admin.grant.giftTitle': '赠送订阅',
+  'web.admin.subscriptions.give': '赠送订阅',
   'web.admin.users.grantFor': '给他发一份',
   // ── 命令面板（覆盖图谱 #6）与快捷键一览（#7）────────────────────────
   'web.commandPalette.title': '命令面板',

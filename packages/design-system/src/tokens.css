@@ -252,6 +252,17 @@
   --ht-color-info-strong: var(--ht-sky-700);
   --ht-color-info-subtle: var(--ht-sky-50);
 
+  /* ── 文件类型着色（附件 chip 的文件图标）──
+     语义 = "这是哪一类文件"，便于一眼扫出，不是外观命名。取值全部指向本文件的色阶。
+     ⚠️ 亮暗两段必须成对维护（下面 [data-theme='dark'] 里有同名一组，改用 *-400 提亮档）。 */
+  --ht-color-file-doc: var(--ht-blue-600);
+  --ht-color-file-sheet: var(--ht-emerald-600);
+  --ht-color-file-slide: var(--ht-amber-600);
+  --ht-color-file-pdf: var(--ht-red-600);
+  --ht-color-file-media: var(--ht-fuchsia-700);
+  --ht-color-file-code: var(--ht-cyan-700);
+  --ht-color-file-generic: var(--ht-slate-600);
+
   /* 日历日期类型：休息不是成功，调休上班也不是警告。随主题语义色解析。 */
   --ht-color-calendar-day-off: var(--ht-color-primary);
   --ht-color-calendar-day-work: var(--ht-color-foreground-muted);
@@ -921,6 +932,15 @@
   --ht-color-info: var(--ht-sky-400);
   --ht-color-info-strong: var(--ht-sky-300);
   --ht-color-info-subtle: rgb(2 132 199 / 0.16);
+
+  /* 文件类型着色（暗色提亮档）—— 与亮色那组同名，改用 *-400 让暗底上读得清。 */
+  --ht-color-file-doc: var(--ht-blue-400);
+  --ht-color-file-sheet: var(--ht-emerald-400);
+  --ht-color-file-slide: var(--ht-amber-400);
+  --ht-color-file-pdf: var(--ht-red-400);
+  --ht-color-file-media: var(--ht-fuchsia-400);
+  --ht-color-file-code: var(--ht-cyan-400);
+  --ht-color-file-generic: var(--ht-slate-300);
 
   /* Q1 与 danger、Q2 与 primary 在**亮色侧就是同一个原色阶**（red-600 / blue-600），
      即"同一个语义答案抄了两遍"⇒ 暗色侧写成对语义层的引用，同值不再靠手抄维持。

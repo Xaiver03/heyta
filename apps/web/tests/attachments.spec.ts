@@ -4,6 +4,7 @@ import {
   composeModelText,
   isTextLikeFile,
   parseTextFile,
+  fileKindOf,
   MAX_TEXT_ATTACH_BYTES,
   MAX_TEXT_ATTACH_CHARS,
   type TextAttachment,
@@ -97,5 +98,28 @@ describe('composeModelText', () => {
   it('截断的文件在围栏里注明已截断', () => {
     const out = composeModelText('', [{ ...file, truncated: true }]);
     expect(out).toContain('已截断');
+  });
+});
+
+describe('fileKindOf', () => {
+  it('按扩展名分到正确的文件类型', () => {
+    expect(fileKindOf('a.pdf').kind).toBe('pdf');
+    expect(fileKindOf('报告.docx').kind).toBe('doc');
+    expect(fileKindOf('预算.xlsx').kind).toBe('sheet');
+    expect(fileKindOf('deck.pptx').kind).toBe('slide');
+    expect(fileKindOf('photo.JPG').kind).toBe('media');
+    expect(fileKindOf('clip.mp4').kind).toBe('media');
+    expect(fileKindOf('main.ts').kind).toBe('code');
+    expect(fileKindOf('data.json').kind).toBe('code');
+    expect(fileKindOf('notes.md').kind).toBe('generic');
+    expect(fileKindOf('weird').kind).toBe('generic');
+  });
+
+  it('扩展名标签：1–4 位字母数字大写，否则 FILE', () => {
+    expect(fileKindOf('a.pdf').label).toBe('PDF');
+    expect(fileKindOf('报告.docx').label).toBe('DOCX');
+    expect(fileKindOf('a.tar.gz').label).toBe('GZ');
+    expect(fileKindOf('a.verylongext').label).toBe('FILE');
+    expect(fileKindOf('noext').label).toBe('FILE');
   });
 });

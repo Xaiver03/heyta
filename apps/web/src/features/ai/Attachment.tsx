@@ -32,7 +32,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { IMAGE_BUDGET } from '@heyta/ai';
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n, type MessageKey } from '@heyta/i18n';
-import { FileText, Paperclip } from 'lucide-react';
+import { Paperclip } from 'lucide-react';
 
 import {
   encodeImageForEgress,
@@ -50,6 +50,7 @@ import {
   type AttachmentFileError,
   type ImageAttachment,
 } from './attachments.js';
+import { FileKindIcon } from './FileKindIcon.js';
 import { Button } from '../../components/hta/index.js';
 import './image-attach.css';
 
@@ -132,6 +133,16 @@ export function useAttachment({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AttachError | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
+  /**
+   * 当前附件的最新快照。
+   *
+   * 🔴 用它而不是闭包里的 `attachments`：`accept` 会连续处理一批文件（拖入多个、
+   * 或连续几次粘贴），每次 `onChange` 是异步 state 更新；若每次都读**闭包**里的
+   * `attachments`，同一拍内第二次就基于旧值覆盖第一次，前面的附件会被吃掉。
+   * ref 每渲染一次同步到最新值，于是 `accept` 可以不再依赖 `attachments`、保持稳定。
+   */
+  const latestAttachments = useRef(attachments);
+  latestAttachments.current = attachments;
 
   /**
    * 收下一批文件，按类型分流：图片→压到预算内；文本→读成文本；其他→如实拒绝。
@@ -144,8 +155,9 @@ export function useAttachment({
       if (files.length === 0) return;
       setError(undefined);
 
-      let imageCount = attachments.filter((item) => item.kind === 'image').length;
-      let textCount = attachments.filter((item) => item.kind === 'text').length;
+      const current = latestAttachments.current;
+      let imageCount = current.filter((item) => item.kind === 'image').length;
+      let textCount = current.filter((item) => item.kind === 'text').length;
       const accepted: Attachment[] = [];
 
       setBusy(true);
@@ -192,14 +204,20 @@ export function useAttachment({
           break;
         }
 
-        if (accepted.length > 0) onChange([...attachments, ...accepted]);
+        if (accepted.length > 0) {
+          // 🔴 同步更新 ref 再回调：同一拍内连续的 accept（连发粘贴 / 一次拖入多个）
+          // 会在这个 await 之间触发，若只靠 re-render 同步 ref，第二个仍会读到旧值。
+          const next = [...latestAttachments.current, ...accepted];
+          latestAttachments.current = next;
+          onChange(next);
+        }
       } finally {
         setBusy(false);
         // 允许再次选同一个文件（否则 input 的 value 不变，onChange 不再触发）
         if (inputRef.current !== null) inputRef.current.value = '';
       }
     },
-    [attachments, onChange, t],
+    [onChange, t],
   );
 
   useEffect(() => {
@@ -277,9 +295,7 @@ export function useAttachment({
                     src={`data:${attachment.mediaType};base64,${attachment.base64}`}
                   />
                 ) : (
-                  <span className="ht-attach__icon" aria-hidden="true">
-                    <FileText size={ICON_SIZE.sm} />
-                  </span>
+                  <FileKindIcon name={attachment.name} />
                 )}
                 <span className="ht-attach__body">
                   <span className="ht-attach__name" data-testid={`${testIdPrefix}-name`}>
