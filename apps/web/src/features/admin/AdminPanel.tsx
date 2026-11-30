@@ -67,6 +67,7 @@ import { ModerationSection } from './sections/ModerationSection.js';
 import { RateLimitSection } from './sections/RateLimitSection.js';
 import { AnalyticsSection } from './sections/AnalyticsSection.js';
 import { AutoDiscountSection } from './sections/AutoDiscountSection.js';
+import { ExportSection } from './sections/ExportSection.js';
 
 export function AdminPanel({
   active = true,
@@ -103,6 +104,7 @@ export function AdminPanel({
       case 'ratelimit': break;
       case 'analytics': break;
       case 'auto-discount': break;
+      case 'export': break;
       default: break;
     }
   };
@@ -341,6 +343,9 @@ export function AdminPanel({
 
       {/* ── 优惠自动折扣 ─────────────────────────────── */}
       {tab === 'auto-discount' && <AutoDiscountSection />}
+
+      {/* ── 导出中心 ─────────────────────────────────── */}
+      {tab === 'export' && <ExportSection />}
 
     </div>
   );

@@ -24,6 +24,7 @@ import {
   Gauge,
   Activity,
   Percent,
+  Download,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -86,6 +87,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'ai-gateway', labelKey: 'web.admin.tab.aiGateway', icon: Bot, group: 'system' },
   { key: 'audit', labelKey: 'web.admin.tab.audit', icon: ScrollText, group: 'system' },
   { key: 'ratelimit', labelKey: 'web.admin.tab.ratelimit', icon: Gauge, group: 'system' },
+  { key: 'export', labelKey: 'web.admin.tab.export', icon: Download, group: 'system' },
   { key: 'marketing', labelKey: 'web.admin.tab.marketing', icon: Sparkles, group: 'marketing' },
   { key: 'push', labelKey: 'web.admin.tab.push', icon: Send, group: 'marketing' },
   { key: 'auto-discount', labelKey: 'web.admin.tab.autoDiscount', icon: Percent, group: 'marketing' },
