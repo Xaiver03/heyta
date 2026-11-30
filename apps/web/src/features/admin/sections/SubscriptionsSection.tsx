@@ -165,20 +165,22 @@ export function SubscriptionsSection({
           }}
           emptyTitle={t('web.admin.list.none')}
           caption={t('web.admin.tab.subscriptions')}
+          footer={
+            subscriptions === null ? null : (
+              <Pager
+                total={subscriptions.total}
+                offset={subscriptions.offset}
+                onPrev={() => {
+                  void store.loadSubscriptions(Math.max(0, subscriptions.offset - ADMIN_PAGE_SIZE));
+                }}
+                onNext={() => {
+                  void store.loadSubscriptions(subscriptions.offset + ADMIN_PAGE_SIZE);
+                }}
+              />
+            )
+          }
         />
       </div>
-      {subscriptions !== null && (
-        <Pager
-          total={subscriptions.total}
-          offset={subscriptions.offset}
-          onPrev={() => {
-            void store.loadSubscriptions(Math.max(0, subscriptions.offset - ADMIN_PAGE_SIZE));
-          }}
-          onNext={() => {
-            void store.loadSubscriptions(subscriptions.offset + ADMIN_PAGE_SIZE);
-          }}
-        />
-      )}
 
       {giftOpen && (
         <SideSheet

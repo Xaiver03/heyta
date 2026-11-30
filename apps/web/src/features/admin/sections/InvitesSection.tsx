@@ -126,16 +126,18 @@ export function InvitesSection({
         columns={codeColumns}
         rowKey={(code) => String(code.id)}
         emptyTitle={t('web.admin.list.none')}
-      />
-      <Pager
-        testID="admin-codes-pager"
-        total={invites.codes.total}
-        pageSize={ADMIN_PAGE_SIZE}
-        offset={invites.codes.offset}
-        onOffsetChange={(offset) => {
-          void store.loadInvites(offset);
-        }}
-        labels={pagerLabels}
+        footer={
+          <Pager
+            testID="admin-codes-pager"
+            total={invites.codes.total}
+            pageSize={ADMIN_PAGE_SIZE}
+            offset={invites.codes.offset}
+            onOffsetChange={(offset) => {
+              void store.loadInvites(offset);
+            }}
+            labels={pagerLabels}
+          />
+        }
       />
 
       <h5 className="ht-settings__admin-h5">{t('web.admin.invites.referrals')}</h5>
@@ -145,6 +147,18 @@ export function InvitesSection({
         columns={referralColumns}
         rowKey={(referral) => String(referral.id)}
         emptyTitle={t('web.admin.list.none')}
+        footer={
+          <Pager
+            testID="admin-referrals-pager"
+            total={invites.referrals.total}
+            pageSize={ADMIN_PAGE_SIZE}
+            offset={invites.referrals.offset}
+            onOffsetChange={(offset) => {
+              void store.loadInvites(offset);
+            }}
+            labels={pagerLabels}
+          />
+        }
       />
       {/* TODO(store): `GET /invites` 对 codes 与 referrals **共用同一组 limit/offset**
           （服务端一次 take/skip 切两张表）。两个 Pager 现各自按本表 `total` 计算边界，
@@ -152,16 +166,6 @@ export function InvitesSection({
           要真正按表独立翻页，需 store/接口支持分别传 `codesOffset` / `referralsOffset`
           （或拆成两个端点）—— 这需要改 `packages/app-host` 的 `fetchAdminInvites` 与 store，
           不在本次单文件改动范围内。 */}
-      <Pager
-        testID="admin-referrals-pager"
-        total={invites.referrals.total}
-        pageSize={ADMIN_PAGE_SIZE}
-        offset={invites.referrals.offset}
-        onOffsetChange={(offset) => {
-          void store.loadInvites(offset);
-        }}
-        labels={pagerLabels}
-      />
     </>
   );
 }

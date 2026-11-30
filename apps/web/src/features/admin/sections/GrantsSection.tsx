@@ -338,21 +338,21 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
         emptyTitle={t('web.admin.grant.noneFound')}
         caption={t('web.admin.grant.history')}
         testID="admin-grants-rows"
+        footer={
+          history === null ? null : (
+            <Pager
+              total={store.grantHistoryTotal}
+              offset={store.grantHistoryOffset}
+              onPrev={() => {
+                void store.loadGrantHistory(Math.max(0, store.grantHistoryOffset - ADMIN_PAGE_SIZE));
+              }}
+              onNext={() => {
+                void store.loadGrantHistory(store.grantHistoryOffset + ADMIN_PAGE_SIZE);
+              }}
+            />
+          )
+        }
       />
-
-      {/* 🔴 动作史是这一格里**唯一会长过一页**的列表；页坐标用服务端回显的那一份。 */}
-      {history !== null && (
-        <Pager
-          total={store.grantHistoryTotal}
-          offset={store.grantHistoryOffset}
-          onPrev={() => {
-            void store.loadGrantHistory(Math.max(0, store.grantHistoryOffset - ADMIN_PAGE_SIZE));
-          }}
-          onNext={() => {
-            void store.loadGrantHistory(store.grantHistoryOffset + ADMIN_PAGE_SIZE);
-          }}
-        />
-      )}
     </div>
   );
 }
