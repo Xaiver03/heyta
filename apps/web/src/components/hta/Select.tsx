@@ -1,7 +1,8 @@
 import { useId } from 'react';
 
+import * as RS from '@radix-ui/react-select';
 import { ICON_SIZE } from '@heyta/design-system';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 
 import { FormField, type FormFieldLayout } from '../../lib/form/FormField.js';
 import './hta.css';
@@ -13,10 +14,8 @@ export interface SelectOption {
 }
 
 export interface SelectProps {
-  /** 省略则用 `useId()`；与 `label` 的 `htmlFor` 关联。 */
   readonly id?: string;
   readonly label: string;
-  /** `stacked`（表单页，默认）| `inline`（设置面板）。只这两档。 */
   readonly layout?: FormFieldLayout;
   readonly hint?: string;
   readonly error?: string;
@@ -24,7 +23,6 @@ export interface SelectProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly options: readonly SelectOption[];
-  /** 作为空值占位项（`disabled`，不可选），用于「请选择」。 */
   readonly placeholder?: string;
   readonly disabled?: boolean;
   readonly name?: string;
@@ -32,10 +30,8 @@ export interface SelectProps {
 }
 
 /**
- * 原生 `<select>` + `.ht-input-field__select` 外壳 + `FormField` 标签。
- *
- * 不引第三方 Select：外观与高度统一由 `form.css` 的 `.ht-input-field*` 承担，
- * 标签/错误/aria 关联由 `FormField` 的 render prop 摊到真正的 `<select>` 上。
+ * Select：`@radix-ui/react-select`（无障碍下拉，弹层白卡）+ `FormField` 标签。
+ * 保留原 props 接口与 testID；Trigger 复用 `.ht-input-field__select` 以维持高度/外观统一。
  */
 export function Select({
   id,
@@ -65,28 +61,39 @@ export function Select({
       required={required}
       testID={testID}
     >
-      {(field) => (
-        <div className="ht-input-field__select">
-          <select
-            {...field}
-            value={value}
-            name={name}
-            disabled={disabled}
-            onChange={(event) => onChange(event.target.value)}
+      {() => (
+        <RS.Root value={value} onValueChange={onChange} disabled={disabled} name={name}>
+          <RS.Trigger
+            id={fieldId}
+            className="ht-input-field__select hta-select__trigger"
+            aria-invalid={error === undefined ? undefined : true}
+            data-testid={testID}
           >
-            {placeholder === undefined ? null : (
-              <option value="" disabled>
-                {placeholder}
-              </option>
-            )}
-            {options.map((option) => (
-              <option key={option.value} value={option.value} disabled={option.disabled}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={ICON_SIZE.xs} aria-hidden="true" />
-        </div>
+            <RS.Value placeholder={placeholder ?? ''} />
+            <RS.Icon className="hta-select__icon">
+              <ChevronDown size={ICON_SIZE.xs} aria-hidden="true" />
+            </RS.Icon>
+          </RS.Trigger>
+          <RS.Portal>
+            <RS.Content className="hta-select__content" position="popper" sideOffset={4}>
+              <RS.Viewport>
+                {options.map((option) => (
+                  <RS.Item
+                    key={option.value}
+                    value={option.value}
+                    disabled={option.disabled === true}
+                    className="hta-select__item"
+                  >
+                    <RS.ItemIndicator className="hta-select__check">
+                      <Check size={ICON_SIZE.xs} aria-hidden="true" />
+                    </RS.ItemIndicator>
+                    <RS.ItemText>{option.label}</RS.ItemText>
+                  </RS.Item>
+                ))}
+              </RS.Viewport>
+            </RS.Content>
+          </RS.Portal>
+        </RS.Root>
       )}
     </FormField>
   );

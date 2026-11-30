@@ -679,3 +679,11 @@
   box-shadow: var(--ht-shadow-lg);
   padding: var(--ht-space-8) var(--ht-space-6);
 }
+
+/* Radix Select 弹层（白卡 + 选中项高亮） */
+.hta-select__trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--ht-space-2); inline-size: 100%; }
+.hta-select__content { z-index: 500; min-inline-size: var(--radix-select-trigger-width); background: var(--ht-color-surface); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-md); box-shadow: var(--ht-shadow-xl); padding: var(--ht-space-1); }
+.hta-select__item { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-3); border-radius: var(--ht-radius-sm); font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground); cursor: pointer; outline: none; user-select: none; }
+.hta-select__item[data-highlighted] { background: var(--ht-color-surface-subtle); }
+.hta-select__item[data-disabled] { opacity: 0.5; cursor: default; }
+.hta-select__check { display: inline-flex; }
