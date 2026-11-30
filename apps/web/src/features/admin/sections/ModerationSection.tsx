@@ -4,6 +4,7 @@ import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
+import { Tabs } from '../../../components/hta/Tabs.js';
 
 type ModerationStatus = 'pending' | 'approved' | 'rejected';
 
@@ -22,6 +23,7 @@ interface ModerationRow {
 export function ModerationSection() {
   const { t } = useI18n();
   const [rows] = useState<ModerationRow[]>([]);
+  const [filter, setFilter] = useState<string>('all');
 
   const statusTone: Record<ModerationStatus, 'success' | 'neutral'> = {
     pending: 'neutral',
@@ -45,11 +47,20 @@ export function ModerationSection() {
     { key: 'at', header: t('web.admin.moderation.col.at'), render: (r) => r.at },
   ];
 
+  const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const statusTabs = [
+    { key: 'all', label: t('web.admin.moderation.filter.all') },
+    { key: 'pending', label: t('web.admin.moderation.status.pending') },
+    { key: 'approved', label: t('web.admin.moderation.status.approved') },
+    { key: 'rejected', label: t('web.admin.moderation.status.rejected') },
+  ];
+
   return (
     <div data-testid="admin-moderation">
+      <Tabs tabs={statusTabs} value={filter} onChange={setFilter} label={t('web.admin.moderation.filter.label')} />
       <DataTable<ModerationRow>
         title={t('web.admin.moderation.list')}
-        rows={rows}
+        rows={visible}
         columns={columns}
         rowKey={(row) => String(row.id)}
         emptyTitle={t('web.admin.list.none')}

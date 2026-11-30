@@ -6143,6 +6143,8 @@ export const zhCN = {
   'web.admin.console.leadUnavailable': '这一页只对管理员账号开放。权限由服务端裁决，界面里没有自助申请的入口。',
   'web.admin.console.signIn': '登录',
   'web.admin.tab.overview': '概览',
+  'web.admin.moderation.filter.all': '全部',
+  'web.admin.moderation.filter.label': '状态',
   'web.admin.marketing.filter.all': '全部',
   'web.admin.marketing.filter.label': '状态',
   'web.admin.tab.autoDiscount': '自动折扣',

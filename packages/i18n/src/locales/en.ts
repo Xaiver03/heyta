@@ -5646,6 +5646,8 @@ export const en = {
   'web.admin.console.leadUnavailable': 'This page is open to administrator accounts only. The server decides who counts as one; there is no self-service request here.',
   'web.admin.console.signIn': 'Sign in',
   'web.admin.tab.overview': 'Overview',
+  'web.admin.moderation.filter.all': 'All',
+  'web.admin.moderation.filter.label': 'Status',
   'web.admin.marketing.filter.all': 'All',
   'web.admin.marketing.filter.label': 'Status',
   'web.admin.tab.autoDiscount': 'Auto discount',
