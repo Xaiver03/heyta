@@ -5642,6 +5642,7 @@ export const en = {
   'web.admin.console.title': 'heyta admin console',
   'web.admin.console.back': 'Back to the app',
   'web.admin.console.navLabel': 'Console sections',
+  'web.admin.console.collapse': 'Collapse menu',
   'web.admin.console.leadUnavailable': 'This page is open to administrator accounts only. The server decides who counts as one; there is no self-service request here.',
   'web.admin.console.signIn': 'Sign in',
   'web.admin.tab.overview': 'Overview',

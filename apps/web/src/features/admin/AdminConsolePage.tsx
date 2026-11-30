@@ -56,7 +56,7 @@
 
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
-import { ArrowLeft, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronsLeft, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { AdminPanel } from './AdminPanel.js';
@@ -78,6 +78,7 @@ export function AdminConsolePage(): React.JSX.Element {
   const baseUrl = useSyncStore((s) => s.baseUrl);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginDismissed, setLoginDismissed] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
 
   // 🔴 admin 是独立启动壳（ADR-0078），且它一进来就要 probe（联网）。ADR-0086「冷启动不主动弹」
   //   在这是死锁：AdminPanel 要 networkAllowed 才挂载 → probe 才发 fetch → 闸门才打开隐私面板；
@@ -119,7 +120,7 @@ export function AdminConsolePage(): React.JSX.Element {
       <div className="ht-settings__console-main">
         {/* 🔴 分区导航只对管理员画（ADR-0078 D4）。非管理员看到的是下面的原因块。 */}
         {access === 'admin' && (
-          <nav className="ht-settings__console-nav" aria-label={t('web.admin.console.navLabel')}>
+          <nav className={`ht-settings__console-nav${navCollapsed ? ' ht-settings__console-nav--collapsed' : ''}`} aria-label={t('web.admin.console.navLabel')}>
             {ADMIN_NAV_GROUPS.map((group) => {
               const Icon = group.icon;
               const current = group.entries.some((e) => e.key === store.activeTab);
@@ -135,10 +136,20 @@ export function AdminConsolePage(): React.JSX.Element {
                   }}
                 >
                   <Icon size={ICON_SIZE.xs} aria-hidden="true" />
-                  {t(group.labelKey)}
+                  <span className="ht-settings__console-navItem-label">{t(group.labelKey)}</span>
                 </button>
               );
             })}
+            <button
+              type="button"
+              className="ht-settings__console-collapse"
+              onClick={() => { setNavCollapsed((v) => !v); }}
+              aria-label={t('web.admin.console.collapse')}
+              aria-expanded={!navCollapsed}
+            >
+              <ChevronsLeft size={ICON_SIZE.xs} aria-hidden="true" />
+              <span className="ht-settings__console-navItem-label">{t('web.admin.console.collapse')}</span>
+            </button>
           </nav>
         )}
 

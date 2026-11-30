@@ -713,3 +713,12 @@
 
 /* 空态（AdminEmpty/EmptyState）包白卡，与表格空态一致 */
 .hta-empty-card { background: var(--ht-color-surface); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); box-shadow: var(--ht-shadow-lg); padding: var(--ht-space-8) var(--ht-space-6); }
+
+/* 侧栏「收起菜单」：收窄为 icon-only */
+.ht-settings__console-navItem { display: flex; align-items: center; gap: var(--ht-space-2); }
+.ht-settings__console-collapse { display: flex; align-items: center; gap: var(--ht-space-2); margin-top: auto; padding: var(--ht-space-2) var(--ht-space-3); color: var(--ht-color-foreground-muted); background: none; border: 0; cursor: pointer; font: inherit; border-radius: var(--ht-radius-md); }
+.ht-settings__console-collapse:hover { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground); }
+.ht-settings__console-nav--collapsed .ht-settings__console-navItem,
+.ht-settings__console-nav--collapsed .ht-settings__console-collapse { justify-content: center; }
+.ht-settings__console-nav--collapsed .ht-settings__console-navItem-label { display: none; }
+.ht-settings__console-nav--collapsed .ht-settings__console-collapse svg { transform: rotate(180deg); }
