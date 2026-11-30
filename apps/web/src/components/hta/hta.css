@@ -71,7 +71,7 @@
   gap: var(--ht-space-1);
   min-inline-size: 0;
   min-block-size: 100%;
-  padding: var(--ht-space-3) var(--ht-space-4);
+  padding: var(--ht-space-5);
   border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
