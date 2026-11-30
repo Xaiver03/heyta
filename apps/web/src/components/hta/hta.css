@@ -453,7 +453,7 @@
 }
 
 .hta-table__cell {
-  padding: var(--ht-space-2) var(--ht-space-3);
+  padding: var(--ht-space-3) var(--ht-space-4);
   border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   text-align: start;
   vertical-align: middle;
