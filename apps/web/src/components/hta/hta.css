@@ -589,3 +589,6 @@
   font-size: var(--ht-font-size-sm);
   box-shadow: var(--ht-shadow-xl);
 }
+
+/* X-C 卡头：标题 48px + 发丝分隔 */
+.hta-table-card__head { display: flex; align-items: center; min-block-size: 48px; padding: 0 var(--ht-space-5); border-bottom: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-semibold); color: var(--ht-color-foreground); position: sticky; inset-block-start: 0; background: var(--ht-color-surface); z-index: 1; }

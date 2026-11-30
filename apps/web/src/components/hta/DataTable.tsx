@@ -46,6 +46,8 @@ export interface DataTableProps<T> {
   readonly onRowClick?: (row: T) => void;
   /** 表格的可访问名（视觉隐藏的 `<caption>`）。 */
   readonly caption?: string;
+  /** 卡片顶部可见标题（X-C 卡头）。 */
+  readonly title?: string;
   readonly testID?: string;
   /** 卡内底部（如分页），落在表格卡内右下。 */
   readonly footer?: ReactNode;
@@ -79,6 +81,7 @@ export function DataTable<T>({
   selection,
   onRowClick,
   caption,
+  title,
   testID,
   footer,
 }: DataTableProps<T>): React.JSX.Element {
@@ -115,6 +118,7 @@ export function DataTable<T>({
 
   const table = (
     <div className="hta-table-wrap">
+      {title === undefined ? null : <div className="hta-table-card__head">{title}</div>}
       <table className="hta-table" data-testid={testID}>
         {caption === undefined ? null : <caption className="hta-table__caption">{caption}</caption>}
         <thead className="hta-table__head">

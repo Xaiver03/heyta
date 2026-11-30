@@ -243,8 +243,8 @@ export function AnnouncementsSection({
         )}
       </form>
 
-      <h4 className="ht-settings__admin-h5">{t('web.admin.announcements.list')}</h4>
       <DataTable
+        title={t('web.admin.announcements.list')}
         columns={columns}
         rows={announcements ?? []}
         rowKey={(row) => String(row.id)}
