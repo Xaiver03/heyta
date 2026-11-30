@@ -22,6 +22,7 @@ import {
   AlarmClock,
   ShieldCheck,
   Gauge,
+  Activity,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -65,6 +66,7 @@ export interface AdminNavEntry {
  */
 export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'overview', labelKey: 'web.admin.tab.overview', icon: LayoutDashboard, group: 'console' },
+  { key: 'analytics', labelKey: 'web.admin.tab.analytics', icon: Activity, group: 'console' },
   { key: 'users', labelKey: 'web.admin.tab.users', icon: Users, group: 'users' },
   { key: 'blocklist', labelKey: 'web.admin.tab.blocklist', icon: Ban, group: 'users' },
   { key: 'subscriptions', labelKey: 'web.admin.tab.subscriptions', icon: CreditCard, group: 'revenue' },
