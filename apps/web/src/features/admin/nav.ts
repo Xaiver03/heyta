@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Send,
   ScrollText,
+  Ban,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -60,6 +61,7 @@ export interface AdminNavEntry {
 export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'overview', labelKey: 'web.admin.tab.overview', icon: LayoutDashboard, group: 'console' },
   { key: 'users', labelKey: 'web.admin.tab.users', icon: Users, group: 'users' },
+  { key: 'blocklist', labelKey: 'web.admin.tab.blocklist', icon: Ban, group: 'users' },
   { key: 'subscriptions', labelKey: 'web.admin.tab.subscriptions', icon: CreditCard, group: 'revenue' },
   { key: 'grants', labelKey: 'web.admin.tab.grants', icon: Gift, group: 'revenue' },
   { key: 'orders', labelKey: 'web.admin.tab.orders', icon: Receipt, group: 'revenue' },

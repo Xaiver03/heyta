@@ -59,6 +59,7 @@ import { MarketingSection } from './sections/MarketingSection.js';
 import { FeedbackSection } from './sections/FeedbackSection.js';
 import { PushSection } from './sections/PushSection.js';
 import { AuditLogSection } from './sections/AuditLogSection.js';
+import { BlocklistSection } from './sections/BlocklistSection.js';
 
 export function AdminPanel({
   active = true,
@@ -87,6 +88,7 @@ export function AdminPanel({
       case 'feedback': break;
       case 'push': break;
       case 'audit': break;
+      case 'blocklist': break;
       default: break;
     }
   };
@@ -301,6 +303,9 @@ export function AdminPanel({
 
       {/* ── 操作/审计日志 ─────────────────────────────── */}
       {tab === 'audit' && <AuditLogSection />}
+
+      {/* ── 黑名单 / 风控 ─────────────────────────────── */}
+      {tab === 'blocklist' && <BlocklistSection />}
 
     </div>
   );
