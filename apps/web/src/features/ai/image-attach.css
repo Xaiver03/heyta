@@ -59,26 +59,49 @@
   background: var(--ht-color-surface-raised);
 }
 
+/* 图片缩略图：**正方形**（对齐 WeKnora 的方块缩略图，尺寸按本仓 chip 档缩放）。 */
 .ht-attach__thumb {
   flex: 0 0 auto;
-  inline-size: calc(var(--ht-size-chip-height) * 1.4);
+  inline-size: var(--ht-size-chip-height);
   block-size: var(--ht-size-chip-height);
   object-fit: cover;
   border-radius: var(--ht-radius-sm);
   background: var(--ht-color-surface-sunken);
 }
 
-.ht-attach__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* 文件图标：纸张 + 扩展名色块（几何见 `FileKindIcon.tsx` 的 SVG 属性，此处只管颜色）。 */
+.ht-attach__file-icon {
+  display: block;
   flex: 0 0 auto;
-  inline-size: var(--ht-size-chip-height);
   block-size: var(--ht-size-chip-height);
-  border-radius: var(--ht-radius-sm);
-  background: var(--ht-color-surface-sunken);
-  color: var(--ht-color-foreground-muted);
+  /* 画布 32×38，按 chip 高度等比取宽，避免压扁。 */
+  inline-size: calc(var(--ht-size-chip-height) * 0.8421);
 }
+
+.ht-attach__file-icon .file-sheet {
+  fill: var(--ht-color-surface-raised);
+  stroke: currentColor;
+}
+
+.ht-attach__file-icon .file-fold,
+.ht-attach__file-icon .file-lines {
+  stroke: currentColor;
+}
+
+.ht-attach__file-icon .file-ext {
+  fill: var(--ht-white);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-weight: 650;
+}
+
+/* 按文件类型着色 —— 取值是 design system 的 `--ht-color-file-*`（亮/暗各一套）。 */
+.ht-attach__file-icon--doc { color: var(--ht-color-file-doc); }
+.ht-attach__file-icon--sheet { color: var(--ht-color-file-sheet); }
+.ht-attach__file-icon--slide { color: var(--ht-color-file-slide); }
+.ht-attach__file-icon--pdf { color: var(--ht-color-file-pdf); }
+.ht-attach__file-icon--media { color: var(--ht-color-file-media); }
+.ht-attach__file-icon--code { color: var(--ht-color-file-code); }
+.ht-attach__file-icon--generic { color: var(--ht-color-file-generic); }
 
 .ht-attach__body {
   display: flex;
@@ -144,6 +167,12 @@
   border-radius: var(--ht-radius-sm);
   color: var(--ht-color-foreground-muted);
   font-size: var(--ht-font-size-2xs);
+}
+
+/* 已发送气泡里的文件图标小一号，避免比旁边的 12px 图片图标大一截。 */
+.ht-ai__user-attachment .ht-attach__file-icon {
+  block-size: calc(var(--ht-size-chip-height) * 0.7);
+  inline-size: calc(var(--ht-size-chip-height) * 0.5894);
 }
 
 .ht-ai__user-attachment-name {

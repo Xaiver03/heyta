@@ -88,6 +88,46 @@ const TEXT_EXTENSIONS = new Set<string>([
   'ts', 'tsx', 'js', 'jsx', 'css', 'scss', 'sql', 'sh', 'py', 'rb', 'go', 'rs',
 ]);
 
+/** 文件类型（决定附件 chip 上那枚文件图标的颜色与扩展名文字）。 */
+export type FileKind = 'doc' | 'sheet' | 'slide' | 'pdf' | 'media' | 'code' | 'generic';
+
+/** 扩展名 → 文件类型。类别对齐 WeKnora 的 getFileIcon（word/excel/ppt/pdf/image/code/sound）。 */
+const KIND_BY_EXTENSION: Readonly<Record<string, FileKind>> = {
+  // 文档
+  doc: 'doc', docx: 'doc', rtf: 'doc', odt: 'doc', pages: 'doc', epub: 'doc',
+  // 表格
+  xls: 'sheet', xlsx: 'sheet', csv: 'sheet', tsv: 'sheet', ods: 'sheet', numbers: 'sheet',
+  // 演示
+  ppt: 'slide', pptx: 'slide', odp: 'slide', key: 'slide',
+  // PDF
+  pdf: 'pdf',
+  // 图片 / 音视频
+  png: 'media', jpg: 'media', jpeg: 'media', webp: 'media', gif: 'media', bmp: 'media',
+  tiff: 'media', tif: 'media', svg: 'media', heic: 'media', avif: 'media',
+  mp3: 'media', wav: 'media', m4a: 'media', flac: 'media', ogg: 'media', aac: 'media',
+  mp4: 'media', mov: 'media', avi: 'media', mkv: 'media', webm: 'media',
+  // 代码 / 结构化文本
+  js: 'code', mjs: 'code', cjs: 'code', jsx: 'code', ts: 'code', tsx: 'code',
+  json: 'code', jsonl: 'code', xml: 'code', html: 'code', htm: 'code',
+  css: 'code', scss: 'code', less: 'code', yaml: 'code', yml: 'code', toml: 'code',
+  ini: 'code', conf: 'code', sh: 'code', bash: 'code', zsh: 'code',
+  py: 'code', rb: 'code', go: 'code', rs: 'code', java: 'code', c: 'code', cpp: 'code',
+  h: 'code', cs: 'code', php: 'code', sql: 'code',
+};
+
+/**
+ * 从文件名得出文件类型与图标上要写的扩展名标签。
+ *
+ * 标签规则与 WeKnora 一致：扩展名是 1–4 位字母数字就大写显示（PDF / MD / CSV），
+ * 否则退回 `FILE` —— 不把奇怪的文件名片段塞进 7px 的小标签里。
+ */
+export function fileKindOf(name: string): { readonly kind: FileKind; readonly label: string } {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  const kind = KIND_BY_EXTENSION[ext] ?? 'generic';
+  const label = /^[a-z0-9]{1,4}$/.test(ext) ? ext.toUpperCase() : 'FILE';
+  return { kind, label };
+}
+
 /** 这个 `File` 能不能按文本解析（只做类型判定，不读内容）。 */
 export function isTextLikeFile(file: File): boolean {
   if (file.type.startsWith('text/')) return true;

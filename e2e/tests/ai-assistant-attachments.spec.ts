@@ -193,4 +193,48 @@ test.describe('对话助手：粘贴附件 → chip → 解析 → 出境', () =
     await expect(err).toContainText('打不开');
     await expect(page.locator('[data-testid="chat-attach-chip"]')).toHaveCount(0);
   });
+
+  test('视觉：多类型文件按类型着色 + 图片方块缩略图', async ({ page, request }) => {
+    await page.route('**/api/auth/central/config', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+    );
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('heyta.onboarded', '1');
+      } catch {
+        /* no-op */
+      }
+    });
+    await resetStub(request);
+    await openApp(page, '/', 'accepted');
+    await configureEndpoint(page, { capabilities: ['tool_calling', 'vision'], features: ['tool-calling'] });
+    await switchView(page, '任务');
+    await expect(page.locator('[data-testid="ai-assistant"]')).toBeVisible();
+    await page.locator('[data-testid="ai-assistant-input"]').click();
+
+    // 连续粘贴多个文件（覆盖：图片 + 表格 + 代码 + 纯文本 + JSON）。用 ref 稳定化 accept
+    // 之后，这种连发不会因 state 异步而互相覆盖。
+    await pasteFile(page, { name: 'shot.png', type: 'image/png', base64: PNG_1x1 });
+    await pasteFile(page, { name: '预算.csv', type: 'text/csv', base64: '', text: 'a,b\n1,2' });
+    await pasteFile(page, { name: 'main.ts', type: 'text/typescript', base64: '', text: 'const a = 1' });
+    await pasteFile(page, { name: 'readme.md', type: 'text/markdown', base64: '', text: '# hi' });
+    await pasteFile(page, { name: 'data.json', type: 'application/json', base64: '', text: '{}' });
+
+    const chips = page.locator('[data-testid="chat-attach-chip"]');
+    await expect.poll(async () => chips.count()).toBe(5);
+
+    // 图标按类型着色：csv → sheet、ts/json → code、md → generic。
+    await expect(chips.filter({ hasText: '预算.csv' }).locator('svg.ht-attach__file-icon--sheet')).toHaveCount(1);
+    await expect(chips.filter({ hasText: 'main.ts' }).locator('svg.ht-attach__file-icon--code')).toHaveCount(1);
+    await expect(chips.filter({ hasText: 'readme.md' }).locator('svg.ht-attach__file-icon--generic')).toHaveCount(1);
+
+    // 图片缩略图是**正方形**（WeKnora 同款方块缩略图）。
+    const box = await page.locator('.ht-attach__thumb').first().boundingBox();
+    expect(box).not.toBeNull();
+    if (box !== null) {
+      expect(Math.abs(box.width - box.height), '图片缩略图应为正方形').toBeLessThan(1.5);
+    }
+
+    await page.locator('.ht-attach__list').screenshot({ path: path.join(EVIDENCE, '3-file-kind-colors.png') });
+  });
 });

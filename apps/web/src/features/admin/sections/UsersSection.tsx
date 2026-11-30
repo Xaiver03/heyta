@@ -23,6 +23,7 @@ import { SideSheet } from '../../../components/hta/SideSheet.js';
 import { FormField } from '../../../lib/form/FormField.js';
 
 import { Pager, formatBytes, formatMoney, formatTime } from './shared.js';
+import { GrantComposer } from './GrantComposer.js';
 
 /**
  * 三个会改到「别人账号」的写动作。它们共用一套两步确认：第一下把按钮换成
@@ -233,17 +234,6 @@ export function UsersSection({
           busy={writePending}
           footer={
             <div className="ht-settings__admin-actions">
-              {/* 搬运入口放在「这个人此刻能用什么」旁边：下一步就是发他一份，
-                  中间不许有「把编号抄下来」这一步。它只带「是谁」，其余留给发放格。 */}
-              <Button
-                tone="secondary"
-                data-testid="admin-grant-for-user"
-                onClick={() => {
-                  store.openGrantForUser(detail.user.id);
-                }}
-              >
-                {t('web.admin.users.grantFor')}
-              </Button>
               {confirmAction === 'unlock' ? (
                 confirmPair('unlock')
               ) : (
@@ -380,6 +370,18 @@ export function UsersSection({
               ))}
             </ul>
           )}
+
+          <h5 className="ht-settings__admin-h5">{t('web.admin.grant.giftTitle')}</h5>
+          <GrantComposer
+            key={detail.user.id}
+            store={store}
+            userId={detail.user.id}
+            showFeedback={false}
+            withUpgradeRevoke={false}
+            onDone={() => {
+              void store.refreshUserDetail(detail.user.id);
+            }}
+          />
 
           <h5 className="ht-settings__admin-h5">{t('web.admin.user.subscriptions')}</h5>
           {detail.subscriptions.length === 0 ? (

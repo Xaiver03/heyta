@@ -326,8 +326,8 @@ describe('三个动作各打各的端点', () => {
     await clickTab('发放');
     await setField('账号编号', '5');
     await setField('档位', 'hosted-ai-monthly');
-    await setField('天数（只有「赠送」用得到）', '30');
-    await setField('理由（会进发放记录）', '内测授权');
+    await setField('天数', '30');
+    await setField('理由', '内测授权');
 
     await clickButton('赠送订阅');
 
@@ -344,8 +344,8 @@ describe('三个动作各打各的端点', () => {
     await setField('档位', 'hosted-ai-monthly');
     // 天数那一格**填着** —— "升级不加天数"这件事必须由服务端那一条判据兜住，
     // 所以界面不许在这里替它把 days 抹掉（抹掉=界面在裁决），也**不许把它发出去**。
-    await setField('天数（只有「赠送」用得到）', '30');
-    await setField('理由（会进发放记录）', '内测授权');
+    await setField('天数', '30');
+    await setField('理由', '内测授权');
 
     await clickButton('免费升级');
 
@@ -362,8 +362,8 @@ describe('三个动作各打各的端点', () => {
 
     await setField('账号编号', '5');
     await setField('档位', 'hosted-monthly');
-    await setField('天数（只有「赠送」用得到）', '7');
-    await setField('理由（会进发放记录）', '续一周');
+    await setField('天数', '7');
+    await setField('理由', '续一周');
     await clickButton('赠送订阅');
 
     expect(
@@ -377,8 +377,8 @@ describe('三个动作各打各的端点', () => {
     await clickTab('发放');
     await setField('账号编号', '5');
     await setField('档位', 'hosted-monthly');
-    await setField('天数（只有「赠送」用得到）', '7');
-    await setField('理由（会进发放记录）', '续一周');
+    await setField('天数', '7');
+    await setField('理由', '续一周');
     await clickButton('赠送订阅');
 
     const el = container as HTMLDivElement;
@@ -390,8 +390,8 @@ describe('三个动作各打各的端点', () => {
     expect(fieldValue('账号编号')).toBe('5');
     // 这一笔的三格必须清空。理由那一格留着最坏：下一笔会带上上一笔的审计理由。
     expect(fieldValue('档位')).toBe('');
-    expect(fieldValue('天数（只有「赠送」用得到）')).toBe('');
-    expect(fieldValue('理由（会进发放记录）')).toBe('');
+    expect(fieldValue('天数')).toBe('');
+    expect(fieldValue('理由')).toBe('');
   });
 
   it('收回成功的回执不许念成"已发放"（三句话是三个人工动作）', async () => {
@@ -399,7 +399,7 @@ describe('三个动作各打各的端点', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '5');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
     await clickButton('收回发放');
     await clickButton('收回会让这个账号立刻失去赠送那一份能力（已经付费的不动）。确认吗？');
 
@@ -415,7 +415,7 @@ describe('🔴 收回是两步', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '5');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
 
     await clickButton('收回发放');
 
@@ -428,7 +428,7 @@ describe('🔴 收回是两步', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '5');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
 
     await clickButton('收回发放');
     await clickButton('关闭');
@@ -442,7 +442,7 @@ describe('🔴 收回是两步', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '5');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
 
     await clickButton('收回发放');
     await clickButton('收回会让这个账号立刻失去赠送那一份能力（已经付费的不动）。确认吗？');
@@ -464,8 +464,8 @@ describe('🔴 被 409 拒的时候', () => {
     await clickTab('发放');
     await setField('账号编号', '5');
     await setField('档位', 'hosted-ai-monthly');
-    await setField('天数（只有「赠送」用得到）', '30');
-    await setField('理由（会进发放记录）', '内测授权');
+    await setField('天数', '30');
+    await setField('理由', '内测授权');
 
     await clickButton('赠送订阅');
 
@@ -488,7 +488,7 @@ describe('🔴 被 409 拒的时候', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '9');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
 
     await clickButton('收回发放');
     await clickButton('收回会让这个账号立刻失去赠送那一份能力（已经付费的不动）。确认吗？');
@@ -505,7 +505,7 @@ describe('🔴 被 409 拒的时候', () => {
     await renderPanel();
     await clickTab('发放');
     await setField('账号编号', '9');
-    await setField('理由（会进发放记录）', '内测结束');
+    await setField('理由', '内测结束');
 
     await clickButton('收回发放');
     await clickButton('收回会让这个账号立刻失去赠送那一份能力（已经付费的不动）。确认吗？');
@@ -550,8 +550,6 @@ describe('发放记录那一页', () => {
 
     const el = container as HTMLDivElement;
     expect(el.textContent).toContain('还没有过任何一条发放记录。');
-    // 警告性的那句常驻说明**不许**因为没数据就消失（与公告那一格同一判据）。
-    expect(el.querySelector('[data-testid="admin-grants-lead"]')).not.toBeNull();
   });
 
   it('500 ⇒ 界面说"服务端出错了"，不清空已有的行假装列表是空的', async () => {
@@ -644,8 +642,8 @@ describe('🔴 发放记录的翻页', () => {
 
     await setField('账号编号', '5');
     await setField('档位', 'hosted-monthly');
-    await setField('天数（只有「赠送」用得到）', '7');
-    await setField('理由（会进发放记录）', '续一周');
+    await setField('天数', '7');
+    await setField('理由', '续一周');
     await clickButton('赠送订阅');
 
     const reread = calls.slice(before).filter((call) => call.url.includes('/subscriptions/grants'));
@@ -659,7 +657,7 @@ describe('🔴 发放记录的翻页', () => {
  * 搬运只搬「是谁」。档位/天数/理由留空 —— 把上一笔的理由带进这一笔，
  * 那条审计记录说的就不是这一次动作为什么做了。
  */
-describe('🔴 从「用户」那一格搬过来的目标账号', () => {
+describe('🔴 用户详情里直接赠送（不跳页、不填编号）', () => {
   const USER_ROW = {
     id: 5,
     email: 'someone@example.test',
@@ -693,44 +691,23 @@ describe('🔴 从「用户」那一格搬过来的目标账号', () => {
     return okAll(call);
   };
 
-  it('点「给他发一份」⇒ 切到发放格，账号编号就是那个人的 id', async () => {
-    stubFetch(userResponder);
+  it('在用户详情抽屉里填档位/天数/理由并点「赠送订阅」⇒ 打 /grant，userId 就是这个人', async () => {
+    const calls = stubFetch(userResponder);
     await renderPanel();
     await clickTab('用户');
     await clickButtonContaining('someone@example.test');
-    await clickButton('给他发一份');
 
-    expect(fieldValue('账号编号')).toBe('5');
-    // 切格子这件事本身要能看见：内容区已经是发放那一格，而且它的读档路径被走到了。
-    expect((container as HTMLDivElement).querySelector('[data-testid="admin-grants"]')).not.toBeNull();
-    expect((container as HTMLDivElement).querySelector('[data-testid="admin-users"]')).toBeNull();
-  });
+    // 抽屉是开着的，而且**没跳走**：还在用户格，发放格没渲染。
+    expect((container as HTMLDivElement).querySelector('[data-testid="admin-user-detail"]')).not.toBeNull();
+    expect((container as HTMLDivElement).querySelector('[data-testid="admin-grants"]')).toBeNull();
 
-  it('搬过来的**只有**「是谁」：档位、天数、理由仍然空着', async () => {
-    stubFetch(userResponder);
-    await renderPanel();
-    await clickTab('用户');
-    await clickButtonContaining('someone@example.test');
-    await clickButton('给他发一份');
+    await setField('档位', 'hosted-monthly');
+    await setField('天数', '7');
+    await setField('理由', '内测授权');
+    await clickButton('赠送订阅');
 
-    expect(fieldValue('档位')).toBe('');
-    expect(fieldValue('天数（只有「赠送」用得到）')).toBe('');
-    expect(fieldValue('理由（会进发放记录）')).toBe('');
-  });
-});
-
-describe('🔴 第一屏就读得到的前置', () => {
-  it('「升档要先有一条赠送」写在格子里，不用撞一次 409 才知道', async () => {
-    stubFetch(okAll);
-    await renderPanel();
-    await clickTab('发放');
-
-    const lead = (container as HTMLDivElement).querySelector('[data-testid="admin-grants-lead"]');
-    const pre = (container as HTMLDivElement).querySelector(
-      '[data-testid="admin-grants-precondition"]',
-    );
-    expect(pre?.textContent).toContain('先赠送');
-    // 前置不是定义的一部分：两格各说一件事（合成一长句，第二句会被读成修辞）。
-    expect(lead?.textContent).not.toContain('先赠送');
+    const sent = posts(calls).at(-1) as Call;
+    expect(sent.url).toBe('https://example.test/api/admin/subscriptions/grant');
+    expect(sent.body).toEqual({ userId: 5, sku: 'hosted-monthly', days: 7, reason: '内测授权' });
   });
 });

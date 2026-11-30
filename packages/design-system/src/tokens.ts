@@ -63,6 +63,14 @@ export const TOKEN_GROUPS = {
     'info',
     'info-strong',
     'info-subtle',
+    /* 文件类型着色（附件 chip 的文件图标）：与 tokens.css 的 --ht-color-file-* 一一对应。 */
+    'file-doc',
+    'file-sheet',
+    'file-slide',
+    'file-pdf',
+    'file-media',
+    'file-code',
+    'file-generic',
     'calendar-day-off',
     'calendar-day-work',
     /* 日历周末（六/日）强调色，语义独立于 danger。 */
