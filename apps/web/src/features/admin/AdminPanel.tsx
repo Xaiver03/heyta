@@ -66,6 +66,22 @@ export function AdminPanel({
   const { t } = useI18n();
   const store = useAdminStore();
   const tab = store.activeTab;
+  const reloadActive = (): void => {
+    switch (tab) {
+      case 'overview': void store.loadOverview(); break;
+      case 'users': void store.loadUsers({ q: '', offset: 0 }); break;
+      case 'subscriptions': void store.loadSubscriptions(0); break;
+      case 'orders': void store.loadOrders(0); break;
+      case 'coupons': void store.loadCoupons(0); break;
+      case 'invites': void store.loadInvites(0); break;
+      case 'revenue': void store.loadRevenue(); break;
+      case 'announcements': void store.loadAnnouncements(); break;
+      case 'grants': void store.loadGrantHistory(0); void store.loadGrantBoard(); break;
+      case 'holidays': void store.loadHolidayYears(); break;
+      case 'refunds': void store.loadRefunds(); break;
+      default: break;
+    }
+  };
   const [search, setSearch] = useState('');
   const [quotaMiB, setQuotaMiB] = useState('');
 
@@ -193,6 +209,9 @@ export function AdminPanel({
             </span>
           )}
           <h2 className="hta-pagehead__title ht-type-detail-title">{t(activeEntry.labelKey)}</h2>
+          <button type="button" className="ht-settings__console-action hta-pagehead__refresh" onClick={reloadActive}>
+            {t('web.admin.refresh')}
+          </button>
         </div>
       )}
       {bareChrome && groupTabs.length > 1 && (

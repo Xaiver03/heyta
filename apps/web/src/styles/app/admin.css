@@ -703,3 +703,6 @@
 
 /* 分页落在表格卡内右下 */
 .hta-table__footer { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-4); border-top: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
+
+/* 页头「刷新」按钮靠右 */
+.hta-pagehead__refresh { margin-inline-start: auto; }

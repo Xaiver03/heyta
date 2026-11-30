@@ -5688,6 +5688,7 @@ export const en = {
   'web.admin.revenue.rowRefunded': 'Refunds {refunded} ({orders} orders)',
   'web.admin.loading': 'Loading…',
   'web.admin.retry': 'Retry',
+  'web.admin.refresh': 'Refresh',
   'web.admin.error.unconfigured': 'No server address is configured, so the admin console is unavailable.',
   'web.admin.error.no-token': 'You are not signed in, so the admin console is unavailable.',
   'web.admin.error.network': 'Cannot reach the server. Check your connection and retry.',
