@@ -742,3 +742,7 @@
 
 /* X-C 页面纵向节奏：区块间距 16px */
 .ht-settings__console-content > * + * { margin-block-start: var(--ht-xc-space-page); }
+
+/* 表单提交按钮/筛选条：自适应宽度，不撑满整行（去呆板全宽） */
+.ht-settings__admin-detail > button { align-self: flex-start; inline-size: auto; }
+.ht-settings__admin-filterbar { max-inline-size: 16rem; }
