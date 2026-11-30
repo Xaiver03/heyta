@@ -636,3 +636,13 @@
 .ht-settings__console-content thead th { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-medium); }
 .ht-settings__console-content table { width: 100%; border-collapse: collapse; }
 .ht-settings__console-content tbody tr { border-top: 1px solid var(--ht-color-border-subtle); }
+
+/* X-C 搜索/表单白卡：内容区直接子级 form 统一成白卡（label+input+按钮） */
+.ht-settings__console-content form {
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: var(--ht-radius-lg);
+  box-shadow: var(--ht-shadow-lg);
+  padding: var(--ht-space-4) var(--ht-space-5);
+  margin-block-end: var(--ht-space-4);
+}
