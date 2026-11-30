@@ -734,3 +734,9 @@
   --ht-radius-md: var(--ht-xc-radius-md);
   --ht-radius-lg: var(--ht-xc-radius-lg);
 }
+
+/* ── X-C 字体/排版规范（admin 局部覆盖，精确照 X-C）── */
+.ht-settings__console-content .hta-table__cell { padding-block: var(--ht-xc-cell-pad-y); }
+.ht-settings__console-content .hta-table__head .hta-table__cell { padding-block: var(--ht-xc-cell-pad-y-head); }
+.ht-settings__console-content .hta-stat-card { padding: var(--ht-xc-space-card); }
+.ht-settings__console-content .hta-pagehead__title { font-size: var(--ht-xc-font-title-sm); line-height: 1.25; letter-spacing: -0.01em; }

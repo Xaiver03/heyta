@@ -1205,3 +1205,11 @@
   /* ── X-C token 对照（仅 admin 局部覆盖圆角） ── */
   --ht-xc-radius-md: 0.625rem;   /* 10px — X-C */
   --ht-xc-radius-lg: 0.875rem;   /* 14px — X-C */
+
+  /* ── X-C 字体/排版规范（仅供 admin 局部覆盖） ── */
+  --ht-xc-font-title-sm: 21px;   /* X-C $admin-font-title-sm */
+  --ht-xc-space-card: 20px;      /* X-C 卡片 padding */
+  --ht-xc-cell-pad-y: 12px;      /* X-C td padding-block */
+  --ht-xc-cell-pad-y-head: 11px; /* X-C th padding-block */
+
+  --ht-xc-space-page: 16px; /* X-C 页面容器 gap */
