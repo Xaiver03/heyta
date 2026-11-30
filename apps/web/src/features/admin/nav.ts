@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Gauge,
   Activity,
+  Percent,
 } from 'lucide-react';
 
 import type { MessageKey } from '@heyta/i18n';
@@ -87,6 +88,7 @@ export const ADMIN_TABS: readonly AdminNavEntry[] = [
   { key: 'ratelimit', labelKey: 'web.admin.tab.ratelimit', icon: Gauge, group: 'system' },
   { key: 'marketing', labelKey: 'web.admin.tab.marketing', icon: Sparkles, group: 'marketing' },
   { key: 'push', labelKey: 'web.admin.tab.push', icon: Send, group: 'marketing' },
+  { key: 'auto-discount', labelKey: 'web.admin.tab.autoDiscount', icon: Percent, group: 'marketing' },
   { key: 'feedback', labelKey: 'web.admin.tab.feedback', icon: MessageSquare, group: 'ops' },
 ];
 

@@ -110,7 +110,8 @@ export type AdminTab =
   | 'expiring'
   | 'moderation'
   | 'ratelimit'
-  | 'analytics';
+  | 'analytics'
+  | 'auto-discount';
 
 /** 每一页拉多少。服务端上限 200；50 在宽屏表格上够看又不至于一次拉太多。 */
 export const ADMIN_PAGE_SIZE = 50;

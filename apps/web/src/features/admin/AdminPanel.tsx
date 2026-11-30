@@ -66,6 +66,7 @@ import { ExpiringSection } from './sections/ExpiringSection.js';
 import { ModerationSection } from './sections/ModerationSection.js';
 import { RateLimitSection } from './sections/RateLimitSection.js';
 import { AnalyticsSection } from './sections/AnalyticsSection.js';
+import { AutoDiscountSection } from './sections/AutoDiscountSection.js';
 
 export function AdminPanel({
   active = true,
@@ -101,6 +102,7 @@ export function AdminPanel({
       case 'moderation': break;
       case 'ratelimit': break;
       case 'analytics': break;
+      case 'auto-discount': break;
       default: break;
     }
   };
@@ -336,6 +338,9 @@ export function AdminPanel({
 
       {/* ── 数据分析看板 ─────────────────────────────── */}
       {tab === 'analytics' && <AnalyticsSection />}
+
+      {/* ── 优惠自动折扣 ─────────────────────────────── */}
+      {tab === 'auto-discount' && <AutoDiscountSection />}
 
     </div>
   );
