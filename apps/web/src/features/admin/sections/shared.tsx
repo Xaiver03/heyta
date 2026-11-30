@@ -52,7 +52,9 @@ export function AdminEmpty(props: { titleKey: MessageKey }): React.JSX.Element {
   const { t } = useI18n();
   return (
     <HeytaUiProvider>
-      <EmptyState title={t(props.titleKey)} />
+      <div className="hta-empty-card">
+        <EmptyState title={t(props.titleKey)} />
+      </div>
     </HeytaUiProvider>
   );
 }

@@ -710,3 +710,6 @@
 /* 搜索框带查询/重置按钮时可更宽 */
 .hta-searchbar { max-inline-size: 44rem; }
 .hta-searchbar > .hta-searchbar__input { flex: 1 1 auto; }
+
+/* 空态（AdminEmpty/EmptyState）包白卡，与表格空态一致 */
+.hta-empty-card { background: var(--ht-color-surface); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); box-shadow: var(--ht-shadow-lg); padding: var(--ht-space-8) var(--ht-space-6); }
