@@ -58,6 +58,7 @@ import { AiGatewaySection } from './sections/AiGatewaySection.js';
 import { MarketingSection } from './sections/MarketingSection.js';
 import { FeedbackSection } from './sections/FeedbackSection.js';
 import { PushSection } from './sections/PushSection.js';
+import { AuditLogSection } from './sections/AuditLogSection.js';
 
 export function AdminPanel({
   active = true,
@@ -85,6 +86,7 @@ export function AdminPanel({
       case 'marketing': break;
       case 'feedback': break;
       case 'push': break;
+      case 'audit': break;
       default: break;
     }
   };
@@ -296,6 +298,9 @@ export function AdminPanel({
 
       {/* ── 触达与推送 ───────────────────────────────── */}
       {tab === 'push' && <PushSection />}
+
+      {/* ── 操作/审计日志 ─────────────────────────────── */}
+      {tab === 'audit' && <AuditLogSection />}
 
     </div>
   );
