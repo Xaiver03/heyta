@@ -687,3 +687,7 @@
 .hta-select__item[data-highlighted] { background: var(--ht-color-surface-subtle); }
 .hta-select__item[data-disabled] { opacity: 0.5; cursor: default; }
 .hta-select__check { display: inline-flex; }
+
+/* X-C 对齐：搜索/带按钮字段行固定窄宽，不再撑满整卡 */
+.ht-settings__console-content .ht-input-field__fieldrow { max-inline-size: 24rem; }
+.ht-settings__console-content input[type='search'] { inline-size: 100%; }
