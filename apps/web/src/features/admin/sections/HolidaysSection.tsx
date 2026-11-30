@@ -146,13 +146,13 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
       ) : (
         <>
           <p className="ht-settings__hint">
-            {t('web.admin.holiday.version').replace('{version}', years.version)}
+            {t('web.admin.holiday.version').replace('{version}', years.version ?? '')}
           </p>
-          {years.years.length === 0 ? (
+          {(years.years ?? []).length === 0 ? (
             <AdminEmpty titleKey="web.admin.holiday.list.none" />
           ) : (
             <ul className="ht-settings__admin-list" data-testid="admin-holiday-years">
-              {years.years.map((year) => (
+              {(years.years ?? []).map((year) => (
                 <li key={year.year} className="ht-settings__admin-staticRow">
                   <span className="ht-settings__admin-rowMain ht-settings__admin-rowMain--wrap">
                     {year.year} ·{' '}
