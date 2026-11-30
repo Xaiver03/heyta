@@ -165,27 +165,19 @@ export function UsersSection({
 
   return (
     <>
-      <form onSubmit={submitSearch}>
-        <FormField id="admin-user-search" label={t('web.admin.users.search')} layout="inline">
-          {(fieldProps) => (
-            <div className="ht-input-field__fieldrow">
-              <input
-                {...fieldProps}
-                className="ht-input"
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  onSearchChange(event.target.value);
-                }}
-              />
-              <IconButton
-                type="submit"
-                label={t('web.admin.users.search')}
-                icon={<Search size={ICON_SIZE.xs} aria-hidden="true" />}
-              />
-            </div>
-          )}
-        </FormField>
+      <form onSubmit={submitSearch} className="hta-searchbar" role="search">
+        <Search size={ICON_SIZE.xs} aria-hidden="true" className="hta-searchbar__icon" />
+        <input
+          id="admin-user-search"
+          className="hta-searchbar__input"
+          type="search"
+          value={search}
+          placeholder={t('web.admin.users.search')}
+          aria-label={t('web.admin.users.search')}
+          onChange={(event) => {
+            onSearchChange(event.target.value);
+          }}
+        />
       </form>
 
       {/* 列表用 `DataTable`（内建 `ListState` 三态）。testID 挂在外层单一节点：
