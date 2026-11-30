@@ -262,7 +262,6 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
       )}
 
       {/* ── 列表 ─────────────────────────────────────────────────── */}
-      <h5 className="ht-settings__admin-h5">{t('web.admin.refund.list')}</h5>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -294,6 +293,7 @@ export function RefundsSection(props: { store: AdminStoreState }): React.JSX.Ele
 
       {/* 无 offset ⇒ 不分页，只读最新一批。TODO(server): 需后端支持 offset 分页（见文件头）。 */}
       <DataTable<RefundRowWithDetail>
+        title={t('web.admin.refund.list')}
         columns={columns}
         rows={refunds ?? []}
         rowKey={(refund) => String(refund.id)}

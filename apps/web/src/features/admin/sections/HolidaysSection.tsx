@@ -141,7 +141,6 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
       )}
 
       {/* ── 已录入的年度（判据②：papers 必须**回显成可点的链接**）───── */}
-      <h5 className="ht-settings__admin-h5">{t('web.admin.holiday.list')}</h5>
       {years === null ? (
         <p className="ht-settings__hint">{t('web.admin.loading')}</p>
       ) : (
@@ -286,6 +285,7 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
           }
         >
           <DataTable
+        title={t('web.admin.holiday.list')}
             columns={dayColumns}
             rows={openYearData.days}
             rowKey={(row) => `${row.day}|${String(row.isOffDay)}`}

@@ -119,8 +119,8 @@ export function InvitesSection({
   return (
     <>
       {/* 🔴 一个响应两面：`codes` 是"谁手里有码"，`referrals` 是"码换来谁"。 */}
-      <h5 className="ht-settings__admin-h5">{t('web.admin.invites.codes')}</h5>
       <DataTable
+        title={t('web.admin.invites.codes')}
         testID="admin-codes"
         rows={invites.codes.items}
         columns={codeColumns}
@@ -140,8 +140,8 @@ export function InvitesSection({
         }
       />
 
-      <h5 className="ht-settings__admin-h5">{t('web.admin.invites.referrals')}</h5>
       <DataTable
+        title={t('web.admin.invites.referrals')}
         testID="admin-referrals"
         rows={invites.referrals.items}
         columns={referralColumns}
