@@ -60,11 +60,10 @@
 /* ── 统计卡 / 指标栅格（同行等高由 grid 的 stretch 给） ── */
 .hta-metric-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--ht-space-3);
   align-items: start;
-}
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .hta-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

@@ -9,35 +9,12 @@ import type { AdminStoreState } from '../store.js';
 import { formatMoney } from './shared.js';
 
 /**
- * 概览：按域（用户 / 订阅 / 订单 / 优惠码 / 邀请）分组的**只读**统计卡。
+ * 概览：只读统计卡。数据全部来自 `GET /api/admin/overview`（`AdminOverview`），这里一个数都不算。
  *
- * 🔴 这里一个数都不算：全部来自 `GET /api/admin/overview`（`AdminOverview`）。
- * 纯只读页 —— 没有任何写操作。
- *
- * 布局：每个域是一段 `hta-group`（`display:flex;
- * flex-direction:column; gap`）纵向分组容器，组标题走 `hta-group__title`，
- * 指标卡走共享 `MetricGrid` + `StatCard`。本仓没有通用的「纵向栈」类，分组容器
- * 只能复用既有分组类 —— 不在 features 里写内联样式，也不在此单文件改动范围内新增 CSS。
+ * 布局（对齐 X-C 概览 KPI 条）：顶部 7 分类快捷入口 + 三条关键比率，然后**所有指标卡扁平成一个
+ * 等宽网格**（`MetricGrid` 用 `auto-fill`，卡等宽等距、随宽度自动铺满、不折行参差），不再按域分段堆叠。
+ * label 自身带域语义（用户总数 / 有效订阅 / 订单总数…），不需要额外分组标题。
  */
-function StatusBars({ rows, total }: { rows: readonly { status: string; count: number }[]; total: number }) {
-  return (
-    <div className="hta-statusbars">
-      {rows.map((row) => {
-        const pct = total > 0 ? `${Math.round((row.count / total) * 100)}%` : '0%';
-        return (
-          <div key={row.status} className="hta-statusbars__row">
-            <span className="hta-statusbars__label">{row.status}</span>
-            <span className="hta-statusbars__track">
-              <span className="hta-statusbars__fill" style={{ inlineSize: pct }} />
-            </span>
-            <span className="hta-statusbars__val">{row.count}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export function OverviewSection({
   store,
 }: {
@@ -75,6 +52,7 @@ export function OverviewSection({
           );
         })}
       </div>
+
       <div className="hta-ovrate">
         {rates.map((r) => (
           <div key={r.label} className="hta-ovrate__item">
@@ -88,93 +66,31 @@ export function OverviewSection({
           </div>
         ))}
       </div>
-      {/* 用户 */}
-      <section className="hta-group">
-        <h5 className="hta-group__title">{t('web.admin.tab.users')}</h5>
-        <MetricGrid>
-          <StatCard label={t('web.admin.overview.users.total')} value={users.total} />
-          <StatCard label={t('web.admin.overview.users.verified')} value={users.verified} />
-          <StatCard label={t('web.admin.overview.users.admins')} value={users.admins} />
-          <StatCard label={t('web.admin.overview.users.locked')} value={users.locked} />
-        </MetricGrid>
-      </section>
 
-      {/* 订阅 */}
-      <section className="hta-group">
-        <h5 className="hta-group__title">{t('web.admin.tab.subscriptions')}</h5>
-        <MetricGrid>
-          <StatCard label={t('web.admin.overview.subs.total')} value={subscriptions.total} />
-          <StatCard label={t('web.admin.overview.subs.active')} value={subscriptions.active} />
-        </MetricGrid>
-        {subscriptions.byStatus.length === 0 ? null : (
-          <>
-            <StatusBars
-              rows={subscriptions.byStatus.map((r) => ({ status: r.status ?? '—', count: r.count }))}
-              total={subscriptions.total}
-            />
-          </>
-        )}
-      </section>
-
-      {/* 订单 */}
-      <section className="hta-group">
-        <h5 className="hta-group__title">{t('web.admin.tab.orders')}</h5>
-        <MetricGrid>
-          <StatCard label={t('web.admin.overview.orders.total')} value={orders.total} />
-        </MetricGrid>
-        {orders.byStatus.length === 0 ? null : (
-          <>
-            <StatusBars rows={orders.byStatus.map((r) => ({ status: r.status, count: r.count }))} total={orders.total} />
-          </>
-        )}
-        {orders.paidByCurrency.length === 0 ? null : (
-          <>
-            <MetricGrid>
-              {orders.paidByCurrency.map((row) => (
-                <StatCard
-                  key={row.currency}
-                  label={t('web.admin.overview.orders.revenue')}
-                  value={formatMoney(row.revenueMinor, row.currency)}
-                />
-              ))}
-            </MetricGrid>
-          </>
-        )}
-      </section>
-
-      {/* 优惠码 */}
-      <section className="hta-group">
-        <h5 className="hta-group__title">{t('web.admin.tab.coupons')}</h5>
-        <MetricGrid>
-          <StatCard label={t('web.admin.overview.coupons.total')} value={coupons.total} />
-          <StatCard label={t('web.admin.overview.coupons.enabled')} value={coupons.enabled} />
+      <MetricGrid>
+        <StatCard label={t('web.admin.overview.users.total')} value={users.total} />
+        <StatCard label={t('web.admin.overview.users.verified')} value={users.verified} />
+        <StatCard label={t('web.admin.overview.users.admins')} value={users.admins} />
+        <StatCard label={t('web.admin.overview.users.locked')} value={users.locked} />
+        <StatCard label={t('web.admin.overview.subs.total')} value={subscriptions.total} />
+        <StatCard label={t('web.admin.overview.subs.active')} value={subscriptions.active} />
+        <StatCard label={t('web.admin.overview.orders.total')} value={orders.total} />
+        {orders.paidByCurrency.map((row) => (
           <StatCard
-            label={t('web.admin.overview.coupons.used')}
-            value={coupons.settledRedemptions}
+            key={row.currency}
+            label={t('web.admin.overview.orders.revenue')}
+            value={formatMoney(row.revenueMinor, row.currency)}
           />
-        </MetricGrid>
-      </section>
-
-      {/* 邀请 */}
-      <section className="hta-group">
-        <h5 className="hta-group__title">{t('web.admin.tab.invites')}</h5>
-        <MetricGrid>
-          <StatCard label={t('web.admin.overview.invites.codes')} value={invites.codes} />
-          <StatCard
-            label={t('web.admin.overview.invites.codesDisabled')}
-            value={invites.codesDisabled}
-          />
-          <StatCard label={t('web.admin.overview.invites.referrals')} value={invites.referrals} />
-          <StatCard
-            label={t('web.admin.overview.invites.activated')}
-            value={invites.referralsActivated}
-          />
-          <StatCard
-            label={t('web.admin.overview.invites.referralsRewarded')}
-            value={invites.referralsRewarded}
-          />
-        </MetricGrid>
-      </section>
+        ))}
+        <StatCard label={t('web.admin.overview.coupons.total')} value={coupons.total} />
+        <StatCard label={t('web.admin.overview.coupons.enabled')} value={coupons.enabled} />
+        <StatCard label={t('web.admin.overview.coupons.used')} value={coupons.settledRedemptions} />
+        <StatCard label={t('web.admin.overview.invites.codes')} value={invites.codes} />
+        <StatCard label={t('web.admin.overview.invites.codesDisabled')} value={invites.codesDisabled} />
+        <StatCard label={t('web.admin.overview.invites.referrals')} value={invites.referrals} />
+        <StatCard label={t('web.admin.overview.invites.activated')} value={invites.referralsActivated} />
+        <StatCard label={t('web.admin.overview.invites.referralsRewarded')} value={invites.referralsRewarded} />
+      </MetricGrid>
     </div>
   );
 }
