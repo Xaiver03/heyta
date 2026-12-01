@@ -496,6 +496,12 @@ export {
   fetchAdminModeration,
   type AdminModerationItem,
   type AdminModeration,
+  fetchAdminExportTasks,
+  type AdminExportItem,
+  type AdminExportTasks,
+  fetchAdminAutoDiscounts,
+  type AdminAutoDiscountItem,
+  type AdminAutoDiscounts,
 } from './admin-client.js';
 
 /**

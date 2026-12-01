@@ -104,8 +104,8 @@ export function AdminPanel({
       case 'moderation': void store.loadModeration(); break;
       case 'ratelimit': void store.loadRateLimitHits(); break;
       case 'analytics': break;
-      case 'auto-discount': break;
-      case 'export': break;
+      case 'auto-discount': void store.loadAutoDiscounts(); break;
+      case 'export': void store.loadExportTasks(); break;
       case 'experiment': break;
       default: break;
     }
@@ -344,10 +344,10 @@ export function AdminPanel({
       {tab === 'analytics' && <AnalyticsSection />}
 
       {/* ── 优惠自动折扣 ─────────────────────────────── */}
-      {tab === 'auto-discount' && <AutoDiscountSection />}
+      {tab === 'auto-discount' && <AutoDiscountSection store={store} />}
 
       {/* ── 导出中心 ─────────────────────────────────── */}
-      {tab === 'export' && <ExportSection />}
+      {tab === 'export' && <ExportSection store={store} />}
 
       {/* ── A/B 实验 ─────────────────────────────────── */}
       {tab === 'experiment' && <ExperimentSection />}

@@ -1,26 +1,18 @@
-import { useState } from 'react';
-
+import type { AdminAutoDiscountItem } from '@heyta/app-host';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-
-interface AutoDiscountRow {
-  readonly id: number;
-  readonly name: string;
-  readonly condition: string;
-  readonly off: string;
-  readonly active: boolean;
-}
+import type { AdminStoreState } from '../store.js';
 
 /**
- * 优惠自动折扣（营销）。当前为前端骨架：自动折扣规则列表，数据留后端 admin 接口位。
+ * 优惠自动折扣。真实数据来自 GET /api/admin/auto-discounts。
  */
-export function AutoDiscountSection() {
+export function AutoDiscountSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<AutoDiscountRow[]>([]);
+  const rows: readonly AdminAutoDiscountItem[] = store.autoDiscounts?.items ?? [];
 
-  const columns: readonly DataTableColumn<AutoDiscountRow>[] = [
+  const columns: readonly DataTableColumn<AdminAutoDiscountItem>[] = [
     { key: 'name', header: t('web.admin.autodiscount.col.name'), render: (r) => r.name },
     { key: 'condition', header: t('web.admin.autodiscount.col.condition'), render: (r) => r.condition },
     { key: 'off', header: t('web.admin.autodiscount.col.off'), render: (r) => r.off },
@@ -37,7 +29,7 @@ export function AutoDiscountSection() {
 
   return (
     <div data-testid="admin-autodiscount">
-      <DataTable<AutoDiscountRow>
+      <DataTable<AdminAutoDiscountItem>
         title={t('web.admin.autodiscount.list')}
         rows={rows}
         columns={columns}

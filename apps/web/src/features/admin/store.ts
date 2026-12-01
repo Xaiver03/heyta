@@ -53,6 +53,8 @@ import {
   fetchAdminRateLimitHits,
   fetchAdminCampaigns,
   fetchAdminModeration,
+  fetchAdminExportTasks,
+  fetchAdminAutoDiscounts,
   fetchAdminAiGateway,
   adminPutAiGateway,
   adminTestAiUpstream,
@@ -79,6 +81,8 @@ import {
   type AdminRateLimitHits,
   type AdminCampaigns,
   type AdminModeration,
+  type AdminExportTasks,
+  type AdminAutoDiscounts,
   type AdminAiGatewayView,
   type AdminAiUpstreamInput,
   type AdminAiUpstreamTestResult,
@@ -632,6 +636,8 @@ export interface AdminStoreState {
   rateLimitHits: AdminRateLimitHits | null;
   campaigns: AdminCampaigns | null;
   moderation: AdminModeration | null;
+  exportTasks: AdminExportTasks | null;
+  autoDiscounts: AdminAutoDiscounts | null;
   /** 保存 / 撤销之后那一行的状态（`null` = 这次会话还没动过）。 */
   holidayNotice: AdminHolidayNotice | null;
   /**
@@ -753,6 +759,8 @@ export interface AdminStoreState {
   loadRateLimitHits: () => Promise<void>;
   loadCampaigns: () => Promise<void>;
   loadModeration: () => Promise<void>;
+  loadExportTasks: () => Promise<void>;
+  loadAutoDiscounts: () => Promise<void>;
   /** 整年替换（一个用户意图 = 一次 PUT；不接受"半套数据"由服务端事务保证）。 */
   saveHolidayYear: (input: HolidayYearInput) => Promise<boolean>;
   /** 撤销某一年 = 那一年**退回随包表**，不是"下发空的一年"。 */
@@ -997,6 +1005,8 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
   rateLimitHits: null,
   campaigns: null,
   moderation: null,
+  exportTasks: null,
+  autoDiscounts: null,
   holidayNotice: null,
   holidayEcho: null,
 
@@ -1388,6 +1398,20 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     set({ moderation: result.data, errorKey: null, loading: false });
   },
 
+  loadExportTasks: async () => {
+    set({ loading: true });
+    const result = await fetchAdminExportTasks(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ exportTasks: result.data, errorKey: null, loading: false });
+  },
+
+  loadAutoDiscounts: async () => {
+    set({ loading: true });
+    const result = await fetchAdminAutoDiscounts(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ autoDiscounts: result.data, errorKey: null, loading: false });
+  },
+
   saveHolidayYear: async (input) => {
     if (!beginPending(get, set, 'holidaySave')) return false;
     try {
@@ -1711,6 +1735,8 @@ export function __resetAdminForTests(): void {
   rateLimitHits: null,
   campaigns: null,
   moderation: null,
+  exportTasks: null,
+  autoDiscounts: null,
     holidayNotice: null,
     holidayEcho: null,
     refunds: null,

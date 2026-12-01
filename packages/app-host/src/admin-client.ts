@@ -1160,3 +1160,32 @@ export interface AdminModeration {
 }
 export const fetchAdminModeration = (options: AdminClientOptions): Promise<AdminResult<AdminModeration>> =>
   adminRequest<AdminModeration>(options, `${ADMIN_API_PREFIX}/moderation`);
+
+// ── B 档：导出 / 自动折扣 ──
+export interface AdminExportItem {
+  readonly id: number;
+  readonly kind: string;
+  readonly scope: string;
+  readonly status: string;
+  readonly at: string;
+}
+export interface AdminExportTasks {
+  readonly items: readonly AdminExportItem[];
+  readonly total: number;
+}
+export const fetchAdminExportTasks = (options: AdminClientOptions): Promise<AdminResult<AdminExportTasks>> =>
+  adminRequest<AdminExportTasks>(options, `${ADMIN_API_PREFIX}/export-tasks`);
+
+export interface AdminAutoDiscountItem {
+  readonly id: number;
+  readonly name: string;
+  readonly condition: string;
+  readonly off: string;
+  readonly active: boolean;
+}
+export interface AdminAutoDiscounts {
+  readonly items: readonly AdminAutoDiscountItem[];
+  readonly total: number;
+}
+export const fetchAdminAutoDiscounts = (options: AdminClientOptions): Promise<AdminResult<AdminAutoDiscounts>> =>
+  adminRequest<AdminAutoDiscounts>(options, `${ADMIN_API_PREFIX}/auto-discounts`);
