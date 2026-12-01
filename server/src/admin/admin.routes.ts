@@ -757,6 +757,63 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /blocklist —— 黑名单（当前锁定 / 多次失败登录的账号），只读
+  fastify.get('/blocklist', async (_req, reply) => {
+    try {
+      const now = BigInt(Date.now());
+      const rows = await prisma.user.findMany({
+        where: { OR: [{ lockedUntil: { gt: now } }, { failedLoginAttempts: { gte: 5 } }] },
+        select: { id: true, email: true, lockedUntil: true, failedLoginAttempts: true },
+        orderBy: { id: 'desc' },
+        take: 200,
+      });
+      return reply.send({
+        items: rows.map((u) => ({
+          id: u.id,
+          user: u.email,
+          reason: u.lockedUntil !== null && u.lockedUntil > now ? 'login_locked' : 'failed_attempts',
+          at: u.lockedUntil !== null ? new Date(Number(u.lockedUntil)).toISOString().slice(0, 10) : '—',
+        })),
+        total: rows.length,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      Logger.error(`Admin blocklist error: ${message}`);
+      return reply.status(500).send({ code: 'failed_to_load_blocklist', message: 'Failed to load blocklist.' });
+    }
+  });
+
+  // GET /subscriptions/expiring —— 30 天内到期的订阅（只读）
+  fastify.get('/subscriptions/expiring', async (_req, reply) => {
+    try {
+      const now = BigInt(Date.now());
+      const in30d = BigInt(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const rows = await prisma.subscription.findMany({
+        where: { currentPeriodEnd: { gte: now, lte: in30d } },
+        select: { id: true, userId: true, priceId: true, grants: true, currentPeriodEnd: true, user: { select: { email: true } } },
+        orderBy: { currentPeriodEnd: 'asc' },
+        take: 200,
+      });
+      return reply.send({
+        items: rows.map((s) => {
+          const end = s.currentPeriodEnd !== null ? Number(s.currentPeriodEnd) : 0;
+          return {
+            id: s.id,
+            user: s.user?.email ?? String(s.userId),
+            plan: s.priceId ?? (s.grants.length > 0 ? s.grants.join(',') : '—'),
+            expiresAt: end > 0 ? new Date(end).toISOString().slice(0, 10) : '—',
+            daysLeft: end > 0 ? Math.max(0, Math.ceil((end - Date.now()) / (24 * 60 * 60 * 1000))) : 0,
+          };
+        }),
+        total: rows.length,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      Logger.error(`Admin expiring error: ${message}`);
+      return reply.status(500).send({ code: 'failed_to_load_expiring', message: 'Failed to load expiring subscriptions.' });
+    }
+  });
+
   fastify.get('/orders', async (req, reply) => {
     const parsed = PageQuerySchema.safeParse(req.query);
     if (!parsed.success) return reply.status(400).send({ code: 'invalid_query_parameters', message: 'Invalid query parameters.' });
