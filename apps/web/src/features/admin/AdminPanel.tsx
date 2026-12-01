@@ -93,7 +93,7 @@ export function AdminPanel({
       case 'grants': void store.loadGrantHistory(0); void store.loadGrantBoard(); break;
       case 'holidays': void store.loadHolidayYears(); break;
       case 'refunds': void store.loadRefunds(); break;
-      case 'marketing': break;
+      case 'marketing': void store.loadCampaigns(); break;
       case 'feedback': void store.loadFeedbackList(); break;
       case 'push': break;
       case 'audit': void store.loadAuditLogs(); break;
@@ -101,7 +101,7 @@ export function AdminPanel({
       case 'plans': break;
       case 'channel': break;
       case 'expiring': void store.loadExpiring(); break;
-      case 'moderation': break;
+      case 'moderation': void store.loadModeration(); break;
       case 'ratelimit': void store.loadRateLimitHits(); break;
       case 'analytics': break;
       case 'auto-discount': break;
@@ -311,7 +311,7 @@ export function AdminPanel({
       {tab === 'ai-gateway' && <AiGatewaySection store={store} />}
 
       {/* ── 营销活动 ─────────────────────────────────── */}
-      {tab === 'marketing' && <MarketingSection />}
+      {tab === 'marketing' && <MarketingSection store={store} />}
 
       {/* ── 帮助与反馈 ───────────────────────────────── */}
       {tab === 'feedback' && <FeedbackSection store={store} />}
@@ -335,7 +335,7 @@ export function AdminPanel({
       {tab === 'expiring' && <ExpiringSection store={store} />}
 
       {/* ── 内容审核 ─────────────────────────────────── */}
-      {tab === 'moderation' && <ModerationSection />}
+      {tab === 'moderation' && <ModerationSection store={store} />}
 
       {/* ── 限流记录 ─────────────────────────────────── */}
       {tab === 'ratelimit' && <RateLimitSection store={store} />}

@@ -1,37 +1,29 @@
 import { useState } from 'react';
 
+import type { AdminModerationItem } from '@heyta/app-host';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
 import { Tabs } from '../../../components/hta/Tabs.js';
+import type { AdminStoreState } from '../store.js';
 
-type ModerationStatus = 'pending' | 'approved' | 'rejected';
-
-interface ModerationRow {
-  readonly id: number;
-  readonly item: string;
-  readonly author: string;
-  readonly kind: string;
-  readonly status: ModerationStatus;
-  readonly at: string;
-}
+const STATUS_TONE: Record<string, 'success' | 'neutral'> = {
+  approved: 'success',
+  pending: 'neutral',
+  rejected: 'neutral',
+};
 
 /**
- * 内容审核（运营）。当前为前端骨架：待审队列列表，数据留后端 admin 接口位。
+ * 内容审核。真实数据来自 GET /api/admin/moderation。
  */
-export function ModerationSection() {
+export function ModerationSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<ModerationRow[]>([]);
   const [filter, setFilter] = useState<string>('all');
+  const rows: readonly AdminModerationItem[] = store.moderation?.items ?? [];
+  const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
 
-  const statusTone: Record<ModerationStatus, 'success' | 'neutral'> = {
-    pending: 'neutral',
-    approved: 'success',
-    rejected: 'neutral',
-  };
-
-  const columns: readonly DataTableColumn<ModerationRow>[] = [
+  const columns: readonly DataTableColumn<AdminModerationItem>[] = [
     { key: 'item', header: t('web.admin.moderation.col.item'), render: (r) => r.item },
     { key: 'author', header: t('web.admin.moderation.col.author'), render: (r) => r.author },
     { key: 'kind', header: t('web.admin.moderation.col.kind'), render: (r) => r.kind },
@@ -39,7 +31,7 @@ export function ModerationSection() {
       key: 'status',
       header: t('web.admin.moderation.col.status'),
       render: (r) => (
-        <Badge tone={statusTone[r.status]}>
+        <Badge tone={STATUS_TONE[r.status] ?? 'neutral'}>
           {t(`web.admin.moderation.status.${r.status}` as MessageKey)}
         </Badge>
       ),
@@ -47,7 +39,6 @@ export function ModerationSection() {
     { key: 'at', header: t('web.admin.moderation.col.at'), render: (r) => r.at },
   ];
 
-  const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
   const statusTabs = [
     { key: 'all', label: t('web.admin.moderation.filter.all') },
     { key: 'pending', label: t('web.admin.moderation.status.pending') },
@@ -58,7 +49,7 @@ export function ModerationSection() {
   return (
     <div data-testid="admin-moderation">
       <Tabs tabs={statusTabs} value={filter} onChange={setFilter} label={t('web.admin.moderation.filter.label')} />
-      <DataTable<ModerationRow>
+      <DataTable<AdminModerationItem>
         title={t('web.admin.moderation.list')}
         rows={visible}
         columns={columns}

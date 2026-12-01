@@ -1130,3 +1130,33 @@ export interface AdminRateLimitHits {
 }
 export const fetchAdminRateLimitHits = (options: AdminClientOptions): Promise<AdminResult<AdminRateLimitHits>> =>
   adminRequest<AdminRateLimitHits>(options, `${ADMIN_API_PREFIX}/rate-limit-hits`);
+
+// ── B 档：营销活动 / 内容审核 ──
+export interface AdminCampaignItem {
+  readonly id: number;
+  readonly name: string;
+  readonly type: string;
+  readonly status: string;
+  readonly discount: string;
+}
+export interface AdminCampaigns {
+  readonly items: readonly AdminCampaignItem[];
+  readonly total: number;
+}
+export const fetchAdminCampaigns = (options: AdminClientOptions): Promise<AdminResult<AdminCampaigns>> =>
+  adminRequest<AdminCampaigns>(options, `${ADMIN_API_PREFIX}/campaigns`);
+
+export interface AdminModerationItem {
+  readonly id: number;
+  readonly item: string;
+  readonly author: string;
+  readonly kind: string;
+  readonly status: string;
+  readonly at: string;
+}
+export interface AdminModeration {
+  readonly items: readonly AdminModerationItem[];
+  readonly total: number;
+}
+export const fetchAdminModeration = (options: AdminClientOptions): Promise<AdminResult<AdminModeration>> =>
+  adminRequest<AdminModeration>(options, `${ADMIN_API_PREFIX}/moderation`);

@@ -490,6 +490,12 @@ export {
   fetchAdminRateLimitHits,
   type AdminRateLimitItem,
   type AdminRateLimitHits,
+  fetchAdminCampaigns,
+  type AdminCampaignItem,
+  type AdminCampaigns,
+  fetchAdminModeration,
+  type AdminModerationItem,
+  type AdminModeration,
 } from './admin-client.js';
 
 /**
