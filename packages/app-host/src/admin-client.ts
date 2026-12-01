@@ -1218,3 +1218,18 @@ export interface AdminExperiments {
 }
 export const fetchAdminExperiments = (options: AdminClientOptions): Promise<AdminResult<AdminExperiments>> =>
   adminRequest<AdminExperiments>(options, `${ADMIN_API_PREFIX}/experiments`);
+
+// ── B 档：数据分析留存 ──
+export interface AdminRetentionItem {
+  readonly id: number;
+  readonly cohort: string;
+  readonly d1: number | null;
+  readonly d7: number | null;
+  readonly d30: number | null;
+}
+export interface AdminRetention {
+  readonly items: readonly AdminRetentionItem[];
+  readonly total: number;
+}
+export const fetchAdminRetention = (options: AdminClientOptions): Promise<AdminResult<AdminRetention>> =>
+  adminRequest<AdminRetention>(options, `${ADMIN_API_PREFIX}/retention`);

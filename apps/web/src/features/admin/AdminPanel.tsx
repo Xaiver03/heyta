@@ -103,7 +103,7 @@ export function AdminPanel({
       case 'expiring': void store.loadExpiring(); break;
       case 'moderation': void store.loadModeration(); break;
       case 'ratelimit': void store.loadRateLimitHits(); break;
-      case 'analytics': break;
+      case 'analytics': void store.loadRetention(); break;
       case 'auto-discount': void store.loadAutoDiscounts(); break;
       case 'export': void store.loadExportTasks(); break;
       case 'experiment': void store.loadExperiments(); break;
@@ -341,7 +341,7 @@ export function AdminPanel({
       {tab === 'ratelimit' && <RateLimitSection store={store} />}
 
       {/* ── 数据分析看板 ─────────────────────────────── */}
-      {tab === 'analytics' && <AnalyticsSection />}
+      {tab === 'analytics' && <AnalyticsSection store={store} />}
 
       {/* ── 优惠自动折扣 ─────────────────────────────── */}
       {tab === 'auto-discount' && <AutoDiscountSection store={store} />}

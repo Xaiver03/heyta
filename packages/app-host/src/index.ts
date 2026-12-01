@@ -508,6 +508,9 @@ export {
   fetchAdminExperiments,
   type AdminExperimentItem,
   type AdminExperiments,
+  fetchAdminRetention,
+  type AdminRetentionItem,
+  type AdminRetention,
 } from './admin-client.js';
 
 /**
