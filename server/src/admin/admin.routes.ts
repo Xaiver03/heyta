@@ -757,6 +757,31 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /audit-logs —— 数据活动记录（operation 元数据投影，只读，不碰加密 payload）
+  fastify.get('/audit-logs', async (_req, reply) => {
+    try {
+      const rows = await prisma.operation.findMany({
+        select: { id: true, userId: true, actionType: true, entityType: true, entityId: true, receivedAt: true },
+        orderBy: { receivedAt: 'desc' },
+        take: 200,
+      });
+      return reply.send({
+        items: rows.map((o) => ({
+          id: o.id,
+          at: o.receivedAt !== null ? new Date(Number(o.receivedAt)).toISOString().slice(0, 16).replace('T', ' ') : '—',
+          actor: String(o.userId),
+          action: o.actionType,
+          target: o.entityType + (o.entityId ? `#${o.entityId}` : ''),
+        })),
+        total: rows.length,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      Logger.error(`Admin audit-logs error: ${message}`);
+      return reply.status(500).send({ code: 'failed_to_load_audit_logs', message: 'Failed to load audit logs.' });
+    }
+  });
+
   // GET /blocklist —— 黑名单（当前锁定 / 多次失败登录的账号），只读
   fastify.get('/blocklist', async (_req, reply) => {
     try {
