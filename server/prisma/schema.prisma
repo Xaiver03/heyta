@@ -2216,3 +2216,14 @@ model ExportTask {
 
   @@map("export_tasks")
 }
+
+model RetentionCohort {
+  id        Int    @id @default(autoincrement())
+  cohort    String
+  d1        Int?
+  d7        Int?
+  d30       Int?
+  createdAt BigInt @default(0) @map("created_at")
+
+  @@map("retention_cohorts")
+}

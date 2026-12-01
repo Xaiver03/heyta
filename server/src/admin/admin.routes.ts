@@ -757,6 +757,13 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /retention —— 留存队列（只读）
+  fastify.get('/retention', async (_req, reply) => {
+    try { const rows = await prisma.retentionCohort.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((r) => ({ id: r.id, cohort: r.cohort, d1: r.d1, d7: r.d7, d30: r.d30 })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin retention error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_retention', message: 'Failed.' }); }
+  });
+
   // GET /push-tasks —— 触达推送（只读）
   fastify.get('/push-tasks', async (_req, reply) => {
     try { const rows = await prisma.pushTask.findMany({ orderBy: { id: 'desc' }, take: 200 });
