@@ -9,11 +9,10 @@ import type { AdminStoreState } from '../store.js';
 import { formatMoney } from './shared.js';
 
 /**
- * 概览：只读统计卡。数据全部来自 `GET /api/admin/overview`（`AdminOverview`），这里一个数都不算。
+ * 概览：只读核心 KPI。数据全部来自 `GET /api/admin/overview`，一个数都不算。
  *
- * 布局（对齐 X-C 概览 KPI 条）：顶部 7 分类快捷入口 + 三条关键比率，然后**所有指标卡扁平成一个
- * 等宽网格**（`MetricGrid` 用 `auto-fill`，卡等宽等距、随宽度自动铺满、不折行参差），不再按域分段堆叠。
- * label 自身带域语义（用户总数 / 有效订阅 / 订单总数…），不需要额外分组标题。
+ * 参考 Vercel dashboard 的 Card 版式：只放**核心指标大卡**（大数字 + 大留白 + 10px 圆角 + 发丝线 + 极轻阴影），
+ * 不再把每个域的细分数字全平铺堆一屏（细分在各子菜单里看）。顶部保留 7 分类快捷入口与三条关键比率。
  */
 export function OverviewSection({
   store,
@@ -30,6 +29,15 @@ export function OverviewSection({
     { label: t('web.admin.overview.users.verified'), pct: rate(users.verified, users.total) },
     { label: t('web.admin.overview.subs.active'), pct: rate(subscriptions.active, subscriptions.total) },
     { label: t('web.admin.overview.coupons.enabled'), pct: rate(coupons.enabled, coupons.total) },
+  ];
+
+  const kpis = [
+    { label: t('web.admin.overview.users.total'), value: users.total },
+    { label: t('web.admin.overview.subs.active'), value: subscriptions.active },
+    { label: t('web.admin.overview.orders.total'), value: orders.total },
+    { label: t('web.admin.overview.coupons.total'), value: coupons.total },
+    { label: t('web.admin.overview.coupons.used'), value: coupons.settledRedemptions },
+    { label: t('web.admin.overview.invites.referrals'), value: invites.referrals },
   ];
 
   return (
@@ -68,13 +76,9 @@ export function OverviewSection({
       </div>
 
       <MetricGrid>
-        <StatCard label={t('web.admin.overview.users.total')} value={users.total} />
-        <StatCard label={t('web.admin.overview.users.verified')} value={users.verified} />
-        <StatCard label={t('web.admin.overview.users.admins')} value={users.admins} />
-        <StatCard label={t('web.admin.overview.users.locked')} value={users.locked} />
-        <StatCard label={t('web.admin.overview.subs.total')} value={subscriptions.total} />
-        <StatCard label={t('web.admin.overview.subs.active')} value={subscriptions.active} />
-        <StatCard label={t('web.admin.overview.orders.total')} value={orders.total} />
+        {kpis.map((k) => (
+          <StatCard key={k.label} label={k.label} value={k.value} />
+        ))}
         {orders.paidByCurrency.map((row) => (
           <StatCard
             key={row.currency}
@@ -82,14 +86,6 @@ export function OverviewSection({
             value={formatMoney(row.revenueMinor, row.currency)}
           />
         ))}
-        <StatCard label={t('web.admin.overview.coupons.total')} value={coupons.total} />
-        <StatCard label={t('web.admin.overview.coupons.enabled')} value={coupons.enabled} />
-        <StatCard label={t('web.admin.overview.coupons.used')} value={coupons.settledRedemptions} />
-        <StatCard label={t('web.admin.overview.invites.codes')} value={invites.codes} />
-        <StatCard label={t('web.admin.overview.invites.codesDisabled')} value={invites.codesDisabled} />
-        <StatCard label={t('web.admin.overview.invites.referrals')} value={invites.referrals} />
-        <StatCard label={t('web.admin.overview.invites.activated')} value={invites.referralsActivated} />
-        <StatCard label={t('web.admin.overview.invites.referralsRewarded')} value={invites.referralsRewarded} />
       </MetricGrid>
     </div>
   );

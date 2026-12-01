@@ -70,10 +70,11 @@
 .hta-stat-card {
   display: flex;
   flex-direction: column;
-  gap: var(--ht-space-2);
+  justify-content: center;
+  gap: var(--ht-space-3);
   min-inline-size: 0;
-  min-block-size: 0;
-  padding: var(--ht-space-4);
+  min-block-size: 6.5rem;
+  padding: var(--ht-space-5) var(--ht-space-6);
   border-radius: var(--ht-radius-card);
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border);
