@@ -757,6 +757,28 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /feedback —— 帮助反馈队列（只读）
+  fastify.get('/feedback', async (_req, reply) => {
+    try {
+      const rows = await prisma.feedback.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({
+        items: rows.map((f) => ({
+          id: f.id,
+          title: f.title,
+          kind: f.kind,
+          status: f.status,
+          user: f.userId !== null ? String(f.userId) : '—',
+          at: new Date(Number(f.createdAt)).toISOString().slice(0, 16).replace('T', ' '),
+        })),
+        total: rows.length,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      Logger.error(`Admin feedback error: ${message}`);
+      return reply.status(500).send({ code: 'failed_to_load_feedback', message: 'Failed to load feedback.' });
+    }
+  });
+
   // GET /audit-logs —— 数据活动记录（operation 元数据投影，只读，不碰加密 payload）
   fastify.get('/audit-logs', async (_req, reply) => {
     try {

@@ -2120,3 +2120,15 @@ model AgentRunEvent {
   @@id([runId, seq])
   @@map("agent_run_events")
 }
+
+model Feedback {
+  id        Int    @id @default(autoincrement())
+  userId    Int?   @map("user_id")
+  title     String
+  kind      String @default("other")
+  status    String @default("open")
+  createdAt BigInt @default(0) @map("created_at")
+
+  @@index([status])
+  @@map("feedbacks")
+}
