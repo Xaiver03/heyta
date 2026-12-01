@@ -757,6 +757,30 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /campaigns —— 营销活动（只读）
+  fastify.get('/campaigns', async (_req, reply) => {
+    try {
+      const rows = await prisma.campaign.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((c) => ({ id: c.id, name: c.name, type: c.type, status: c.status, discount: c.discount ?? '—' })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin campaigns error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_campaigns', message: 'Failed to load campaigns.' }); }
+  });
+
+  // GET /moderation —— 内容审核队列（只读）
+  fastify.get('/moderation', async (_req, reply) => {
+    try {
+      const rows = await prisma.moderationItem.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((m) => ({ id: m.id, item: m.item, author: m.author ?? '—', kind: m.kind, status: m.status, at: new Date(Number(m.createdAt)).toISOString().slice(0, 16).replace('T', ' ') })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin moderation error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_moderation', message: 'Failed to load moderation.' }); }
+  });
+
+  // GET /rate-limit-hits —— 限流记录（只读）
+  fastify.get('/rate-limit-hits', async (_req, reply) => {
+    try {
+      const rows = await prisma.rateLimitHit.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((r) => ({ id: r.id, endpoint: r.endpoint, limit: r.limitVal, hits: r.hits, at: new Date(Number(r.at)).toISOString().slice(0, 16).replace('T', ' ') })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin rate-limit error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_rate_limit', message: 'Failed to load rate-limit hits.' }); }
+  });
+
   // GET /feedback —— 帮助反馈队列（只读）
   fastify.get('/feedback', async (_req, reply) => {
     try {

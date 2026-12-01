@@ -2132,3 +2132,41 @@ model Feedback {
   @@index([status])
   @@map("feedbacks")
 }
+
+model Campaign {
+  id        Int     @id @default(autoincrement())
+  name      String
+  type      String  @default("other")
+  status    String  @default("draft")
+  discount  String?
+  startAt   BigInt? @map("start_at")
+  endAt     BigInt? @map("end_at")
+  createdAt BigInt  @default(0) @map("created_at")
+
+  @@index([status])
+  @@map("campaigns")
+}
+
+
+model ModerationItem {
+  id        Int    @id @default(autoincrement())
+  item      String
+  author    String?
+  kind      String @default("other")
+  status    String @default("pending")
+  createdAt BigInt @default(0) @map("created_at")
+
+  @@index([status])
+  @@map("moderation_items")
+}
+
+
+model RateLimitHit {
+  id       Int    @id @default(autoincrement())
+  endpoint String
+  limitVal String @map("limit_val")
+  hits     Int    @default(0)
+  at       BigInt @default(0)
+
+  @@map("rate_limit_hits")
+}
