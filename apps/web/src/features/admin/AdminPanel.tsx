@@ -94,7 +94,7 @@ export function AdminPanel({
       case 'holidays': void store.loadHolidayYears(); break;
       case 'refunds': void store.loadRefunds(); break;
       case 'marketing': break;
-      case 'feedback': break;
+      case 'feedback': void store.loadFeedbackList(); break;
       case 'push': break;
       case 'audit': void store.loadAuditLogs(); break;
       case 'blocklist': void store.loadBlocklist(); break;
@@ -314,7 +314,7 @@ export function AdminPanel({
       {tab === 'marketing' && <MarketingSection />}
 
       {/* ── 帮助与反馈 ───────────────────────────────── */}
-      {tab === 'feedback' && <FeedbackSection />}
+      {tab === 'feedback' && <FeedbackSection store={store} />}
 
       {/* ── 触达与推送 ───────────────────────────────── */}
       {tab === 'push' && <PushSection />}

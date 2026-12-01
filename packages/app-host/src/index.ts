@@ -484,6 +484,9 @@ export {
   fetchAdminAuditLogs,
   type AdminAuditLogItem,
   type AdminAuditLogs,
+  fetchAdminFeedback,
+  type AdminFeedbackItem,
+  type AdminFeedback,
 } from './admin-client.js';
 
 /**

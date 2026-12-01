@@ -1,41 +1,31 @@
 import { useState } from 'react';
 
+import type { AdminFeedbackItem } from '@heyta/app-host';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
 import { Tabs } from '../../../components/hta/Tabs.js';
+import type { AdminStoreState } from '../store.js';
 
-type FeedbackStatus = 'open' | 'progress' | 'closed';
-
-interface FeedbackRow {
-  readonly id: number;
-  readonly title: string;
-  readonly user: string;
-  readonly kind: string;
-  readonly status: FeedbackStatus;
-  readonly at: string;
-}
-
-const STATUSES: readonly FeedbackStatus[] = ['open', 'progress', 'closed'];
+const STATUSES = ['open', 'progress', 'closed'] as const;
 
 /**
- * 帮助与反馈（运营处理）。当前为前端骨架：反馈列表 + 状态筛选，数据留后端 admin 接口位。
+ * 帮助与反馈（运营处理）。真实数据来自 GET /api/admin/feedback。
  */
-export function FeedbackSection() {
+export function FeedbackSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<FeedbackRow[]>([]);
   const [filter, setFilter] = useState<string>('all');
-
+  const rows: readonly AdminFeedbackItem[] = store.feedbackList?.items ?? [];
   const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
 
-  const statusTone: Record<FeedbackStatus, 'success' | 'neutral'> = {
+  const statusTone: Record<string, 'success' | 'neutral'> = {
     open: 'success',
     progress: 'neutral',
     closed: 'neutral',
   };
 
-  const columns: readonly DataTableColumn<FeedbackRow>[] = [
+  const columns: readonly DataTableColumn<AdminFeedbackItem>[] = [
     { key: 'title', header: t('web.admin.feedback.col.title'), render: (r) => r.title },
     { key: 'user', header: t('web.admin.feedback.col.user'), render: (r) => r.user },
     { key: 'kind', header: t('web.admin.feedback.col.kind'), render: (r) => r.kind },
@@ -43,7 +33,9 @@ export function FeedbackSection() {
       key: 'status',
       header: t('web.admin.feedback.col.status'),
       render: (r) => (
-        <Badge tone={statusTone[r.status]}>{t(`web.admin.feedback.status.${r.status}` as MessageKey)}</Badge>
+        <Badge tone={statusTone[r.status] ?? 'neutral'}>
+          {t(`web.admin.feedback.status.${r.status}` as MessageKey)}
+        </Badge>
       ),
     },
     { key: 'at', header: t('web.admin.feedback.col.at'), render: (r) => r.at },
@@ -57,8 +49,7 @@ export function FeedbackSection() {
   return (
     <div data-testid="admin-feedback">
       <Tabs tabs={statusTabs} value={filter} onChange={setFilter} label={t('web.admin.feedback.filter.label')} />
-
-      <DataTable<FeedbackRow>
+      <DataTable<AdminFeedbackItem>
         title={t('web.admin.feedback.list')}
         rows={visible}
         columns={columns}

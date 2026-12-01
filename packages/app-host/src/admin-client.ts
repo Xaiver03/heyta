@@ -1099,3 +1099,19 @@ export interface AdminAuditLogs {
 }
 export const fetchAdminAuditLogs = (options: AdminClientOptions): Promise<AdminResult<AdminAuditLogs>> =>
   adminRequest<AdminAuditLogs>(options, `${ADMIN_API_PREFIX}/audit-logs`);
+
+// ── B 档：帮助反馈 ──
+export interface AdminFeedbackItem {
+  readonly id: number;
+  readonly title: string;
+  readonly user: string;
+  readonly kind: string;
+  readonly status: string;
+  readonly at: string;
+}
+export interface AdminFeedback {
+  readonly items: readonly AdminFeedbackItem[];
+  readonly total: number;
+}
+export const fetchAdminFeedback = (options: AdminClientOptions): Promise<AdminResult<AdminFeedback>> =>
+  adminRequest<AdminFeedback>(options, `${ADMIN_API_PREFIX}/feedback`);
