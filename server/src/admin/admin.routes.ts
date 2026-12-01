@@ -757,6 +757,34 @@ export const adminRoutes = async (
     }
   });
 
+  // GET /push-tasks —— 触达推送（只读）
+  fastify.get('/push-tasks', async (_req, reply) => {
+    try { const rows = await prisma.pushTask.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((p) => ({ id: p.id, title: p.title, target: p.target ?? '—', status: p.status, at: p.sentAt ? new Date(Number(p.sentAt)).toISOString().slice(0, 16).replace('T', ' ') : '—' })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin push error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_push', message: 'Failed.' }); }
+  });
+
+  // GET /auto-discounts —— 自动折扣（只读）
+  fastify.get('/auto-discounts', async (_req, reply) => {
+    try { const rows = await prisma.autoDiscount.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((d) => ({ id: d.id, name: d.name, condition: d.condition, off: d.off, active: d.active })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin auto-discount error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_auto_discount', message: 'Failed.' }); }
+  });
+
+  // GET /experiments —— A/B 实验（只读）
+  fastify.get('/experiments', async (_req, reply) => {
+    try { const rows = await prisma.experiment.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((e) => ({ id: e.id, name: e.name, hypothesis: e.hypothesis, status: e.status, lift: e.lift ?? '—' })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin experiment error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_experiments', message: 'Failed.' }); }
+  });
+
+  // GET /export-tasks —— 导出任务（只读）
+  fastify.get('/export-tasks', async (_req, reply) => {
+    try { const rows = await prisma.exportTask.findMany({ orderBy: { id: 'desc' }, take: 200 });
+      return reply.send({ items: rows.map((e) => ({ id: e.id, kind: e.kind, scope: e.scope ?? '—', status: e.status, at: new Date(Number(e.createdAt)).toISOString().slice(0, 16).replace('T', ' ') })), total: rows.length });
+    } catch (err) { const m = err instanceof Error ? err.message : 'Unknown'; Logger.error(`Admin export error: ${m}`); return reply.status(500).send({ code: 'failed_to_load_exports', message: 'Failed.' }); }
+  });
+
   // GET /campaigns —— 营销活动（只读）
   fastify.get('/campaigns', async (_req, reply) => {
     try {

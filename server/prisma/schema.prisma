@@ -2170,3 +2170,49 @@ model RateLimitHit {
 
   @@map("rate_limit_hits")
 }
+
+model PushTask {
+  id        Int     @id @default(autoincrement())
+  title     String
+  target    String?
+  status    String  @default("draft")
+  sentAt    BigInt? @map("sent_at")
+  createdAt BigInt  @default(0) @map("created_at")
+
+  @@map("push_tasks")
+}
+
+
+model AutoDiscount {
+  id        Int     @id @default(autoincrement())
+  name      String
+  condition String
+  off       String
+  active    Boolean @default(true)
+  createdAt BigInt  @default(0) @map("created_at")
+
+  @@map("auto_discounts")
+}
+
+
+model Experiment {
+  id         Int     @id @default(autoincrement())
+  name       String
+  hypothesis String
+  status     String  @default("draft")
+  lift       String?
+  createdAt  BigInt  @default(0) @map("created_at")
+
+  @@map("experiments")
+}
+
+
+model ExportTask {
+  id        Int     @id @default(autoincrement())
+  kind      String
+  scope     String?
+  status    String  @default("pending")
+  createdAt BigInt  @default(0) @map("created_at")
+
+  @@map("export_tasks")
+}
