@@ -1085,3 +1085,17 @@ export interface AdminExpiring {
 export const fetchAdminExpiring = (options: AdminClientOptions): Promise<AdminResult<AdminExpiring>> =>
   adminRequest<AdminExpiring>(options, `${ADMIN_API_PREFIX}/subscriptions/expiring`);
 
+// ── A 档只读端点：审计日志（operation 元数据投影）──
+export interface AdminAuditLogItem {
+  readonly id: string;
+  readonly at: string;
+  readonly actor: string;
+  readonly action: string;
+  readonly target: string;
+}
+export interface AdminAuditLogs {
+  readonly items: readonly AdminAuditLogItem[];
+  readonly total: number;
+}
+export const fetchAdminAuditLogs = (options: AdminClientOptions): Promise<AdminResult<AdminAuditLogs>> =>
+  adminRequest<AdminAuditLogs>(options, `${ADMIN_API_PREFIX}/audit-logs`);

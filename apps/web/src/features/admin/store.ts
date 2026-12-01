@@ -48,6 +48,7 @@ import {
   fetchAdminHolidayYears,
   fetchAdminBlocklist,
   fetchAdminExpiring,
+  fetchAdminAuditLogs,
   fetchAdminAiGateway,
   adminPutAiGateway,
   adminTestAiUpstream,
@@ -69,6 +70,7 @@ import {
   type AdminHolidayYears,
   type AdminBlocklist,
   type AdminExpiring,
+  type AdminAuditLogs,
   type AdminAiGatewayView,
   type AdminAiUpstreamInput,
   type AdminAiUpstreamTestResult,
@@ -617,6 +619,7 @@ export interface AdminStoreState {
   holidayYears: AdminHolidayYears | null;
   blocklist: AdminBlocklist | null;
   expiring: AdminExpiring | null;
+  auditLogs: AdminAuditLogs | null;
   /** 保存 / 撤销之后那一行的状态（`null` = 这次会话还没动过）。 */
   holidayNotice: AdminHolidayNotice | null;
   /**
@@ -733,6 +736,7 @@ export interface AdminStoreState {
   loadHolidayYears: () => Promise<void>;
   loadBlocklist: () => Promise<void>;
   loadExpiring: () => Promise<void>;
+  loadAuditLogs: () => Promise<void>;
   /** 整年替换（一个用户意图 = 一次 PUT；不接受"半套数据"由服务端事务保证）。 */
   saveHolidayYear: (input: HolidayYearInput) => Promise<boolean>;
   /** 撤销某一年 = 那一年**退回随包表**，不是"下发空的一年"。 */
@@ -972,6 +976,7 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
   holidayYears: null,
   blocklist: null,
   expiring: null,
+  auditLogs: null,
   holidayNotice: null,
   holidayEcho: null,
 
@@ -1328,6 +1333,13 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     set({ expiring: result.data, errorKey: null, loading: false });
   },
 
+  loadAuditLogs: async () => {
+    set({ loading: true });
+    const result = await fetchAdminAuditLogs(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ auditLogs: result.data, errorKey: null, loading: false });
+  },
+
   saveHolidayYear: async (input) => {
     if (!beginPending(get, set, 'holidaySave')) return false;
     try {
@@ -1646,6 +1658,7 @@ export function __resetAdminForTests(): void {
     holidayYears: null,
   blocklist: null,
   expiring: null,
+  auditLogs: null,
     holidayNotice: null,
     holidayEcho: null,
     refunds: null,

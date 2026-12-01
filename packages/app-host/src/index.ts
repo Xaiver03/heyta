@@ -481,6 +481,9 @@ export {
   type AdminExpiring,
   type AdminBlocklistItem,
   type AdminExpiringItem,
+  fetchAdminAuditLogs,
+  type AdminAuditLogItem,
+  type AdminAuditLogs,
 } from './admin-client.js';
 
 /**

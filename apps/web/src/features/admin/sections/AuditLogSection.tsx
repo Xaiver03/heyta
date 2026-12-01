@@ -1,25 +1,17 @@
-import { useState } from 'react';
-
+import type { AdminAuditLogItem } from '@heyta/app-host';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-
-interface AuditRow {
-  readonly id: number;
-  readonly at: string;
-  readonly actor: string;
-  readonly action: string;
-  readonly target: string;
-}
+import type { AdminStoreState } from '../store.js';
 
 /**
- * 操作/审计日志。当前为前端骨架：只读日志列表，数据留后端 admin 接口位。
+ * 审计日志（数据活动记录）。真实数据来自 GET /api/admin/audit-logs（operation 元数据投影）。
  */
-export function AuditLogSection() {
+export function AuditLogSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<AuditRow[]>([]);
+  const rows: readonly AdminAuditLogItem[] = store.auditLogs?.items ?? [];
 
-  const columns: readonly DataTableColumn<AuditRow>[] = [
+  const columns: readonly DataTableColumn<AdminAuditLogItem>[] = [
     { key: 'at', header: t('web.admin.audit.col.at'), render: (r) => r.at },
     { key: 'actor', header: t('web.admin.audit.col.actor'), render: (r) => r.actor },
     { key: 'action', header: t('web.admin.audit.col.action'), render: (r) => r.action },
@@ -28,7 +20,7 @@ export function AuditLogSection() {
 
   return (
     <div data-testid="admin-audit">
-      <DataTable<AuditRow>
+      <DataTable<AdminAuditLogItem>
         title={t('web.admin.audit.list')}
         rows={rows}
         columns={columns}

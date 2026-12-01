@@ -96,7 +96,7 @@ export function AdminPanel({
       case 'marketing': break;
       case 'feedback': break;
       case 'push': break;
-      case 'audit': break;
+      case 'audit': void store.loadAuditLogs(); break;
       case 'blocklist': void store.loadBlocklist(); break;
       case 'plans': break;
       case 'channel': break;
@@ -320,7 +320,7 @@ export function AdminPanel({
       {tab === 'push' && <PushSection />}
 
       {/* ── 操作/审计日志 ─────────────────────────────── */}
-      {tab === 'audit' && <AuditLogSection />}
+      {tab === 'audit' && <AuditLogSection store={store} />}
 
       {/* ── 黑名单 / 风控 ─────────────────────────────── */}
       {tab === 'blocklist' && <BlocklistSection store={store} />}
