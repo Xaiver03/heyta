@@ -1115,3 +1115,18 @@ export interface AdminFeedback {
 }
 export const fetchAdminFeedback = (options: AdminClientOptions): Promise<AdminResult<AdminFeedback>> =>
   adminRequest<AdminFeedback>(options, `${ADMIN_API_PREFIX}/feedback`);
+
+// ── B 档：限流记录 ──
+export interface AdminRateLimitItem {
+  readonly id: number;
+  readonly endpoint: string;
+  readonly limit: string;
+  readonly hits: number;
+  readonly at: string;
+}
+export interface AdminRateLimitHits {
+  readonly items: readonly AdminRateLimitItem[];
+  readonly total: number;
+}
+export const fetchAdminRateLimitHits = (options: AdminClientOptions): Promise<AdminResult<AdminRateLimitHits>> =>
+  adminRequest<AdminRateLimitHits>(options, `${ADMIN_API_PREFIX}/rate-limit-hits`);

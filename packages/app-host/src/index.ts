@@ -487,6 +487,9 @@ export {
   fetchAdminFeedback,
   type AdminFeedbackItem,
   type AdminFeedback,
+  fetchAdminRateLimitHits,
+  type AdminRateLimitItem,
+  type AdminRateLimitHits,
 } from './admin-client.js';
 
 /**

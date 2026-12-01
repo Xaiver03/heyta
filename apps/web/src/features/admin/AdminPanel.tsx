@@ -102,7 +102,7 @@ export function AdminPanel({
       case 'channel': break;
       case 'expiring': void store.loadExpiring(); break;
       case 'moderation': break;
-      case 'ratelimit': break;
+      case 'ratelimit': void store.loadRateLimitHits(); break;
       case 'analytics': break;
       case 'auto-discount': break;
       case 'export': break;
@@ -338,7 +338,7 @@ export function AdminPanel({
       {tab === 'moderation' && <ModerationSection />}
 
       {/* ── 限流记录 ─────────────────────────────────── */}
-      {tab === 'ratelimit' && <RateLimitSection />}
+      {tab === 'ratelimit' && <RateLimitSection store={store} />}
 
       {/* ── 数据分析看板 ─────────────────────────────── */}
       {tab === 'analytics' && <AnalyticsSection />}

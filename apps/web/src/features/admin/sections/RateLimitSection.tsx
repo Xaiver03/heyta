@@ -1,25 +1,17 @@
-import { useState } from 'react';
-
+import type { AdminRateLimitItem } from '@heyta/app-host';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-
-interface RateRow {
-  readonly id: number;
-  readonly endpoint: string;
-  readonly limit: string;
-  readonly hits: number;
-  readonly at: string;
-}
+import type { AdminStoreState } from '../store.js';
 
 /**
- * 限流记录（系统）。当前为前端骨架：限流命中列表，数据留后端 admin 接口位。
+ * 限流记录。真实数据来自 GET /api/admin/rate-limit-hits。
  */
-export function RateLimitSection() {
+export function RateLimitSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<RateRow[]>([]);
+  const rows: readonly AdminRateLimitItem[] = store.rateLimitHits?.items ?? [];
 
-  const columns: readonly DataTableColumn<RateRow>[] = [
+  const columns: readonly DataTableColumn<AdminRateLimitItem>[] = [
     { key: 'endpoint', header: t('web.admin.ratelimit.col.endpoint'), render: (r) => r.endpoint },
     { key: 'limit', header: t('web.admin.ratelimit.col.limit'), render: (r) => r.limit },
     { key: 'hits', header: t('web.admin.ratelimit.col.hits'), render: (r) => String(r.hits) },
@@ -28,7 +20,7 @@ export function RateLimitSection() {
 
   return (
     <div data-testid="admin-ratelimit">
-      <DataTable<RateRow>
+      <DataTable<AdminRateLimitItem>
         title={t('web.admin.ratelimit.list')}
         rows={rows}
         columns={columns}
