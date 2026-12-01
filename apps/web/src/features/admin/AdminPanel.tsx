@@ -95,7 +95,7 @@ export function AdminPanel({
       case 'refunds': void store.loadRefunds(); break;
       case 'marketing': void store.loadCampaigns(); break;
       case 'feedback': void store.loadFeedbackList(); break;
-      case 'push': break;
+      case 'push': void store.loadPushTasks(); break;
       case 'audit': void store.loadAuditLogs(); break;
       case 'blocklist': void store.loadBlocklist(); break;
       case 'plans': break;
@@ -106,7 +106,7 @@ export function AdminPanel({
       case 'analytics': break;
       case 'auto-discount': void store.loadAutoDiscounts(); break;
       case 'export': void store.loadExportTasks(); break;
-      case 'experiment': break;
+      case 'experiment': void store.loadExperiments(); break;
       default: break;
     }
   };
@@ -317,7 +317,7 @@ export function AdminPanel({
       {tab === 'feedback' && <FeedbackSection store={store} />}
 
       {/* ── 触达与推送 ───────────────────────────────── */}
-      {tab === 'push' && <PushSection />}
+      {tab === 'push' && <PushSection store={store} />}
 
       {/* ── 操作/审计日志 ─────────────────────────────── */}
       {tab === 'audit' && <AuditLogSection store={store} />}
@@ -350,7 +350,7 @@ export function AdminPanel({
       {tab === 'export' && <ExportSection store={store} />}
 
       {/* ── A/B 实验 ─────────────────────────────────── */}
-      {tab === 'experiment' && <ExperimentSection />}
+      {tab === 'experiment' && <ExperimentSection store={store} />}
 
     </div>
   );

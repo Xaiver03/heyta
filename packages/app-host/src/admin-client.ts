@@ -1189,3 +1189,32 @@ export interface AdminAutoDiscounts {
 }
 export const fetchAdminAutoDiscounts = (options: AdminClientOptions): Promise<AdminResult<AdminAutoDiscounts>> =>
   adminRequest<AdminAutoDiscounts>(options, `${ADMIN_API_PREFIX}/auto-discounts`);
+
+// ── B 档：推送 / A-B 实验 ──
+export interface AdminPushItem {
+  readonly id: number;
+  readonly title: string;
+  readonly target: string;
+  readonly status: string;
+  readonly at: string;
+}
+export interface AdminPushTasks {
+  readonly items: readonly AdminPushItem[];
+  readonly total: number;
+}
+export const fetchAdminPushTasks = (options: AdminClientOptions): Promise<AdminResult<AdminPushTasks>> =>
+  adminRequest<AdminPushTasks>(options, `${ADMIN_API_PREFIX}/push-tasks`);
+
+export interface AdminExperimentItem {
+  readonly id: number;
+  readonly name: string;
+  readonly hypothesis: string;
+  readonly status: string;
+  readonly lift: string;
+}
+export interface AdminExperiments {
+  readonly items: readonly AdminExperimentItem[];
+  readonly total: number;
+}
+export const fetchAdminExperiments = (options: AdminClientOptions): Promise<AdminResult<AdminExperiments>> =>
+  adminRequest<AdminExperiments>(options, `${ADMIN_API_PREFIX}/experiments`);

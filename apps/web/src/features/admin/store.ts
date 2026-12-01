@@ -55,6 +55,8 @@ import {
   fetchAdminModeration,
   fetchAdminExportTasks,
   fetchAdminAutoDiscounts,
+  fetchAdminPushTasks,
+  fetchAdminExperiments,
   fetchAdminAiGateway,
   adminPutAiGateway,
   adminTestAiUpstream,
@@ -83,6 +85,8 @@ import {
   type AdminModeration,
   type AdminExportTasks,
   type AdminAutoDiscounts,
+  type AdminPushTasks,
+  type AdminExperiments,
   type AdminAiGatewayView,
   type AdminAiUpstreamInput,
   type AdminAiUpstreamTestResult,
@@ -638,6 +642,8 @@ export interface AdminStoreState {
   moderation: AdminModeration | null;
   exportTasks: AdminExportTasks | null;
   autoDiscounts: AdminAutoDiscounts | null;
+  pushTasks: AdminPushTasks | null;
+  experiments: AdminExperiments | null;
   /** 保存 / 撤销之后那一行的状态（`null` = 这次会话还没动过）。 */
   holidayNotice: AdminHolidayNotice | null;
   /**
@@ -761,6 +767,8 @@ export interface AdminStoreState {
   loadModeration: () => Promise<void>;
   loadExportTasks: () => Promise<void>;
   loadAutoDiscounts: () => Promise<void>;
+  loadPushTasks: () => Promise<void>;
+  loadExperiments: () => Promise<void>;
   /** 整年替换（一个用户意图 = 一次 PUT；不接受"半套数据"由服务端事务保证）。 */
   saveHolidayYear: (input: HolidayYearInput) => Promise<boolean>;
   /** 撤销某一年 = 那一年**退回随包表**，不是"下发空的一年"。 */
@@ -1007,6 +1015,8 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
   moderation: null,
   exportTasks: null,
   autoDiscounts: null,
+  pushTasks: null,
+  experiments: null,
   holidayNotice: null,
   holidayEcho: null,
 
@@ -1412,6 +1422,20 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     set({ autoDiscounts: result.data, errorKey: null, loading: false });
   },
 
+  loadPushTasks: async () => {
+    set({ loading: true });
+    const result = await fetchAdminPushTasks(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ pushTasks: result.data, errorKey: null, loading: false });
+  },
+
+  loadExperiments: async () => {
+    set({ loading: true });
+    const result = await fetchAdminExperiments(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ experiments: result.data, errorKey: null, loading: false });
+  },
+
   saveHolidayYear: async (input) => {
     if (!beginPending(get, set, 'holidaySave')) return false;
     try {
@@ -1737,6 +1761,8 @@ export function __resetAdminForTests(): void {
   moderation: null,
   exportTasks: null,
   autoDiscounts: null,
+  pushTasks: null,
+  experiments: null,
     holidayNotice: null,
     holidayEcho: null,
     refunds: null,
