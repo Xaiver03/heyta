@@ -60,9 +60,9 @@
 /* ── 统计卡 / 指标栅格（同行等高由 grid 的 stretch 给） ── */
 .hta-metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--ht-space-2);
-  align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--ht-space-3);
+  align-items: start;
 }
 
 .hta-stat-card {
@@ -70,8 +70,8 @@
   flex-direction: column;
   gap: var(--ht-space-1);
   min-inline-size: 0;
-  min-block-size: 100%;
-  padding: var(--ht-space-5);
+  min-block-size: 0;
+  padding: var(--ht-space-4) var(--ht-space-5);
   border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
@@ -620,3 +620,8 @@
 .hta-statusbars__track { flex: 1 1 auto; block-size: 1rem; background: var(--ht-color-surface-sunken); border-radius: var(--ht-radius-md); overflow: hidden; }
 .hta-statusbars__fill { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); opacity: 0.85; }
 .hta-statusbars__val { inline-size: 3rem; flex: 0 0 auto; text-align: end; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
+
+/* 概览域分组：组标题 + 指标，组间留白（避免字悬空/组挤） */
+.hta-group { display: flex; flex-direction: column; gap: var(--ht-space-3); }
+.hta-group + .hta-group { margin-block-start: var(--ht-space-6); }
+.hta-group__title { margin: 0; color: var(--ht-color-foreground); }
