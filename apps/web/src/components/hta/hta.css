@@ -60,35 +60,30 @@
 /* ── 统计卡 / 指标栅格（同行等高由 grid 的 stretch 给） ── */
 .hta-metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ht-space-3);
   align-items: start;
+}
+@media (max-width: 900px) {
+  .hta-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .hta-stat-card {
   display: flex;
   flex-direction: column;
-  gap: var(--ht-space-1);
+  gap: var(--ht-space-2);
   min-inline-size: 0;
   min-block-size: 0;
-  padding: var(--ht-space-4) var(--ht-space-5);
-  border-radius: var(--ht-radius-lg);
+  padding: var(--ht-space-4);
+  border-radius: var(--ht-radius-card);
   background: var(--ht-color-surface);
-  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
   box-shadow: var(--ht-shadow-lg);
 }
 
-.hta-stat-card__value {
-  color: var(--ht-color-foreground);
-  font-size: var(--ht-font-size-lg);
-  font-weight: var(--ht-font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
+.hta-stat-card__value { color: var(--ht-color-foreground); }
 
-.hta-stat-card__label {
-  color: var(--ht-color-foreground-muted);
-  font-size: var(--ht-font-size-xs);
-}
+.hta-stat-card__label { color: var(--ht-color-foreground-muted); }
 
 .hta-stat-card__trend {
   color: var(--ht-color-foreground-subtle);

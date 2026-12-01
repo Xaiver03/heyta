@@ -416,6 +416,7 @@
   --ht-radius-sm: 0.25rem;  /* 4px  — 标签 */
   --ht-radius-md: 0.5rem;   /* 8px  — 按钮、输入框 */
   --ht-radius-lg: 0.75rem;  /* 12px — 卡片 */
+  --ht-radius-card: 0.625rem; /* 10px — X-C 概览卡片 */
   --ht-radius-xl: 1rem;     /* 16px — 弹窗（旧档，逐步让位给 dialog） */
   /**
    * **按钮**与**弹窗**两档 —— DSH 对齐新增（2026-11-02 产品负责人拍板：
