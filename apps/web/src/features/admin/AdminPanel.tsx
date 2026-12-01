@@ -97,10 +97,10 @@ export function AdminPanel({
       case 'feedback': break;
       case 'push': break;
       case 'audit': break;
-      case 'blocklist': break;
+      case 'blocklist': void store.loadBlocklist(); break;
       case 'plans': break;
       case 'channel': break;
-      case 'expiring': break;
+      case 'expiring': void store.loadExpiring(); break;
       case 'moderation': break;
       case 'ratelimit': break;
       case 'analytics': break;
@@ -323,7 +323,7 @@ export function AdminPanel({
       {tab === 'audit' && <AuditLogSection />}
 
       {/* ── 黑名单 / 风控 ─────────────────────────────── */}
-      {tab === 'blocklist' && <BlocklistSection />}
+      {tab === 'blocklist' && <BlocklistSection store={store} />}
 
       {/* ── 套餐与方案 ───────────────────────────────── */}
       {tab === 'plans' && <PlansSection />}
@@ -332,7 +332,7 @@ export function AdminPanel({
       {tab === 'channel' && <ChannelRevenueSection />}
 
       {/* ── 订阅到期预警 ─────────────────────────────── */}
-      {tab === 'expiring' && <ExpiringSection />}
+      {tab === 'expiring' && <ExpiringSection store={store} />}
 
       {/* ── 内容审核 ─────────────────────────────────── */}
       {tab === 'moderation' && <ModerationSection />}

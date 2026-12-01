@@ -475,6 +475,12 @@ export {
   type AdminSubscriptionRow,
   type AdminUserDetail,
   type AdminUserRow,
+  fetchAdminBlocklist,
+  fetchAdminExpiring,
+  type AdminBlocklist,
+  type AdminExpiring,
+  type AdminBlocklistItem,
+  type AdminExpiringItem,
 } from './admin-client.js';
 
 /**

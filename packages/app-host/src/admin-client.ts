@@ -1056,3 +1056,32 @@ export const adminTestAiUpstream = (
     method: 'POST',
     body: { id },
   });
+
+// ── A 档只读端点：黑名单 / 到期预警 ──
+export interface AdminBlocklistItem {
+  readonly id: number;
+  readonly user: string;
+  readonly reason: string;
+  readonly at: string;
+}
+export interface AdminBlocklist {
+  readonly items: readonly AdminBlocklistItem[];
+  readonly total: number;
+}
+export const fetchAdminBlocklist = (options: AdminClientOptions): Promise<AdminResult<AdminBlocklist>> =>
+  adminRequest<AdminBlocklist>(options, `${ADMIN_API_PREFIX}/blocklist`);
+
+export interface AdminExpiringItem {
+  readonly id: number;
+  readonly user: string;
+  readonly plan: string;
+  readonly expiresAt: string;
+  readonly daysLeft: number;
+}
+export interface AdminExpiring {
+  readonly items: readonly AdminExpiringItem[];
+  readonly total: number;
+}
+export const fetchAdminExpiring = (options: AdminClientOptions): Promise<AdminResult<AdminExpiring>> =>
+  adminRequest<AdminExpiring>(options, `${ADMIN_API_PREFIX}/subscriptions/expiring`);
+

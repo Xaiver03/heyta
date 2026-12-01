@@ -1,25 +1,17 @@
-import { useState } from 'react';
-
+import type { AdminExpiringItem } from '@heyta/app-host';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-
-interface ExpiringRow {
-  readonly id: number;
-  readonly user: string;
-  readonly plan: string;
-  readonly expiresAt: string;
-  readonly daysLeft: number;
-}
+import type { AdminStoreState } from '../store.js';
 
 /**
- * 订阅到期预警（商业化）。当前为前端骨架：即将到期的订阅列表，数据留后端 admin 接口位。
+ * 到期预警（30 天内到期订阅）。真实数据来自 GET /api/admin/subscriptions/expiring。
  */
-export function ExpiringSection() {
+export function ExpiringSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<ExpiringRow[]>([]);
+  const rows: readonly AdminExpiringItem[] = store.expiring?.items ?? [];
 
-  const columns: readonly DataTableColumn<ExpiringRow>[] = [
+  const columns: readonly DataTableColumn<AdminExpiringItem>[] = [
     { key: 'user', header: t('web.admin.expiring.col.user'), render: (r) => r.user },
     { key: 'plan', header: t('web.admin.expiring.col.plan'), render: (r) => r.plan },
     { key: 'expiresAt', header: t('web.admin.expiring.col.expiresAt'), render: (r) => r.expiresAt },
@@ -28,7 +20,7 @@ export function ExpiringSection() {
 
   return (
     <div data-testid="admin-expiring">
-      <DataTable<ExpiringRow>
+      <DataTable<AdminExpiringItem>
         title={t('web.admin.expiring.list')}
         rows={rows}
         columns={columns}
