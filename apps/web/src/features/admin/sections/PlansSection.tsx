@@ -1,37 +1,26 @@
-import { useState } from 'react';
-
+import type { AdminGrantSku } from '@heyta/app-host';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { Badge } from '../../../components/hta/Badge.js';
 import { DataTable, type DataTableColumn } from '../../../components/hta/DataTable.js';
-
-interface PlanRow {
-  readonly id: number;
-  readonly name: string;
-  readonly price: string;
-  readonly cycle: string;
-  readonly subs: number;
-  readonly active: boolean;
-}
+import type { AdminStoreState } from '../store.js';
 
 /**
- * 套餐与方案（商业化）。当前为前端骨架：套餐列表，数据留后端 admin 接口位。
+ * 套餐与方案。真实数据来自 GET /api/admin/skus（SKU_GRANTS 档位投影）。
  */
-export function PlansSection() {
+export function PlansSection({ store }: { store: AdminStoreState }) {
   const { t } = useI18n();
-  const [rows] = useState<PlanRow[]>([]);
+  const rows: readonly AdminGrantSku[] = store.plansSkus?.skus ?? [];
 
-  const columns: readonly DataTableColumn<PlanRow>[] = [
-    { key: 'name', header: t('web.admin.plans.col.name'), render: (r) => r.name },
-    { key: 'price', header: t('web.admin.plans.col.price'), render: (r) => r.price },
-    { key: 'cycle', header: t('web.admin.plans.col.cycle'), render: (r) => r.cycle },
-    { key: 'subs', header: t('web.admin.plans.col.subs'), render: (r) => String(r.subs) },
+  const columns: readonly DataTableColumn<AdminGrantSku>[] = [
+    { key: 'sku', header: t('web.admin.plans.col.sku'), render: (r) => r.priceId },
+    { key: 'grants', header: t('web.admin.plans.col.grants'), render: (r) => (r.grants.length > 0 ? r.grants.join(', ') : '—') },
     {
-      key: 'active',
-      header: t('web.admin.plans.col.status'),
+      key: 'sellable',
+      header: t('web.admin.plans.col.sellable'),
       render: (r) => (
-        <Badge tone={r.active ? 'success' : 'neutral'}>
-          {t(r.active ? 'web.admin.plans.status.on' : 'web.admin.plans.status.off')}
+        <Badge tone={r.sellable ? 'success' : 'neutral'}>
+          {t(r.sellable ? 'web.admin.plans.status.sellable' : 'web.admin.plans.status.unsellable')}
         </Badge>
       ),
     },
@@ -39,11 +28,11 @@ export function PlansSection() {
 
   return (
     <div data-testid="admin-plans">
-      <DataTable<PlanRow>
+      <DataTable<AdminGrantSku>
         title={t('web.admin.plans.list')}
         rows={rows}
         columns={columns}
-        rowKey={(row) => String(row.id)}
+        rowKey={(row) => row.priceId}
         emptyTitle={t('web.admin.list.none')}
       />
     </div>

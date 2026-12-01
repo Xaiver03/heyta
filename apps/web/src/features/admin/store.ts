@@ -89,6 +89,7 @@ import {
   type AdminPushTasks,
   type AdminExperiments,
   type AdminRetention,
+  type AdminGrantSkuList,
   type AdminAiGatewayView,
   type AdminAiUpstreamInput,
   type AdminAiUpstreamTestResult,
@@ -647,6 +648,7 @@ export interface AdminStoreState {
   pushTasks: AdminPushTasks | null;
   experiments: AdminExperiments | null;
   retention: AdminRetention | null;
+  plansSkus: AdminGrantSkuList | null;
   /** 保存 / 撤销之后那一行的状态（`null` = 这次会话还没动过）。 */
   holidayNotice: AdminHolidayNotice | null;
   /**
@@ -773,6 +775,7 @@ export interface AdminStoreState {
   loadPushTasks: () => Promise<void>;
   loadExperiments: () => Promise<void>;
   loadRetention: () => Promise<void>;
+  loadPlans: () => Promise<void>;
   /** 整年替换（一个用户意图 = 一次 PUT；不接受"半套数据"由服务端事务保证）。 */
   saveHolidayYear: (input: HolidayYearInput) => Promise<boolean>;
   /** 撤销某一年 = 那一年**退回随包表**，不是"下发空的一年"。 */
@@ -1022,6 +1025,7 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
   pushTasks: null,
   experiments: null,
   retention: null,
+  plansSkus: null,
   holidayNotice: null,
   holidayEcho: null,
 
@@ -1448,6 +1452,13 @@ export const useAdminStore = create<AdminStoreState>((set, get) => ({
     set({ retention: result.data, errorKey: null, loading: false });
   },
 
+  loadPlans: async () => {
+    set({ loading: true });
+    const result = await fetchAdminGrantSkus(clientOptions());
+    if (!result.ok) return applyFailure(result, set);
+    set({ plansSkus: result.data, errorKey: null, loading: false });
+  },
+
   saveHolidayYear: async (input) => {
     if (!beginPending(get, set, 'holidaySave')) return false;
     try {
@@ -1776,6 +1787,7 @@ export function __resetAdminForTests(): void {
   pushTasks: null,
   experiments: null,
   retention: null,
+  plansSkus: null,
     holidayNotice: null,
     holidayEcho: null,
     refunds: null,

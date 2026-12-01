@@ -98,7 +98,7 @@ export function AdminPanel({
       case 'push': void store.loadPushTasks(); break;
       case 'audit': void store.loadAuditLogs(); break;
       case 'blocklist': void store.loadBlocklist(); break;
-      case 'plans': break;
+      case 'plans': void store.loadPlans(); break;
       case 'channel': break;
       case 'expiring': void store.loadExpiring(); break;
       case 'moderation': void store.loadModeration(); break;
@@ -326,7 +326,7 @@ export function AdminPanel({
       {tab === 'blocklist' && <BlocklistSection store={store} />}
 
       {/* ── 套餐与方案 ───────────────────────────────── */}
-      {tab === 'plans' && <PlansSection />}
+      {tab === 'plans' && <PlansSection store={store} />}
 
       {/* ── 渠道营收报表 ─────────────────────────────── */}
       {tab === 'channel' && <ChannelRevenueSection />}
