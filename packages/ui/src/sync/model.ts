@@ -301,6 +301,33 @@ export function syncFailureMessageKey(reason: string | undefined): SyncFailureMe
 }
 
 /* ========================================================================
+ * 二·补、失败原因 → 用户可点的修复动作（不是所有失败都只是「重试」）
+ * ====================================================================== */
+
+/**
+ * 有些失败**重试一万次也不会好**，缺的是一步用户动作：
+ *   · `no-encryption-password`：账号处于端到端加密态，这台设备还没设/没解锁口令，
+ *     同步因此停住（heyta 拒绝以明文上传）。动作 = 去设置端到端口令。
+ *   · `payload-mode-mismatch`：账号是明文态、服务器还留着加密历史，同步暂停。
+ *     动作 = 去重新开启加密并完成迁移。
+ * 两者都住在「设置 → 同步 → 加密」，所以给同一个动作：打开那一节。
+ * 共享层只给**动作类型**；按钮与路由属于宿主（与 `syncStatusAffordances` 同一条分工），
+ * 这样 web / mobile 不会各判一套、又各漏一条。
+ */
+export type SyncFailureAction = 'open-encryption-settings';
+
+const SYNC_FAILURE_ACTION: Record<string, SyncFailureAction> = {
+  'no-encryption-password': 'open-encryption-settings',
+  'payload-mode-mismatch': 'open-encryption-settings',
+};
+
+/** 认不出来就 `undefined` —— 不给看起来能修、其实点不动的按钮。 */
+export function syncFailureAction(reason: string | undefined): SyncFailureAction | undefined {
+  if (reason === undefined) return undefined;
+  return SYNC_FAILURE_ACTION[reason];
+}
+
+/* ========================================================================
  * 三、冲突解决
  * ====================================================================== */
 

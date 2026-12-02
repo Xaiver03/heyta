@@ -41,7 +41,7 @@ import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n } from '@heyta/i18n';
 import { useSyncStore } from './store.js';
 import type { HostedAuthSession } from '@heyta/app-host';
-import { syncStatusAffordances, syncStatusGlyph, syncStatusSeverity } from '@heyta/ui';
+import { syncFailureAction, syncStatusAffordances, syncStatusGlyph, syncStatusSeverity } from '@heyta/ui';
 import { AlertTriangle, CheckCircle2, CloudOff, RefreshCw } from 'lucide-react';
 
 import { AuthPanel } from '../auth/AuthPanel.js';
@@ -92,6 +92,8 @@ export function SyncBar({ compactLabel = false }: { compactLabel?: boolean } = {
   const shareAttention =
     shareConflicts.length > 0 && (baseSeverity === 'neutral' || baseSeverity === 'success');
   const needsResolution = affordances.needsResolution || shareAttention;
+  /** 重试也不会好、必须去设置里改一步的失败（口令缺失 / 加密模式不匹配）。 */
+  const fixAction = sync.status.kind === 'error' ? syncFailureAction(sync.status.reason) : undefined;
   // Keep an existing error/conflict visible even when credentials are missing:
   // replacing it with a generic sign-in label hides the action the user needs
   // to understand or resolve the current state. Only an idle, unconfigured
@@ -122,7 +124,7 @@ export function SyncBar({ compactLabel = false }: { compactLabel?: boolean } = {
       )}`
     : '';
   const statusText = `${baseStatusText}${pendingSuffix}`;
-  const severity = shareAttention ? 'attention' : baseSeverity;
+  const severity = shareAttention || fixAction !== undefined ? 'attention' : baseSeverity;
   const Glyph = GLYPH_COMPONENTS[shareAttention ? 'alert' : syncStatusGlyph(sync.status)];
   /**
    * 注册 / 登录面板的开合**在 `useSyncStore` 里**，不是这里的局部 state：
@@ -181,6 +183,12 @@ export function SyncBar({ compactLabel = false }: { compactLabel?: boolean } = {
             if (!signedIn) { sync.openSignIn(); return; }
             if (needsResolution) {
               sync.openConflictDialog();
+              return;
+            }
+            // 口令缺失 / 加密模式不匹配：重试只会再失败一次。点它就打开
+            // 「设置 → 同步」，口令与加密开关就在那一节里。
+            if (fixAction !== undefined) {
+              sync.openSettings();
               return;
             }
             void sync.syncNow();

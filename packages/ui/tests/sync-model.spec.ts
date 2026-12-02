@@ -33,6 +33,7 @@ import {
   entityLabelKey,
   entityLabelOf,
   preferredConflictSide,
+  syncFailureAction,
   syncFailureMessageKey,
   syncStatusAffordances,
   syncStatusBusy,
@@ -304,5 +305,19 @@ describe('conflictReasonKey / conflictReasonLabelOf', () => {
     expect(conflictReasonLabelOf(conflictLookupCode({ reason: 'remote-archive' }), echo)).toBe(
       'common.conflict.reason.remoteArchive',
     );
+  });
+});
+
+
+describe('syncFailureAction（失败 → 可点的修复动作）', () => {
+  it('缺口令 / 明文账号读到密文：都给「打开加密设置」，不是让用户反复重试', () => {
+    expect(syncFailureAction('no-encryption-password')).toBe('open-encryption-settings');
+    expect(syncFailureAction('payload-mode-mismatch')).toBe('open-encryption-settings');
+  });
+
+  it('其余失败与未知原因不造按钮（重试/登录/帮助各有别的出路）', () => {
+    for (const r of ['not-configured', 'not-signed-in', 'unauthorized', 'upload-rejected', 'unexpected', undefined]) {
+      expect(syncFailureAction(r)).toBeUndefined();
+    }
   });
 });

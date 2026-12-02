@@ -313,6 +313,8 @@ export {
   conflictSummaryStyle,
   preferredConflictSide,
   syncFailureMessageKey,
+  syncFailureAction,
+  type SyncFailureAction,
   syncStatusAffordances,
   syncStatusBusy,
   syncStatusColorToken,

@@ -36,7 +36,7 @@ import { useEffect, useRef } from 'react';
 import { SettingsInfoTip } from '../settings/SettingsInfoTip.js';
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n } from '@heyta/i18n';
-import { HeytaUiProvider, SyncStatusBar, syncStatusAffordances } from '@heyta/ui';
+import { HeytaUiProvider, SyncStatusBar, syncFailureAction, syncStatusAffordances } from '@heyta/ui';
 import { CircleHelp } from 'lucide-react';
 
 import { HELP_SYNC_ANCHOR, siteLink } from '../../lib/site-url.js';
@@ -72,6 +72,7 @@ export function SyncSettingsPanel({
   const signedIn = sync.baseUrl.trim() !== '' && sync.token?.trim() !== '';
   const vaultMode = sync.accountId !== undefined && sync.accountId.trim() !== '';
   const affordances = syncStatusAffordances(sync.status);
+  const fixAction = sync.status.kind === 'error' ? syncFailureAction(sync.status.reason) : undefined;
   const draftDirtyRef = useRef(false);
   const seededRef = useRef(false);
   const observedCredentialsRef = useRef<string | undefined>(undefined);
@@ -175,14 +176,33 @@ export function SyncSettingsPanel({
               tone="danger"
               live
               testId="sync-status-error"
-              actions={affordances.showsHelp ? (
-                <Button asChild tone="ghost">
-                  <a href={siteLink(HELP_SYNC_ANCHOR)} rel="noopener noreferrer" data-testid="sync-help-link">
-                    <CircleHelp size={ICON_SIZE.sm} aria-hidden="true" />
-                    {t('web.sync.help.link')}
-                  </a>
-                </Button>
-              ) : undefined}
+              actions={
+                affordances.showsHelp || fixAction !== undefined ? (
+                  <>
+                    {fixAction !== undefined ? (
+                      <Button
+                        tone="primary"
+                        data-testid="sync-fix-encryption"
+                        onClick={() => {
+                          document
+                            .getElementById('sync-encryption-title')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                      >
+                        {t('web.sync.fixEncryption')}
+                      </Button>
+                    ) : null}
+                    {affordances.showsHelp ? (
+                      <Button asChild tone="ghost">
+                        <a href={siteLink(HELP_SYNC_ANCHOR)} rel="noopener noreferrer" data-testid="sync-help-link">
+                          <CircleHelp size={ICON_SIZE.sm} aria-hidden="true" />
+                          {t('web.sync.help.link')}
+                        </a>
+                      </Button>
+                    ) : null}
+                  </>
+                ) : undefined
+              }
             >
               {describeSyncStatus(sync.status, t)}
             </SettingsNotice>

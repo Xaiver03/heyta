@@ -993,6 +993,7 @@ export const en = {
   'web.settings.syncUx.lastSynced': 'Last successful sync: {at}',
   'web.settings.syncUx.localFirst': 'Data is written on this device first, then synced to your server. It keeps working offline.',
   'web.settings.syncUx.errorTitle': 'Sync needs attention',
+  'web.sync.fixEncryption': 'Open encryption settings',
   'web.settings.syncUx.accountTitle': 'Server and account',
   'web.settings.syncUx.accountHint': 'The server URL decides where data goes. Sign-in or a manually entered token proves access to it. Draft values do not change the current connection until you save.',
   'web.settings.syncUx.encryptionTitle': 'End-to-end encryption',
