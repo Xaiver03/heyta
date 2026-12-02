@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { ADMIN_PAGE_SIZE, type AdminStoreState } from '../store.js';
@@ -22,6 +23,7 @@ export function InvitesSection({
   store: AdminStoreState;
 }): React.JSX.Element | null {
   const { t } = useI18n();
+  const [view, setView] = useState<'codes' | 'referrals'>('codes');
   const invites = store.invites;
   if (invites === null) return null;
 
@@ -118,7 +120,11 @@ export function InvitesSection({
 
   return (
     <>
-      {/* 🔴 一个响应两面：`codes` 是"谁手里有码"，`referrals` 是"码换来谁"。 */}
+      <div className="hta-subtabs" role="tablist">
+        <button type="button" role="tab" aria-selected={view === 'codes'} className={`hta-subtab${view === 'codes' ? ' hta-subtab--active' : ''}`} onClick={() => setView('codes')}>{t('web.admin.invites.codes')}</button>
+        <button type="button" role="tab" aria-selected={view === 'referrals'} className={`hta-subtab${view === 'referrals' ? ' hta-subtab--active' : ''}`} onClick={() => setView('referrals')}>{t('web.admin.invites.referrals')}</button>
+      </div>
+      {view === 'codes' && (
       <DataTable
         title={t('web.admin.invites.codes')}
         testID="admin-codes"
@@ -140,6 +146,9 @@ export function InvitesSection({
         }
       />
 
+      )}
+
+      {view === 'referrals' && (
       <DataTable
         title={t('web.admin.invites.referrals')}
         testID="admin-referrals"
@@ -160,6 +169,7 @@ export function InvitesSection({
           />
         }
       />
+      )}
       {/* TODO(store): `GET /invites` 对 codes 与 referrals **共用同一组 limit/offset**
           （服务端一次 take/skip 切两张表）。两个 Pager 现各自按本表 `total` 计算边界，
           已修掉「短表显得还有下一页」；但点下一页仍会同时改动两表窗口。
