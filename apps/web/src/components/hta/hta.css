@@ -77,10 +77,10 @@
   min-inline-size: 0;
   min-block-size: 6.5rem;
   padding: var(--ht-space-5) var(--ht-space-6);
-  border-radius: var(--ht-radius-card);
+  border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border);
-  box-shadow: var(--ht-shadow-lg);
+  box-shadow: var(--ht-shadow-sm);
 }
 
 .hta-stat-card__value { color: var(--ht-color-foreground); }
