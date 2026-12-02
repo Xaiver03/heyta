@@ -642,7 +642,7 @@
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   border-radius: var(--ht-radius-lg);
-  box-shadow: var(--ht-shadow-lg);
+  box-shadow: var(--ht-shadow-sm);
   padding: var(--ht-space-4) var(--ht-space-5);
   margin-block-end: var(--ht-space-4);
 }
@@ -676,7 +676,7 @@
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   border-radius: var(--ht-radius-lg);
-  box-shadow: var(--ht-shadow-lg);
+  box-shadow: var(--ht-shadow-sm);
   padding: var(--ht-space-8) var(--ht-space-6);
 }
 

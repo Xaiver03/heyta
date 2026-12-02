@@ -6163,7 +6163,7 @@ export const en = {
   // and the UI never claims to validate dates - the server contract is the only judge.
   'web.admin.tab.holidays': 'Work-day changes',
   'web.admin.holiday.list': 'Recorded years',
-  'web.admin.holiday.version': 'Content version: {version}',
+  'web.admin.holiday.version': 'Version {version}',
   'web.admin.holiday.dayCount': '{count} scheduled days',
   'web.admin.holiday.list.none': 'No year recorded yet.',
   'web.admin.holiday.revoke': 'Revoke this year',

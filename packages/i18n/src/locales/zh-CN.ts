@@ -6685,7 +6685,7 @@ export const zhCN = {
   //      所以文案不许出现"格式正确才能保存"这类承诺 —— 失败了界面只会转述服务端的拒绝。
   'web.admin.tab.holidays': '调休/补班',
   'web.admin.holiday.list': '已录入的年度',
-  'web.admin.holiday.version': '内容版本：{version}',
+  'web.admin.holiday.version': '版本 {version}',
   'web.admin.holiday.dayCount': '{count} 天安排',
   'web.admin.holiday.list.none': '还没有录入过任何一年。',
   'web.admin.holiday.revoke': '撤销这一年',
