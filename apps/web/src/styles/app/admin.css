@@ -762,3 +762,8 @@
 .ht-settings__admin-list { border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); }
 .ht-settings__admin-row, .ht-settings__admin-staticRow { padding: var(--ht-space-4) var(--ht-space-5); border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
 .ht-settings__admin-detail { padding: var(--ht-space-4); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); }
+
+/* === SSOS 像素: 按钮锐角 + tabs 单行不折行 (仅 admin 内容区) === */
+.ht-settings__console-content .ht-btn { border-radius: var(--ht-radius-sm); }
+.hta-subtabs, .ht-settings__admin-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.hta-subtab, .ht-settings__admin-tab { flex: 0 0 auto; white-space: nowrap; }
