@@ -330,7 +330,11 @@ export function VaultSettingsPanel({ active = true }: { active?: boolean }): Rea
     let cancelled = false;
     if (sync.baseUrl.trim() === '' || sync.token === undefined) return undefined;
     void readRemotePayloadMode({ baseUrl: sync.baseUrl, token: sync.token })
-      .then((mode) => { if (!cancelled) setPayloadMode(mode); })
+      .then((mode) => {
+        if (cancelled) return;
+        setPayloadMode(mode);
+        useSyncStore.setState({ payloadMode: mode, payloadModeLoaded: true });
+      })
       .catch(() => { /* fail-closed 已在读取层处理 */ })
       .finally(() => { if (!cancelled) setModeKnown(true); });
     return () => { cancelled = true; };
@@ -389,6 +393,7 @@ export function VaultSettingsPanel({ active = true }: { active?: boolean }): Rea
       // 服务端已经翻成明文：本地这把 key 从此没有对应的包，清掉并翻模式。
       lockWebVaultSession();
       setPayloadMode('plain');
+      useSyncStore.setState({ payloadMode: 'plain', payloadModeLoaded: true });
       setRevision((value) => value + 1);
     } finally {
       setEncryptionBusy(false);
@@ -438,6 +443,7 @@ export function VaultSettingsPanel({ active = true }: { active?: boolean }): Rea
       });
       pendingReEncryption.current = undefined;
       setPayloadMode('e2ee');
+      useSyncStore.setState({ payloadMode: 'e2ee', payloadModeLoaded: true });
       setRevision((value) => value + 1);
     } finally {
       setEncryptionBusy(false);

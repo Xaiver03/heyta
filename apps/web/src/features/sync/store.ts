@@ -39,6 +39,7 @@ import {
 import {
   claimLibraryOwner,
   readLibraryOwner,
+  readRemotePayloadMode,
   createHostRealtimeClient,
   createSyncClient,
 } from '@heyta/app-host';
@@ -88,6 +89,13 @@ interface SyncStoreState {
   email?: string;
   /** Stable authenticated account id; presence selects vault encryption mode. */
   accountId?: string;
+  /**
+   * 账号在服务端的载荷模式（ADR-0080/0081，服务端权威）。
+   * `plain` = readable（明文、**不需要口令**）；`e2ee` = 加密账号（需要口令/vault）。
+   */
+  payloadMode?: 'plain' | 'e2ee';
+  /** 是否已读到过模式；没读到前 buildClient 按 e2ee fail-closed。 */
+  payloadModeLoaded: boolean;
   /** E2EE 口令。**只在内存**。 */
   password?: string;
   /** 上次同步时间。 */
@@ -221,6 +229,8 @@ interface SyncStoreState {
   openConflictDialog: () => void;
   closeConflictDialog: () => void;
   openSettings: () => void;
+  /** 读服务端当前账号的载荷模式并记进 store（决定用明文还是 vault 写）。 */
+  refreshPayloadMode: () => Promise<void>;
   closeSettings: () => void;
   /** 改设置 → 同步 那一节的草稿（只改传入的字段）。 */
   setSyncDraft: (patch: Partial<SyncStoreState['syncDraft']>) => void;
@@ -273,6 +283,17 @@ let credentialRevision = 0;
  * ⚠️ **每次重建，不缓存。** 缓存的话 configure() 改了地址/令牌后旧客户端
  * 还在用旧值 —— 而"令牌过期后同步一直失败"是最难排查的一类问题。
  */
+/**
+ * 载荷模式 → 同步客户端写模式（**决策只有这一处**，便于单测）。
+ *   `plain`(readable) → 明文写，不需要口令；
+ *   `e2ee` / 未知 → vault（未知按加密 fail-closed，绝不因没读到就写明文）。
+ */
+export function writeEncryptionModeFor(
+  payloadMode: 'plain' | 'e2ee' | undefined,
+): 'plain' | 'vault' {
+  return payloadMode === 'plain' ? 'plain' : 'vault';
+}
+
 function buildClient(
   get: () => SyncStoreState,
   _set: (partial: Partial<SyncStoreState>) => void,
@@ -284,6 +305,22 @@ function buildClient(
 
   const accountId = get().accountId;
   if (accountId !== undefined && accountId !== '') {
+    // 🔴 账号是明文（readable）时**必须**选 plain：明文账号服务端没有 key package，
+    // vault 的 getPayloadCipher 会返回 undefined，被误判成 `no-encryption-password`
+    // 而停掉同步 —— 那正是"没设口令就不能同步"的根因。普通用户本不该填口令。
+    if (writeEncryptionModeFor(get().payloadMode) === 'plain') {
+      return createSyncClient({
+        engine: requireEngine(),
+        store: requireStore(),
+        baseUrl,
+        getToken: async () => get().token,
+        authTransport,
+        getPassword: async () => undefined,
+        encryptionMode: 'plain',
+        applyRemote: applyRemoteOps,
+        fetchImpl,
+      });
+    }
     return createSyncClient({
       engine: requireEngine(),
       store: requireStore(),
@@ -560,6 +597,8 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
   authTransport: 'bearer',
   email: persisted?.email,
   accountId: persisted?.accountId,
+  payloadMode: undefined,
+  payloadModeLoaded: false,
   conflictDialogOpen: false,
   syncSettingsRequested: false,
   syncDraft: {
@@ -642,7 +681,7 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
     // 🔴 草稿跟着走：「保存并同步」之后，那一节的输入框与配置**必须是同一份值**。
     // 不写这一半的话，症状是配置已经生效、框里还留着上一次的内容 ——
     // 那是 2026-09-30 那条"框与配置两套真相"缺陷的镜像版本。
-    set({ baseUrl, token, authTransport: 'bearer', password, accountId, email, status: { kind: 'idle' }, syncDraft: { baseUrl, token, password } });
+    set({ baseUrl, token, authTransport: 'bearer', password, accountId, email, payloadMode: undefined, payloadModeLoaded: false, status: { kind: 'idle' }, syncDraft: { baseUrl, token, password } });
     // 🔴 W4：口令**不进** saveCredentials 的参数 —— 它只在内存。
     // 手填新凭据没有核验账号身份，不能继承上一枚令牌的邮箱标签。
     if (baseUrl !== '' && token !== '') {
@@ -671,6 +710,8 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
       authTransport: 'bearer',
       email: nextEmail,
       accountId: nextAccountId,
+      payloadMode: undefined,
+      payloadModeLoaded: false,
       status: { kind: 'idle' },
       // 🔴 登录成功时**那一节可能正开着**（头像 → 登录，设置浮层还在下面）。
       // 地址与令牌要一起对齐，否则用户登录完看到的还是两个空框 ——
@@ -734,6 +775,8 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
       authTransport: 'bearer',
       email: undefined,
       accountId: undefined,
+      payloadMode: undefined,
+      payloadModeLoaded: false,
       password: undefined,
       status: { kind: 'idle' },
       // 🔴 框里也不许留着**上一个人**的令牌与口令：登出是"这台设备不再代表这个人"，
@@ -842,6 +885,21 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
     set({ libraryOwnerConflict: undefined });
   },
 
+  refreshPayloadMode: async () => {
+    const { baseUrl, token, accountId, authTransport } = get();
+    if (
+      accountId === undefined || accountId.trim() === '' ||
+      baseUrl.trim() === '' || token === undefined || token.trim() === ''
+    ) {
+      set({ payloadMode: undefined, payloadModeLoaded: false });
+      return;
+    }
+    const mode = await readRemotePayloadMode({ baseUrl, token, authTransport, fetchImpl: consentFetch });
+    // 期间凭据变过就丢弃这次结果。
+    if (get().accountId !== accountId || get().token !== token) return;
+    set({ payloadMode: mode, payloadModeLoaded: true });
+  },
+
   syncNow: async () => {
     /**
      * 🔴 归属不符 ⇒ **一个请求都不发**。
@@ -852,6 +910,12 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
      * 不编一个新的失败原因去污染同步状态词表。
      */
     if (await get().verifyLibraryOwner() === 'mismatch') return { kind: 'idle' };
+
+    // 先确认这个账号是明文还是加密（服务端权威）。没确认前 buildClient 按 e2ee 处理。
+    const accountIdNow = get().accountId;
+    if (accountIdNow !== undefined && accountIdNow.trim() !== '' && !get().payloadModeLoaded) {
+      await get().refreshPayloadMode();
+    }
 
     const c = buildClient(get, set);
     if (c === undefined) {
