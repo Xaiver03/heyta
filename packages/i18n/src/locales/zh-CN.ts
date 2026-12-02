@@ -1109,7 +1109,7 @@ export const zhCN = {
   'web.settings.syncUx.lastSynced': '上次成功同步：{at}',
   'web.settings.syncUx.localFirst': '数据先写在这台设备上，再同步到你的服务器；断网也能继续用。',
   'web.settings.syncUx.errorTitle': '同步需要处理',
-  'web.sync.fixEncryption': '去设置同步加密',
+  'common.sync.fixEncryption': '去设置同步加密',
   'web.settings.syncUx.accountTitle': '服务端与账号',
   'web.settings.syncUx.accountHint': '服务端地址决定数据发往哪里；登录或手动令牌只负责证明你可以访问它。未保存前，草稿不会改变当前连接。',
   'web.settings.syncUx.encryptionTitle': '端到端加密',

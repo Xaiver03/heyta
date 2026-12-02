@@ -71,6 +71,7 @@ import {
   AssistantMark,
   SettingsRow,
   resolvePendingUploadPresentation,
+  syncFailureAction,
   type SettingsRowModel,
 } from '@heyta/ui';
 
@@ -1795,6 +1796,10 @@ export function ProfileScreen({ onNavigateTab }: { onNavigateTab?: (key: 'habits
               onOpenConflicts={() => {
                 setConflictsOpen(true);
               }}
+              onFixEncryption={() => {
+                setSettingsSection('data');
+                navigation.push('settings');
+              }}
             />
           </>
         ) : null}
@@ -1948,11 +1953,18 @@ function StatusRow({
   status,
   busy,
   onOpenConflicts,
+  onFixEncryption,
   detailOnly = false,
 }: {
   status: SyncStatus;
   busy: boolean;
   onOpenConflicts: () => void;
+  /**
+   * 口令缺失 / 加密模式不匹配时，「去设置同步加密」那颗 CTA 的动作。
+   * 由宿主给：本端是 `setSettingsSection('data') + navigation.push('settings')`。
+   * 不传就不画按钮（例如设置面里，口令/加密控件本来就在同一节）。
+   */
+  onFixEncryption?: () => void;
   /** 标题已在别处说过（首屏摘要行）—— 只画细节。 */
   detailOnly?: boolean;
 }): React.JSX.Element {
@@ -1966,9 +1978,19 @@ function StatusRow({
         </Text>
       )}
       {status.kind === 'error' ? (
-        <Text variant="caption" tone="danger" selectable>
-          {status.message}
-        </Text>
+        <View style={{ gap: tokens['space.2'] }}>
+          <Text variant="caption" tone="danger" selectable>
+            {status.message}
+          </Text>
+          {/* 重试不会好的那两种失败：给一颗点得动、直达设置的 CTA。 */}
+          {onFixEncryption !== undefined && syncFailureAction(status.reason) !== undefined ? (
+            <Button
+              label={t('common.sync.fixEncryption')}
+              onPress={onFixEncryption}
+              style={{ alignSelf: 'flex-start' }}
+            />
+          ) : null}
+        </View>
       ) : null}
       {status.kind === 'conflict' ? (
         <View style={{ gap: tokens['space.2'] }}>

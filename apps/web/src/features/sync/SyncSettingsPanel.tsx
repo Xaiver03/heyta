@@ -189,7 +189,7 @@ export function SyncSettingsPanel({
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
                       >
-                        {t('web.sync.fixEncryption')}
+                        {t('common.sync.fixEncryption')}
                       </Button>
                     ) : null}
                     {affordances.showsHelp ? (
