@@ -791,7 +791,7 @@
 
 /* === SSOS 侧栏像素 (shadcn sidebar): 宽12.8rem / navItem 32px / 圆角6px / 默认透明 hover 浅灰 === */
 .ht-settings__console-nav { flex-basis: 12.8rem; width: 12.8rem; gap: 2px; padding: var(--ht-space-2); background: var(--ht-color-surface-subtle); border-right: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
-.ht-settings__console-navItem { height: 2rem; padding-inline: var(--ht-space-2); border-radius: var(--ht-radius-control); background: transparent; color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-sm); gap: var(--ht-space-2); }
+.ht-settings__console-navItem { block-size: 2rem; min-block-size: 2rem; height: 2rem; padding-inline: var(--ht-space-2); border-radius: var(--ht-radius-control); background: transparent; color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-sm); gap: var(--ht-space-2); }
 .ht-settings__console-navItem:hover { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); }
 .ht-settings__console-navItem--current { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-medium); }
 .ht-settings__console-navItem--current:hover { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); }

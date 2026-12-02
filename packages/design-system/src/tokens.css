@@ -1220,3 +1220,8 @@
   --ht-xc-cell-pad-y-head: 11px; /* X-C th padding-block */
 
   --ht-xc-space-page: 16px; /* X-C 页面容器 gap */
+
+/* === DM Sans/DM Mono (SSOS 自托管字体) === */
+@font-face { font-family: 'DM Sans Variable'; src: url('/app/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: 'DM Mono'; src: url('/app/fonts/dm-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'DM Mono'; src: url('/app/fonts/dm-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
