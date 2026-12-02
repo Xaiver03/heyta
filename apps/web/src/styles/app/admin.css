@@ -746,3 +746,11 @@
 /* 表单提交按钮/筛选条：自适应宽度，不撑满整行（去呆板全宽） */
 .ht-settings__admin-detail > button { align-self: flex-start; inline-size: auto; }
 .ht-settings__admin-filterbar { max-inline-size: 16rem; }
+
+/* === Vercel 风 admin 外壳 (统一根) === */
+.ht-settings__console-nav { flex-basis: 16rem; width: 16rem; gap: var(--ht-space-1); padding: var(--ht-space-3) var(--ht-space-2) var(--ht-space-4); }
+.ht-settings__console-navItem { height: 3rem; padding-inline: var(--ht-space-3); border-radius: var(--ht-radius-md); background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-medium); }
+.ht-settings__console-navItem:hover { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
+.ht-settings__console-navItem--current { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); font-weight: var(--ht-font-weight-semibold); }
+.ht-settings__console-navItem--current:hover { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
+.ht-settings__console-content { padding: var(--ht-space-8); }
