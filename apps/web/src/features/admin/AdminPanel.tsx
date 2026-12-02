@@ -182,8 +182,6 @@ export function AdminPanel({
 
   // 独立后台页的标题与导航在 `AdminConsolePage` 那一侧，这里只留内容。
   const bareChrome = chrome === 'console';
-  const activeGroup = ADMIN_NAV_GROUPS.find((g) => g.entries.some((e) => e.key === tab));
-  const groupTabs = activeGroup?.entries ?? [];
   const activeEntry = ADMIN_TABS.find((e) => e.key === tab);
   const ActiveIcon = activeEntry?.icon;
 
@@ -239,22 +237,6 @@ export function AdminPanel({
           <button type="button" className="ht-settings__console-action hta-pagehead__refresh" onClick={reloadActive}>
             {t('web.admin.refresh')}
           </button>
-        </div>
-      )}
-      {bareChrome && groupTabs.length > 1 && (
-        <div className="hta-subtabs" role="tablist">
-          {groupTabs.map((e) => (
-            <button
-              key={e.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === e.key}
-              className={`hta-subtab${tab === e.key ? ' hta-subtab--active' : ''}`}
-              onClick={() => store.setActiveTab(e.key)}
-            >
-              {t(e.labelKey)}
-            </button>
-          ))}
         </div>
       )}
 

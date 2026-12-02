@@ -129,25 +129,27 @@ export function AdminConsolePage(): React.JSX.Element {
               <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" />
               <span>heyta</span>
             </div>
-            {ADMIN_NAV_GROUPS.map((group) => {
-              const Icon = group.icon;
-              const current = group.entries.some((e) => e.key === store.activeTab);
-              const first = group.entries[0];
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  className={`ht-settings__console-navItem${current ? ' ht-settings__console-navItem--current' : ''}`}
-                  aria-current={current ? 'page' : undefined}
-                  onClick={() => {
-                    if (first !== undefined) store.setActiveTab(first.key);
-                  }}
-                >
-                  <Icon size={ICON_SIZE.xs} aria-hidden="true" />
-                  <span className="ht-settings__console-navItem-label">{t(group.labelKey)}</span>
-                </button>
-              );
-            })}
+            {ADMIN_NAV_GROUPS.map((group) => (
+              <div key={group.id} className="ht-settings__console-navGroup">
+                <div className="ht-settings__console-navGroupLabel">{t(group.labelKey)}</div>
+                {group.entries.map((entry) => {
+                  const EntryIcon = entry.icon;
+                  const current = store.activeTab === entry.key;
+                  return (
+                    <button
+                      key={entry.key}
+                      type="button"
+                      className={`ht-settings__console-navItem${current ? ' ht-settings__console-navItem--current' : ''}`}
+                      aria-current={current ? 'page' : undefined}
+                      onClick={() => store.setActiveTab(entry.key)}
+                    >
+                      <EntryIcon size={ICON_SIZE.xs} aria-hidden="true" />
+                      <span className="ht-settings__console-navItem-label">{t(entry.labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
             <button
               type="button"
               className="ht-settings__console-collapse"
