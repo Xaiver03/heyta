@@ -1,4 +1,3 @@
-import { Skeleton } from '@heyta/ui';
 /**
  * 独立后台页（`/admin`）。
  * =======================
@@ -168,7 +167,7 @@ export function AdminConsolePage(): React.JSX.Element {
           {(!networkAllowed || access !== 'admin') && (
             <div className="ht-settings__console-status" data-testid="admin-console-status">
               {!networkAllowed || access === 'unknown' || access === 'checking' ? (
-                <Skeleton rows={4} testID="admin-console-loading" />
+                <p className="ht-settings__hint">{t('web.admin.loading')}</p>
               ) : (
                 <>
                   <p className="ht-settings__hint">{t('web.admin.console.leadUnavailable')}</p>
