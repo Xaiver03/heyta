@@ -1,3 +1,4 @@
+import { Skeleton } from '@heyta/ui';
 /**
  * 管理后台面板（web）。
  * =====================
@@ -245,7 +246,7 @@ export function AdminPanel({
           {t(store.errorKey as MessageKey)}
         </p>
       )}
-      {store.loading && <p className="ht-settings__hint">{t('web.admin.loading')}</p>}
+      {store.loading && <Skeleton rows={6} testID="admin-loading" />}
       {/* ── 概览 ─────────────────────────────────────────────────── */}
       {tab === 'overview' && <OverviewSection store={store} />}
 

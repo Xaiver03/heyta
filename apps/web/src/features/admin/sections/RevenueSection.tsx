@@ -1,3 +1,4 @@
+import { Skeleton } from '@heyta/ui';
 import { useI18n } from '@heyta/i18n/provider';
 
 import type { AdminStoreState } from '../store.js';
@@ -36,7 +37,7 @@ export function RevenueSection({ store }: { store: AdminStoreState }): React.JSX
   const revenue = store.revenue;
 
   // `null` 是"还没问"，不是"没有营收" —— 这一格只可能出现在切过来的那一瞬。
-  if (revenue === null) return <p className="ht-settings__hint">{t('web.admin.loading')}</p>;
+  if (revenue === null) return <Skeleton rows={6} testID="revenue-loading" />;
 
   if (revenue.series.length === 0) {
     return <AdminEmpty titleKey="web.admin.revenue.noneFound" />;

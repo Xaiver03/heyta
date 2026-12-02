@@ -1,3 +1,4 @@
+import { Skeleton } from '@heyta/ui';
 import { useEffect, useState } from 'react';
 
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
@@ -210,7 +211,7 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
         />
 
         {board === null ? (
-          <p className="ht-settings__hint">{t('web.admin.loading')}</p>
+          <Skeleton rows={6} testID="grants-loading" />
         ) : (
           <Select
             id="admin-grant-sku"
