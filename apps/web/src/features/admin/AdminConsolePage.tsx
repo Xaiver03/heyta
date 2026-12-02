@@ -125,6 +125,10 @@ export function AdminConsolePage(): React.JSX.Element {
         {/* 🔴 分区导航只对管理员画（ADR-0078 D4）。非管理员看到的是下面的原因块。 */}
         {access === 'admin' && (
           <nav className={`ht-settings__console-nav${navCollapsed ? ' ht-settings__console-nav--collapsed' : ''}`} aria-label={t('web.admin.console.navLabel')}>
+            <div className="ht-settings__console-brand">
+              <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" />
+              <span>heyta</span>
+            </div>
             {ADMIN_NAV_GROUPS.map((group) => {
               const Icon = group.icon;
               const current = group.entries.some((e) => e.key === store.activeTab);

@@ -754,3 +754,6 @@
 .ht-settings__console-navItem--current { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); font-weight: var(--ht-font-weight-semibold); }
 .ht-settings__console-navItem--current:hover { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
 .ht-settings__console-content { padding: var(--ht-space-8); }
+
+/* Vercel 风侧栏 logo 蓝块 */
+.ht-settings__console-brand { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-3); margin-block-end: var(--ht-space-2); border-radius: var(--ht-radius-md); background: var(--ht-color-primary); color: var(--ht-color-foreground-inverse); font-weight: var(--ht-font-weight-bold); font-size: var(--ht-font-size-lg); letter-spacing: -0.01em; }
