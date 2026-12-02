@@ -781,3 +781,10 @@
 .ht-settings__console-content .ht-input,
 .ht-settings__console-content .hta-select__trigger,
 .ht-settings__console-content .hta-searchbar__input { border-radius: var(--ht-radius-control); }
+
+/* === SSOS 搜索条不溢出 + 按钮无阴影 (admin 内容区) === */
+.ht-settings__console-content .hta-searchbar { inline-size: 100%; max-inline-size: none; flex-wrap: nowrap; }
+.ht-settings__console-content .hta-searchbar__input { inline-size: auto; flex: 1 1 0; min-inline-size: 0; }
+.ht-settings__console-content .hta-searchbar .ht-btn { flex: 0 0 auto; }
+.ht-settings__console-content .ht-btn { box-shadow: none; }
+.ht-settings__console-content .hta-empty-card { box-shadow: none; }

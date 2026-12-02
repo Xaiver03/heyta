@@ -366,11 +366,11 @@
      RN 的 `resolveFontFamily` 取首项、且只认宿主登记过的名字：Android 登记它就用它；
      **iOS 不登记（产品口径：iOS 走系统苹方）→ 取到 undefined → 用系统字体（中文即苹方）**。 */
   --ht-font-sans:
-    'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system,
+    'DM Sans Variable', 'DM Sans', 'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system,
     BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --ht-font-mono:
-    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    'DM Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 字号：1.200 比例（小调），基准 16px */
   --ht-font-size-2xs: 0.6875rem; /* 11px — 仅极致紧凑标签 */
