@@ -767,3 +767,17 @@
 .ht-settings__console-content .ht-btn { border-radius: var(--ht-radius-sm); }
 .hta-subtabs, .ht-settings__admin-tabs { flex-wrap: nowrap; overflow-x: auto; }
 .hta-subtab, .ht-settings__admin-tab { flex: 0 0 auto; white-space: nowrap; }
+
+/* === SSOS 主色 (admin 作用域, 深蓝 #2E4EB8, 不碰主应用) === */
+.ht-settings__console {
+  --ht-color-primary: var(--ht-color-primary-ssos);
+  --ht-color-primary-hover: var(--ht-color-primary-ssos-hover);
+  --ht-color-primary-active: var(--ht-color-primary-ssos-active);
+  --ht-color-primary-subtle: var(--ht-color-primary-ssos-subtle);
+  --ht-color-primary-subtle-hover: var(--ht-color-primary-ssos-subtle-hover);
+}
+
+/* === SSOS 表单控件圆角 6px (admin 内容区) === */
+.ht-settings__console-content .ht-input,
+.ht-settings__console-content .hta-select__trigger,
+.ht-settings__console-content .hta-searchbar__input { border-radius: var(--ht-radius-control); }

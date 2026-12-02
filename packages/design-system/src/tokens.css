@@ -177,6 +177,11 @@
 :root {
   /* 品牌 */
   --ht-color-primary: var(--ht-blue-600);
+  --ht-color-primary-ssos: #2E4EB8;
+  --ht-color-primary-ssos-hover: #28449F;
+  --ht-color-primary-ssos-active: #23408f;
+  --ht-color-primary-ssos-subtle: #F0F3FF;
+  --ht-color-primary-ssos-subtle-hover: #E4E9FC;
   --ht-color-primary-hover: var(--ht-blue-700);
   --ht-color-primary-active: var(--ht-blue-800);
   --ht-color-primary-subtle: var(--ht-blue-50);
@@ -416,6 +421,7 @@
   --ht-radius-sm: 0.25rem;  /* 4px  — 标签 */
   --ht-radius-md: 0.5rem;   /* 8px  — 按钮、输入框 */
   --ht-radius-lg: 0.75rem;  /* 12px — 卡片 */
+  --ht-radius-control: 0.375rem; /* 6px — SSOS 表单控件 */
   --ht-radius-card: 0.625rem; /* 10px — X-C 概览卡片 */
   --ht-radius-xl: 1rem;     /* 16px — 弹窗（旧档，逐步让位给 dialog） */
   /**
