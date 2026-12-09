@@ -1,4 +1,4 @@
-import { Skeleton } from '@heyta/ui';
+import { HeytaUiProvider, Skeleton } from '@heyta/ui';
 /**
  * 管理后台面板（web）。
  * =====================
@@ -187,6 +187,7 @@ export function AdminPanel({
   const ActiveIcon = activeEntry?.icon;
 
   return (
+    <HeytaUiProvider>
     <div
       className={bareChrome ? 'ht-settings__console-body' : 'ht-settings__section'}
       data-testid="admin-panel"
@@ -335,5 +336,6 @@ export function AdminPanel({
       {tab === 'experiment' && <ExperimentSection store={store} />}
 
     </div>
+    </HeytaUiProvider>
   );
 }
