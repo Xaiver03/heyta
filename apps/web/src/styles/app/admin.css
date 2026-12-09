@@ -819,3 +819,9 @@
 .ht-settings__console-nav { overflow-y: auto; }
 .ht-settings__console-navfootLink { display: flex; align-items: center; gap: var(--ht-space-2); margin-block-start: var(--ht-space-2); padding: var(--ht-space-1) var(--ht-space-3); border-top: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent); border-radius: var(--ht-radius-md); color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); font-size: var(--ht-font-size-sm); text-decoration: none; }
 .ht-settings__console-navfootLink:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
+
+/* === SSOS 表单控件: 有边框 + 圆角 control (仅 admin 内容区) === */
+.ht-settings__console-content .ht-input-field__control :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+.ht-settings__console-content .ht-settings__admin-input { border: var(--ht-border-width-thin) solid var(--ht-color-border); border-radius: var(--ht-radius-control); background: var(--ht-color-surface); }
+.ht-settings__console-content .ht-input-field__control :is(input,select,textarea):focus-visible,
+.ht-settings__console-content .ht-settings__admin-input:focus-visible { outline: none; border-color: var(--ht-color-primary); box-shadow: var(--ht-shadow-focus); }
