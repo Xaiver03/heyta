@@ -439,7 +439,7 @@
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   border-radius: var(--ht-radius-lg);
-  box-shadow: var(--ht-shadow-lg);
+  box-shadow: var(--ht-shadow-sm);
 }
 
 .hta-table {
