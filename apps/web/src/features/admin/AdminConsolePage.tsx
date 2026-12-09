@@ -127,7 +127,7 @@ export function AdminConsolePage(): React.JSX.Element {
           <nav className={`ht-settings__console-nav${navCollapsed ? ' ht-settings__console-nav--collapsed' : ''}`} aria-label={t('web.admin.console.navLabel')}>
             <div className="ht-settings__console-brand">
               <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" />
-              <span>heyta</span>
+              <span>{t('web.admin.console.brand')}</span>
             </div>
             {ADMIN_NAV_GROUPS.map((group) => {
               const Icon = group.icon;

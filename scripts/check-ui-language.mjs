@@ -302,6 +302,14 @@ const UNTRANSLATABLE_KEYS = new Set([
   'web.admin.aiGateway.id',
   'web.admin.aiGateway.baseUrl',
   'web.admin.aiGateway.apiKey',
+  // 数据分析缩写（DAU / WAU / MAU）在中文后台里同样逐字保留。
+  'web.admin.analytics.dau',
+  'web.admin.analytics.wau',
+  'web.admin.analytics.mau',
+  // 空占位：这一行提示按设计留空，不是"拿英文占位"。
+  'web.admin.aiGateway.hint',
+  // 品牌名（heyta）逐字保留，不翻译。
+  'web.admin.console.brand',
 ]);
 
 /**
