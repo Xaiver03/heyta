@@ -803,3 +803,14 @@
 .ht-settings__console-navGroup { display: flex; flex-direction: column; gap: var(--ht-space-1); }
 .ht-settings__console-navGroup + .ht-settings__console-navGroup { margin-block-start: var(--ht-space-3); }
 .ht-settings__console-navGroupLabel { display: flex; align-items: center; block-size: 2rem; padding-inline: var(--ht-space-2); color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); }
+
+/* === SSOS AdminLayout 深色反转侧栏 (1:1, w-64 / inverse) === */
+.ht-settings__console-nav { box-sizing: border-box; flex: 0 0 16rem; width: 16rem; background: var(--ht-color-foreground); color: var(--ht-color-foreground-inverse); padding: var(--ht-space-2); gap: var(--ht-space-1); border-right: 0; }
+.ht-settings__console-brand { padding: var(--ht-space-4); margin: 0 0 var(--ht-space-2); border-bottom: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent); border-radius: 0; background: transparent; color: var(--ht-color-foreground-inverse); }
+.ht-settings__console-navGroup { gap: var(--ht-space-1); }
+.ht-settings__console-navGroup + .ht-settings__console-navGroup { margin-block-start: var(--ht-space-2); }
+.ht-settings__console-navGroupLabel { block-size: auto; padding: var(--ht-space-2) var(--ht-space-3) var(--ht-space-1); color: var(--ht-color-foreground-inverse); opacity: 0.55; font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); text-transform: uppercase; letter-spacing: 0.05em; }
+.ht-settings__console-navItem { block-size: auto; min-block-size: 1.875rem; height: auto; padding: var(--ht-space-1) var(--ht-space-3); border-radius: var(--ht-radius-md); background: transparent; color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); font-size: var(--ht-font-size-sm); gap: var(--ht-space-2); }
+.ht-settings__console-navItem:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
+.ht-settings__console-navItem--current { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); font-weight: var(--ht-font-weight-medium); }
+.ht-settings__console-collapse { color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); }
