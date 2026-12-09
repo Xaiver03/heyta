@@ -928,7 +928,7 @@ describe('流式：过程边跑边说（这是"过程可见"真正的形态）',
     // 🔴 工具跑完、第二轮已经发出 —— 界面上这一行**在第二轮还没回话时**就在了
     expect(stream.controllers).toHaveLength(2);
     expect(el.querySelector('[data-testid="ai-chat-live"]')).not.toBeNull();
-    expect(el.querySelector('[data-testid="ai-chat-live"]')?.textContent).toContain('list_tasks');
+    expect(el.querySelector('[data-testid="ai-chat-step-list_tasks"]')).not.toBeNull();
 
     // 第二轮：文本逐字到
     stream.push(1, JSON.stringify({ choices: [{ delta: { content: '你有' } }] }));
@@ -944,7 +944,7 @@ describe('流式：过程边跑边说（这是"过程可见"真正的形态）',
     expect(el.querySelector('[data-testid="ai-chat-live"]')).toBeNull();
     const answer = el.querySelector('[data-testid="ai-chat-assistant"]');
     expect(answer?.textContent).toContain('你有一条任务。');
-    expect(answer?.querySelector('[data-testid="ai-chat-steps"]')?.textContent).toContain('list_tasks');
+    expect(answer?.querySelector('[data-testid="ai-chat-step-list_tasks"]')).not.toBeNull();
   });
 
   it('思考片段逐片可见：没有工具行时摘要说「思考中」', async () => {

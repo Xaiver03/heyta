@@ -84,7 +84,7 @@ test.describe('对话助手：流式过程（SSE）', () => {
     // ══ 1. 🔴 过程行在第一轮工具跑完、第二轮还没回话时就该在 ══════════
     const live = page.locator('[data-testid="ai-chat-live"]');
     await expect(live).toBeVisible();
-    await expect(live.locator('[data-testid="ai-chat-live-steps"]')).toContainText('list_tasks');
+    await expect(live.locator('[data-testid="ai-chat-step-list_tasks"]')).toBeVisible();
     // 截图放在"过程行已在、回答还没写完"这一刻 —— 这是唯一能证明
     // "它是在跑的时候就说，而不是跑完才补一行"的时机。
     await page.screenshot({ path: `${EVIDENCE}/4-stream-progress.png`, fullPage: true });
@@ -103,7 +103,7 @@ test.describe('对话助手：流式过程（SSE）', () => {
     const answer = page.locator('[data-testid="ai-chat-assistant"]').last();
     await expect(answer).toContainText('假端点收到 1 条工具结果');
     await expect(live).toHaveCount(0);
-    await expect(answer.locator('[data-testid="ai-chat-steps"]')).toContainText('list_tasks');
+    await expect(answer.locator('[data-testid="ai-chat-step-list_tasks"]')).toBeVisible();
     // 摘要那行还在（既有 e2e 按它断言步数，形状没被这次改动拆掉）
     await expect(page.locator('[data-testid="ai-chat-trace"]').last()).toContainText('1');
 
