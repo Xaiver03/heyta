@@ -336,6 +336,12 @@ function reviveItem(entry: unknown, id: number): ChatItem | undefined {
             role,
             text,
             steps: Array.isArray(raw['steps']) ? (raw['steps'] as never[]) : [],
+            // 🔴 结果卡随记录落盘（`ChatItem.cards`），恢复时必须读回——
+            // 漏了这一句，刷新后「读了什么」的卡片会整块消失，而正文照常显示。
+            ...(Array.isArray(raw['cards']) && raw['cards'].length > 0
+              ? { cards: raw['cards'] as never[] }
+              : {}),
+            ...(typeof raw['durationMs'] === 'number' ? { durationMs: raw['durationMs'] } : {}),
             stoppedAt: typeof raw['stoppedAt'] === 'string' ? raw['stoppedAt'] : undefined,
           };
     case 'memory': {

@@ -61,13 +61,16 @@ import { ICON_SIZE } from '@heyta/design-system';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  AtSign,
   Braces,
+  Check,
   ChevronDown,
   Clock,
   Image as ImageIcon,
   Maximize2,
   Minimize2,
   Send,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 
@@ -112,7 +115,7 @@ import {
   type LiveRow,
   type LiveTurn,
 } from '@heyta/app-host';
-import { startAssistantJournal, type AssistantJournal } from '@heyta/app-host';
+import { startAssistantJournal, type AssistantJournal, type AssistantDataCard } from '@heyta/app-host';
 import { webManagedTransport } from './managed-transport.js';
 import { createWebJournalTransport } from './server-journal.js';
 import type { LocalApiHost } from '@heyta/local-api';
@@ -237,6 +240,8 @@ interface AssistantEphemeralShape {
 
 /** 空态建议芯片的键（与移动端 `SUGGESTIONS` 同序）：点一下把整句**填进输入框**，不直接发送。 */
 const SUGGESTION_KEYS = ['today', 'capture', 'summary', 'plan'] as const;
+/** 一问一答后给的「追问」chips —— 复用同一套起点建议模板，不放编造内容。 */
+const FOLLOWUP_KEYS = ['today', 'capture', 'plan'] as const;
 
 export function AssistantPanel(props: AssistantPanelProps): React.JSX.Element {
   const session = usePanelSession();
@@ -308,6 +313,30 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
   const historyCloseRef = useRef<HTMLButtonElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
+  /** 本轮开始时刻：phase running→idle 时算出耗时，写进本轮最后一条回答。 */
+  const turnStartRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase === 'running') {
+      if (turnStartRef.current === null) turnStartRef.current = performance.now();
+      return;
+    }
+    if (phase === 'idle' && turnStartRef.current !== null) {
+      const ms = Math.round(performance.now() - turnStartRef.current);
+      turnStartRef.current = null;
+      setItems((previous) => {
+        for (let index = previous.length - 1; index >= 0; index -= 1) {
+          const entry = previous[index];
+          if (entry !== undefined && entry.role === 'assistant' && entry.durationMs === undefined) {
+            const next = previous.slice();
+            next[index] = { ...entry, durationMs: ms };
+            return next;
+          }
+        }
+        return previous;
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
   /** 本轮的中断句柄：「停止」按钮 abort 它，app-host 循环在步骤边界消费。 */
   const abortRef = useRef<AbortController | null>(null);
   /** 服务端 run/session 的会话 id（托管档持久化；本地/自备端点不用）。 */
@@ -886,6 +915,23 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
   }
 
   const HeadingTag = props.expanded === true ? 'h1' : 'h2';
+
+  /** A 原型底栏的「@」：在光标处插入一个 @，随即触发提及候选。 */
+  function insertMention(): void {
+    const el = composerRef.current;
+    const start = el?.selectionStart ?? draft.length;
+    const end = el?.selectionEnd ?? draft.length;
+    setDraft(`${draft.slice(0, start)}@${draft.slice(end)}`);
+    setMentionClosed(false);
+    setMentionIndex(0);
+    setCaret(start + 1);
+    requestAnimationFrame(() => {
+      const box = composerRef.current;
+      box?.focus();
+      box?.setSelectionRange(start + 1, start + 1);
+    });
+  }
+
   const composer = (
     /*
       🔴 `data-heyta-chat-root` 是**粘贴归属判据**（见 `ImageAttach` 的 `pasteScope`）：
@@ -904,6 +950,16 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
       <div className="ht-ai__composer">
       {/* 附件图标住在输入框**内部左下角**（框是唯一的框，图标只是它里面的一枚）。 */}
       <span className="ht-ai__composer-action">{attach.picker}</span>
+      <button
+        type="button"
+        className="ht-ai__composer-mention"
+        data-testid="ai-assistant-mention"
+        aria-label={t('web.ai.chat.mentionAria')}
+        title={t('web.ai.chat.mentionAria')}
+        onClick={insertMention}
+      >
+        <AtSign size={ICON_SIZE.xs} aria-hidden="true" />
+      </button>
       <textarea
         ref={composerRef}
         className="ht-input ht-ai__input"
@@ -954,6 +1010,16 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
           }
         }}
       />
+      {props.routing.endpoints.length > 0 && (
+        <span
+          className="ht-ai__model-chip"
+          data-testid="ai-assistant-model"
+          title={props.routing.endpoints[0]?.label}
+        >
+          <span className="ht-ai__model-dot" aria-hidden="true" />
+          {props.routing.endpoints[0]?.model}
+        </span>
+      )}
       {phase !== 'running' && (
         <Button
           tone="primary"
@@ -1128,78 +1194,72 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
               data-testid={`ai-chat-${item.role}`}
             >
               {item.role === 'user' && (
-                <div className="ht-ai__user-msg">
-                  {item.attachments !== undefined && item.attachments.length > 0 && (
-                    <ul className="ht-ai__user-attachments" data-testid="ai-chat-user-attachments">
-                      {item.attachments.map((attachment, attachmentIndex) => (
-                        <li
-                          key={`${attachment.kind}-${attachment.name}-${String(attachmentIndex)}`}
-                          className="ht-ai__user-attachment"
-                          data-kind={attachment.kind}
-                        >
-                          {attachment.kind === 'image' ? (
-                            <ImageIcon size={ICON_SIZE.xs} aria-hidden="true" />
-                          ) : (
-                            <FileKindIcon name={attachment.name} />
-                          )}
-                          <span className="ht-ai__user-attachment-name">{attachment.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {item.text !== '' && <span>{item.text}</span>}
-                </div>
+                <>
+                  <span className="ht-ai__avatar ht-ai__avatar--user" aria-hidden="true">
+                    <UserIcon size={ICON_SIZE.xs} />
+                  </span>
+                  <div className="ht-ai__user-msg">
+                    {item.attachments !== undefined && item.attachments.length > 0 && (
+                      <ul className="ht-ai__user-attachments" data-testid="ai-chat-user-attachments">
+                        {item.attachments.map((attachment, attachmentIndex) => (
+                          <li
+                            key={`${attachment.kind}-${attachment.name}-${String(attachmentIndex)}`}
+                            className="ht-ai__user-attachment"
+                            data-kind={attachment.kind}
+                          >
+                            {attachment.kind === 'image' ? (
+                              <ImageIcon size={ICON_SIZE.xs} aria-hidden="true" />
+                            ) : (
+                              <FileKindIcon name={attachment.name} />
+                            )}
+                            <span className="ht-ai__user-attachment-name">{attachment.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {item.text !== '' && <span>{item.text}</span>}
+                  </div>
+                </>
               )}
 
               {item.role === 'assistant' && (
                 <>
-                  {/*
-                    🔴 过程在答案**上面**：先说"我做了什么"，再说"结论是什么"。
-                    反过来（答案在上、过程在下）会让那几行读起来像脚注，
-                    而它们恰恰是用户判断"这个结论可不可信"的依据。
-                  */}
-                  <ChatSteps steps={item.steps} t={t} locale={locale} />
-                  <MarkdownMessage
-                    text={item.text}
-                    className="ht-ai__assistant-text"
-                    testId="ai-chat-assistant-text"
-                  />
-                  {item.cards !== undefined && item.cards.length > 0 && (
-                    <div className="ht-ai__cards" data-testid="ai-chat-cards">
-                      {item.cards.map((card, cardIndex) => (
-                        <div className="ht-ai__card" key={`${card.tool}-${String(cardIndex)}`}>
-                          <p className="ht-ai__card-title">
-                            {t('web.ai.card.resultCount', { n: card.count })}
-                          </p>
-                          <ul className="ht-ai__card-list">
-                            {card.items.map((row, rowIndex) => (
-                              <li
-                                className="ht-ai__card-item"
-                                key={`${card.tool}-${String(cardIndex)}-${String(rowIndex)}`}
-                              >
-                                <span className="ht-ai__card-primary">{row.primary}</span>
-                                {row.meta !== undefined && (
-                                  <span className="ht-ai__card-meta">{row.meta}</span>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {!suppressMiddleLabel && (
-                    <AiGeneratedLabel
-                      label={t('common.ai.generatedLabel')}
-                      testID={`ai-chat-generated-${String(item.id)}`}
+                  <span className="ht-ai__avatar ht-ai__avatar--ai" aria-hidden="true">
+                    <AssistantIcon size={ICON_SIZE.xs} />
+                  </span>
+                  <div className="ht-ai__msg-body">
+                    <span className="ht-ai__ai-name">{t('web.ai.chat.title')}</span>
+                    {/*
+                      🔴 过程在答案**上面**：先说"我做了什么"，再说"结论是什么"。
+                      反过来（答案在上、过程在下）会让那几行读起来像脚注，
+                      而它们恰恰是用户判断"这个结论可不可信"的依据。
+                    */}
+                    <ChatSteps steps={item.steps} durationMs={item.durationMs} t={t} locale={locale} />
+                    <MarkdownMessage
+                      text={item.text}
+                      className="ht-ai__assistant-text"
+                      testId="ai-chat-assistant-text"
                     />
-                  )}
-                  {item.stoppedAt !== undefined && (
-                    <p className="ht-ai__note" data-testid="ai-chat-stopped">
-                      {t('web.ai.chat.stoppedLead')}
-                      {item.stoppedAt}
-                    </p>
-                  )}
+                    {item.cards !== undefined && item.cards.length > 0 && (
+                      <div className="ht-ai__cards" data-testid="ai-chat-cards">
+                        {item.cards.map((card, cardIndex) => (
+                          <ResultCard key={`${card.tool}-${String(cardIndex)}`} card={card} />
+                        ))}
+                      </div>
+                    )}
+                    {!suppressMiddleLabel && (
+                      <AiGeneratedLabel
+                        label={t('common.ai.generatedLabel')}
+                        testID={`ai-chat-generated-${String(item.id)}`}
+                      />
+                    )}
+                    {item.stoppedAt !== undefined && (
+                      <p className="ht-ai__note" data-testid="ai-chat-stopped">
+                        {t('web.ai.chat.stoppedLead')}
+                        {item.stoppedAt}
+                      </p>
+                    )}
+                  </div>
                 </>
               )}
 
@@ -1219,6 +1279,7 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
                   <ProposalCard
                     item={item}
                     onConfirm={() => void confirm(item)}
+                    onDismiss={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
                     confirmationError={confirmationErrors[item.id]}
                     tasksById={entities.tasks}
                   />
@@ -1256,6 +1317,11 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
               data-testid="ai-chat-live"
               aria-live="polite"
             >
+              <span className="ht-ai__avatar ht-ai__avatar--ai" aria-hidden="true">
+                <AssistantIcon size={ICON_SIZE.xs} />
+              </span>
+              <div className="ht-ai__msg-body">
+              <span className="ht-ai__ai-name">{t('web.ai.chat.title')}</span>
               {(live.reasoning !== '' || live.rows.length > 0) && (
                 <LiveTraceGroup reasoning={live.reasoning} rows={live.rows} t={t} />
               )}
@@ -1307,9 +1373,32 @@ function AssistantSessionPanel(props: AssistantPanelProps & { account: string | 
                   />
                 </>
               )}
+              </div>
             </li>
           )}
         </ul>
+
+        {phase === 'idle' && live === undefined && (
+          <div className="ht-ai__followups" data-testid="ai-assistant-followups">
+            {FOLLOWUP_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="ht-ai__suggestion ht-ai__followup-chip"
+                data-testid={`ai-assistant-followup-${key}`}
+                onClick={() => {
+                  setDraft(t(`web.ai.chat.suggestion.${key}` as MessageKey));
+                  requestAnimationFrame(() => composerRef.current?.focus());
+                }}
+              >
+                <span className="ht-ai__followup-plus" aria-hidden="true">
+                  +
+                </span>
+                {t(`web.ai.chat.suggestion.${key}.label` as MessageKey)}
+              </button>
+            ))}
+          </div>
+        )}
 
 
       {harnessUndo !== null && phase === 'idle' ? (
@@ -1557,9 +1646,33 @@ function useRowCollapse(initialCollapsed = true): {
  * 点任意一行时**所有行一起开合**。
  */
 /** 过程时间线上的单个工具步骤节点。 */
+/** 工具 id → 对象名词的文案 key（过程行去掉 `list_tasks` 这类内部名，显示人话对象）。 */
+function toolNounKey(tool: string): MessageKey {
+  const id = tool.toLowerCase();
+  if (id.includes('subtask')) return 'web.ai.toolNoun.subtask';
+  if (id.includes('assignee')) return 'web.ai.toolNoun.assignee';
+  if (id.includes('estimate')) return 'web.ai.toolNoun.estimate';
+  if (id.includes('task')) return 'web.ai.toolNoun.task';
+  if (id.includes('project')) return 'web.ai.toolNoun.project';
+  if (id.includes('tag')) return 'web.ai.toolNoun.tag';
+  if (id.includes('event')) return 'web.ai.toolNoun.event';
+  if (id.includes('habit')) return 'web.ai.toolNoun.habit';
+  if (id.includes('note')) return 'web.ai.toolNoun.note';
+  if (id.includes('reminder')) return 'web.ai.toolNoun.reminder';
+  if (id.includes('focus')) return 'web.ai.toolNoun.focus';
+  if (id.includes('comment')) return 'web.ai.toolNoun.comment';
+  if (id.includes('attachment')) return 'web.ai.toolNoun.attachment';
+  if (id.includes('skill')) return 'web.ai.toolNoun.skill';
+  if (id.includes('memory')) return 'web.ai.toolNoun.memory';
+  return 'web.ai.toolNoun.generic';
+}
+
 function TraceRow(props: { row: LiveRow; t: I18nValue['t'] }): React.JSX.Element {
   const { row, t } = props;
-  const label = `${traceVerb(row, t)} · ${row.tool}`;
+  // 读成功/进行中 → 「已读取任务」；失败或写 → 只保留动词（不硬拼名词，免得「读取失败任务」）。
+  const verb = traceVerb(row, t);
+  const label =
+    row.kind === 'read' && row.ok !== false ? `${verb}${t(toolNounKey(row.tool))}` : verb;
   const { collapsed, toggle } = useRowCollapse();
 
   const icon =
@@ -1575,7 +1688,7 @@ function TraceRow(props: { row: LiveRow; t: I18nValue['t'] }): React.JSX.Element
         {icon}
       </span>
       <div className="ht-ai__node-body">
-        <p className="ht-ai__step-line" data-testid={`ai-chat-step-${row.tool}`}>
+        <p className="ht-ai__step-line" data-testid={`ai-chat-step-${row.tool}`} title={row.tool}>
           {label}
         </p>
         {row.note !== undefined && (
@@ -1772,8 +1885,66 @@ function LiveTraceGroup(props: {
 /**
  * 完成后收敛的过程折叠区：无边框轻文字触发器（`用了 N 步工具 ⌄`），展开呈竖线时间线。
  */
+/** 优先级的文案 key —— 复用提案卡同一套词条，不新增第二份。 */
+const CARD_PRIORITY_KEY: Readonly<Record<'high' | 'medium' | 'low', MessageKey>> = {
+  high: 'web.ai.prioritize.priority.high',
+  medium: 'web.ai.prioritize.priority.medium',
+  low: 'web.ai.prioritize.priority.low',
+};
+
+/** `YYYY-MM-DD` → `MM/DD`（与 WeKnora 结果卡同形）；认不出的形状原样返回。 */
+function formatDue(raw: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+  return m === null ? raw : `${String(Number(m[2]))}/${String(Number(m[3]))}`;
+}
+
+/**
+ * 读结果的结构化卡片：勾选 / 标题 / 优先级 / 截止日，对齐 WeKnora 的结果卡表格。
+ *
+ * 只画**结果里真有**的字段：没有 subtitle 这一档（本地任务不含「清单·状态」），
+ * 没有「← 旧日期」（结果卡是只读投影，不知道顺延前的值）——缺就留白，不补假数据。
+ */
+function ResultCard(props: { card: AssistantDataCard }): React.JSX.Element {
+  const { t } = useI18n();
+  const { card } = props;
+  return (
+    <div className="ht-ai__result-card" data-testid="ai-chat-card">
+      <div className="ht-ai__result-head">
+        <span className="ht-ai__result-head-title">
+          <Check size={ICON_SIZE.xs} aria-hidden="true" />
+          {t('web.ai.card.resultCount', { n: card.count })}
+        </span>
+      </div>
+      <ul className="ht-ai__result-list">
+        {card.items.map((row, index) => (
+          <li className="ht-ai__result-row" key={`${card.tool}#${String(index)}`}>
+            <span
+              className={
+                row.done === true
+                  ? 'ht-ai__result-check ht-ai__result-check--done'
+                  : 'ht-ai__result-check'
+              }
+              aria-hidden="true"
+            >
+              {row.done === true && <Check size={ICON_SIZE.xs} />}
+            </span>
+            <span className="ht-ai__result-title">{row.primary}</span>
+            {row.priority !== undefined && (
+              <span className={`ht-ai__result-prio ht-ai__result-prio--${row.priority}`}>
+                {t(CARD_PRIORITY_KEY[row.priority])}
+              </span>
+            )}
+            {row.due !== undefined && <span className="ht-ai__result-due">{formatDue(row.due)}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ChatSteps(props: {
   steps: readonly AssistantStep[];
+  durationMs?: number;
   t: I18nValue['t'];
   locale: I18nValue['locale'];
 }): React.JSX.Element | null {
@@ -1807,6 +1978,9 @@ function ChatSteps(props: {
         )}
         <span>
           {t('web.ai.chat.trace', { n: props.steps.length })}
+          {props.durationMs !== undefined
+            ? ` · ${t('web.ai.chat.traceDuration', { s: (props.durationMs / 1000).toFixed(1) })}`
+            : ''}
           {failed > 0 ? ` · ${props.steps.map((s) => s.tool).join(LIST_SEPARATOR[locale])}` : ''}
         </span>
         <ChevronDown
@@ -1844,6 +2018,8 @@ interface ProposalAffectedTask {
 function ProposalCard(props: {
   item: ChatItem & { role: 'proposal' };
   onConfirm: () => void;
+  /** 「不要了」：放弃这张提案（卡片移除，不写入任何变更）。 */
+  onDismiss?: () => void;
   confirmationError?: string;
   /** 任务 id → 标题。用于把提案里引用的 taskId 还原成用户看得懂的任务名。 */
   tasksById: Readonly<Record<string, { readonly title: string }>>;
@@ -1958,6 +2134,7 @@ function ProposalCard(props: {
             {props.confirmationError}
           </p>
         )}
+        <p className="ht-ai__proposal-note">{t('web.ai.chat.proposal.confirmNote')}</p>
         <div className="ht-ai__actions ht-ai__proposal-actions">
           <Button
             tone="primary"
@@ -1967,6 +2144,11 @@ function ProposalCard(props: {
           >
             {t('web.ai.tools.confirm')}
           </Button>
+          {props.onDismiss !== undefined && (
+            <Button tone="secondary" data-testid="ai-chat-dismiss" onClick={props.onDismiss}>
+              {t('web.ai.action.discard')}
+            </Button>
+          )}
         </div>
         </>
       ) : (

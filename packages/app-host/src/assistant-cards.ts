@@ -18,6 +18,14 @@ export interface AssistantCardItem {
   readonly primary: string;
   /** 次行：截止日 · 优先级 / 条数…（来自结果原值，已拼接）。 */
   readonly meta?: string;
+  /**
+   * 结构化字段（全部可选，向后兼容旧落盘记录）——
+   * 让界面能把读结果排成 WeKnora 那种「勾选 / 标题 / 优先级 / 截止日」的表格行，
+   * 而不是一行「primary · meta」拼接串。只放**结果里真有**的字段，缺的不补。
+   */
+  readonly done?: boolean;
+  readonly priority?: 'high' | 'medium' | 'low';
+  readonly due?: string;
 }
 
 export interface AssistantDataCard {
@@ -36,11 +44,17 @@ export const MAX_CARD_ITEMS = 8;
 interface CardFieldSpec {
   readonly primary: string;
   readonly meta?: readonly string[];
+  /** 布尔字段名 → 勾选框（例：`completed`）。 */
+  readonly done?: string;
+  /** 取值为 high/medium/low 的字段名 → 优先级徽标。 */
+  readonly priority?: string;
+  /** 日期字段名 → 截止日。 */
+  readonly due?: string;
 }
 
 /** 只对这批读工具出卡；字段顺序即展示顺序。 */
 const CARD_FIELDS: Readonly<Record<string, CardFieldSpec>> = {
-  list_tasks: { primary: 'title', meta: ['dueDate', 'priority'] },
+  list_tasks: { primary: 'title', meta: ['dueDate', 'priority'], done: 'completed', priority: 'priority', due: 'dueDate' },
   list_projects: { primary: 'name', meta: ['taskCount'] },
   list_events: { primary: 'title', meta: ['date', 'daysFromToday'] },
   list_habits: { primary: 'name', meta: ['target'] },
@@ -90,7 +104,21 @@ export function projectAssistantCards(
         .map((key) => scalarText(record[key]))
         .filter((value) => value !== '')
         .join(' · ');
-      items.push(meta === '' ? { primary } : { primary, meta });
+      const rawPriority = spec.priority === undefined ? undefined : record[spec.priority];
+      const priority =
+        rawPriority === 'high' || rawPriority === 'medium' || rawPriority === 'low'
+          ? rawPriority
+          : undefined;
+      const rawDone = spec.done === undefined ? undefined : record[spec.done];
+      const done = typeof rawDone === 'boolean' ? rawDone : undefined;
+      const due = spec.due === undefined ? '' : scalarText(record[spec.due]);
+      items.push({
+        primary,
+        ...(meta === '' ? {} : { meta }),
+        ...(done === undefined ? {} : { done }),
+        ...(priority === undefined ? {} : { priority }),
+        ...(due === '' ? {} : { due }),
+      });
     }
     if (items.length === 0) continue;
     cards.push({ tool: observation.tool, count: rows.length, items });

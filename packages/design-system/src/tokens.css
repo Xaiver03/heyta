@@ -581,6 +581,9 @@
   /* 正文最大宽度。用 ch 而不是 rem：它随字号缩放，
      让"一行多少字"在不同字号下保持稳定 —— 这才是可读性的变量。 */
   --ht-layout-prose-max: 65ch;
+  /* 专注工作区（整页助手）的正文最大宽度：A 原型用 760px 居中列，
+     比面板里的 65ch 更宽一档 —— 宽屏整页仍只 65ch 会让两侧留白过大。 */
+  --ht-layout-prose-max-wide: 48rem;
   /* 四象限单元的最小高度。它不是间距，是布局约束 ——
      所以属于 layout 而非 space。 */
   --ht-layout-quadrant-min-height: 12rem;
