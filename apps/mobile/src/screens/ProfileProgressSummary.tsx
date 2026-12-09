@@ -5,7 +5,7 @@
  * 选择器，完整里程碑与热力图仍然只在 GrowthScreen 展开。
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { PixelRatio, Pressable, View } from 'react-native';
+import { PixelRatio, Pressable, StyleSheet, View } from 'react-native';
 import { useI18n } from '@heyta/i18n';
 import { milestonesFromState, weeklyReviewFromState, type MotivationTables } from '@heyta/app-host';
 
@@ -153,7 +153,7 @@ export function ProfileProgressSummary({ onOpenGrowth, header }: { onOpenGrowth:
                 testID={cell.testID}
                 onPress={cell.onPress}
                 accessibilityRole={cell.onPress === undefined ? 'summary' : 'button'}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tokens['touch-target.min'] }}
+                style={[styles.rowBetween, { minHeight: tokens['touch-target.min'] }]}
               >
                 <HStack gap="tight" align="center">
                   <Text variant="caption" tone="subtle">{cell.label}</Text>
@@ -173,7 +173,7 @@ export function ProfileProgressSummary({ onOpenGrowth, header }: { onOpenGrowth:
               testID={cell.testID}
               onPress={cell.onPress}
               accessibilityRole={cell.onPress === undefined ? 'summary' : 'button'}
-              style={{ flex: 1, alignItems: 'center' }}
+              style={styles.flexCenter}
             >
               <Text variant="headline">{cell.value}</Text>
               {/*
@@ -206,3 +206,8 @@ export function ProfileProgressSummary({ onOpenGrowth, header }: { onOpenGrowth:
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  flexCenter: { flex: 1, alignItems: "center" },
+});

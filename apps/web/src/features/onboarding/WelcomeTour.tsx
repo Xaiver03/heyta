@@ -118,7 +118,7 @@ export function WelcomeTour(): React.JSX.Element | null {
       </div>
 
       {/* 圆点：跟当前这一张走（与移动端同一套形状）。 */}
-      <div style={{ display: 'flex', gap: cssVar('space.2'), justifyContent: 'center' }} aria-hidden="true">
+      <div className="ht-welcome-dots" aria-hidden="true">
         {SLIDES.map((item, i) => (
           <span
             key={item.titleKey}
@@ -133,7 +133,7 @@ export function WelcomeTour(): React.JSX.Element | null {
         ))}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: cssVar('space.2') }}>
+      <div className="ht-welcome-actions">
         <Button tone="ghost" data-testid="welcome-skip" onClick={close}>
           {t('web.welcome.skip')}
         </Button>
