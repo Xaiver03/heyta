@@ -56,7 +56,7 @@
 
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
-import { ArrowLeft, ChevronsLeft, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronsLeft, LogIn, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { AdminPanel } from './AdminPanel.js';
@@ -79,7 +79,6 @@ export function AdminConsolePage(): React.JSX.Element {
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginDismissed, setLoginDismissed] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
-  const activeNav = ADMIN_NAV_GROUPS.find((g) => g.entries.some((e) => e.key === store.activeTab));
 
   // 🔴 admin 是独立启动壳（ADR-0078），且它一进来就要 probe（联网）。ADR-0086「冷启动不主动弹」
   //   在这是死锁：AdminPanel 要 networkAllowed 才挂载 → probe 才发 fetch → 闸门才打开隐私面板；
@@ -97,29 +96,6 @@ export function AdminConsolePage(): React.JSX.Element {
 
   return (
     <div className="ht-settings__console" data-testid="admin-console">
-      <header className="ht-settings__console-bar">
-        <h1 className="ht-settings__console-title ht-type-headline">
-          <ShieldCheck size={ICON_SIZE.sm} aria-hidden="true" /> {t('web.admin.console.title')}
-          {activeNav === undefined ? null : (
-            <span className="ht-settings__console-crumb"> / {t(activeNav.labelKey)}</span>
-          )}
-        </h1>
-        <div className="ht-settings__console-barActions">
-          <button
-            type="button"
-            className="ht-settings__console-action"
-            onClick={() => {
-              void store.probe();
-              void store.loadUsers({ offset: 0 });
-            }}
-          >
-            <RefreshCw size={ICON_SIZE.xs} aria-hidden="true" /> {t('web.admin.retry')}
-          </button>
-          <a className="ht-settings__console-action" href={appEntryHref()}>
-            <ArrowLeft size={ICON_SIZE.xs} aria-hidden="true" /> {t('web.admin.console.back')}
-          </a>
-        </div>
-      </header>
 
       <div className="ht-settings__console-main">
         {/* 🔴 分区导航只对管理员画（ADR-0078 D4）。非管理员看到的是下面的原因块。 */}
@@ -150,6 +126,10 @@ export function AdminConsolePage(): React.JSX.Element {
                 })}
               </div>
             ))}
+            <a className="ht-settings__console-navfootLink" href={appEntryHref()}>
+              <ArrowLeft size={ICON_SIZE.xs} aria-hidden="true" />
+              <span className="ht-settings__console-navItem-label">{t('web.admin.console.back')}</span>
+            </a>
             <button
               type="button"
               className="ht-settings__console-collapse"

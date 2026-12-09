@@ -814,3 +814,8 @@
 .ht-settings__console-navItem:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
 .ht-settings__console-navItem--current { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); font-weight: var(--ht-font-weight-medium); }
 .ht-settings__console-collapse { color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); }
+
+/* === SSOS AdminLayout: 侧栏全高滚动 + 底部返回应用 === */
+.ht-settings__console-nav { overflow-y: auto; }
+.ht-settings__console-navfootLink { display: flex; align-items: center; gap: var(--ht-space-2); margin-block-start: var(--ht-space-2); padding: var(--ht-space-1) var(--ht-space-3); border-top: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent); border-radius: var(--ht-radius-md); color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); font-size: var(--ht-font-size-sm); text-decoration: none; }
+.ht-settings__console-navfootLink:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
