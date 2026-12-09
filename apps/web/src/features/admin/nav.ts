@@ -108,7 +108,7 @@ export interface AdminNavGroup {
 }
 
 export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
-  { id: 'console', labelKey: 'web.admin.tab.overview', icon: LayoutDashboard, entries: ADMIN_TABS.filter((e) => e.group === 'console') },
+  { id: 'console', labelKey: 'web.admin.tab.overview', icon: LayoutDashboard, entries: ADMIN_TABS.filter((e) => e.group === 'console' && e.key === 'overview') },
   { id: 'users', labelKey: 'web.admin.tab.users', icon: Users, entries: ADMIN_TABS.filter((e) => e.group === 'users') },
   { id: 'revenue', labelKey: 'web.admin.nav.revenue', icon: CreditCard, entries: ADMIN_TABS.filter((e) => e.group === 'revenue') },
   { id: 'content', labelKey: 'web.admin.nav.content', icon: Megaphone, entries: ADMIN_TABS.filter((e) => e.group === 'content') },

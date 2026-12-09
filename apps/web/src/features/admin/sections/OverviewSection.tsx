@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useI18n } from '@heyta/i18n/provider';
 
 import { MetricGrid, StatCard } from '../../../components/hta/index.js';
@@ -5,6 +6,7 @@ import { MetricGrid, StatCard } from '../../../components/hta/index.js';
 import type { AdminStoreState } from '../store.js';
 
 import { formatMoney } from './shared.js';
+import { AnalyticsSection } from './AnalyticsSection.js';
 
 /**
  * 概览：只读核心 KPI。数据全部来自 `GET /api/admin/overview`，一个数都不算。
@@ -18,7 +20,22 @@ export function OverviewSection({
   store: AdminStoreState;
 }): React.JSX.Element | null {
   const { t } = useI18n();
+  const [view, setView] = useState<'overview' | 'analytics'>(store.activeTab === 'analytics' ? 'analytics' : 'overview');
+  const tabs = (
+    <div className="hta-subtabs" role="tablist">
+      <button type="button" role="tab" aria-selected={view === 'overview'} className={`hta-subtab${view === 'overview' ? ' hta-subtab--active' : ''}`} onClick={() => setView('overview')}>{t('web.admin.tab.overview')}</button>
+      <button type="button" role="tab" aria-selected={view === 'analytics'} className={`hta-subtab${view === 'analytics' ? ' hta-subtab--active' : ''}`} onClick={() => { setView('analytics'); void store.loadRetention(); }}>{t('web.admin.tab.analytics')}</button>
+    </div>
+  );
   const overview = store.overview;
+  if (view === 'analytics') {
+    return (
+      <div data-testid="admin-overview">
+        {tabs}
+        <AnalyticsSection store={store} />
+      </div>
+    );
+  }
   if (overview === null) return null;
 
   const { users, subscriptions, orders, coupons, invites } = overview;
@@ -40,6 +57,7 @@ export function OverviewSection({
 
   return (
     <div data-testid="admin-overview">
+      {tabs}
 
       <div className="hta-ovrate">
         {rates.map((r) => (
