@@ -22,9 +22,9 @@ export function StatCard({
   testID,
 }: StatCardProps): React.JSX.Element {
   return (
-    <div className={`hta-stat-card hta-stat-card--${tone}`} data-testid={testID}>
-      <span className="hta-stat-card__value ht-type-numeric-display">{value}</span>
+    <div className={`hta-stat-card hta-stat-card--${tone} hta-stat-card--ssos-left`} data-testid={testID}>
       <span className="hta-stat-card__label ht-type-caption">{label}</span>
+      <span className="hta-stat-card__value ht-type-numeric-display">{value}</span>
       {trend === undefined ? null : <span className="hta-stat-card__trend ht-type-caption">{trend}</span>}
     </div>
   );

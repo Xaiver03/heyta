@@ -627,3 +627,6 @@
 .hta-table { font-variant-numeric: tabular-nums; }
 .hta-table__cell { padding: var(--ht-space-4) var(--ht-space-5); }
 .hta-table-card { border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); overflow: hidden; }
+
+/* === SSOS 概览 stat card: 标题上/数值下/左对齐 === */
+.hta-stat-card--ssos-left { align-items: flex-start; text-align: start; justify-content: flex-start; gap: var(--ht-space-1); min-block-size: auto; }
