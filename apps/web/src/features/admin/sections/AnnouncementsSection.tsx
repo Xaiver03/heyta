@@ -80,6 +80,7 @@ export function AnnouncementsSection({
   // ⚠️ 变量名 `pendingWithdrawId` 已登记在 `check-selection-single-source` 的
   //    行 id 类别表（confirm-gate），改名会让那条豁免变成"过期豁免"而判红。
   const [pendingWithdrawId, setPendingWithdrawId] = useState<number | null>(null);
+  const [view, setView] = useState<'list' | 'compose'>('list');
 
   const announcements = store.announcements;
   // 首屏（还没拉过、也没有失败）→ 骨架；失败 → ErrorState。刷新已知条数时不叠骨架。
@@ -160,10 +161,15 @@ export function AnnouncementsSection({
 
   return (
     <div data-testid="admin-announcements">
+      <div className="hta-subtabs" role="tablist">
+        <button type="button" role="tab" aria-selected={view === 'list'} className={`hta-subtab${view === 'list' ? ' hta-subtab--active' : ''}`} onClick={() => setView('list')}>{t('web.admin.announcements.list')}</button>
+        <button type="button" role="tab" aria-selected={view === 'compose'} className={`hta-subtab${view === 'compose' ? ' hta-subtab--active' : ''}`} onClick={() => setView('compose')}>{t('web.admin.announcements.compose')}</button>
+      </div>
       <p className="ht-settings__admin-notice" data-testid="admin-announcements-plaintext">
         {t('web.admin.announcements.plaintextWarning')}
       </p>
 
+      {view === 'compose' && (
       <form
         className="ht-settings__admin-detail"
         onSubmit={(event) => {
@@ -242,7 +248,9 @@ export function AnnouncementsSection({
           </InlineFeedback>
         )}
       </form>
+      )}
 
+      {view === 'list' && (
       <DataTable
         title={t('web.admin.announcements.list')}
         columns={columns}
@@ -257,6 +265,7 @@ export function AnnouncementsSection({
         caption={t('web.admin.announcements.list')}
         testID="admin-announcements-table"
       />
+      )}
     </div>
   );
 }

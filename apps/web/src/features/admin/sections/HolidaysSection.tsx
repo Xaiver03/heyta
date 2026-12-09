@@ -1,3 +1,4 @@
+import { Skeleton } from '@heyta/ui';
 import { useState } from 'react';
 
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
@@ -142,7 +143,7 @@ export function HolidaysSection(props: { store: AdminStoreState }): React.JSX.El
 
       {/* ── 已录入的年度（判据②：papers 必须**回显成可点的链接**）───── */}
       {years === null ? (
-        <p className="ht-settings__hint">{t('web.admin.loading')}</p>
+        <Skeleton rows={6} testID="holidays-loading" />
       ) : (
         <>
           <p className="ht-settings__hint">

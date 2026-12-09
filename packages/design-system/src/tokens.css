@@ -365,12 +365,14 @@
      的基名，RN 用文件名当 family）；第二项 `HarmonyOS Sans SC` 是 Web 端可识别的正式家族名。
      RN 的 `resolveFontFamily` 取首项、且只认宿主登记过的名字：Android 登记它就用它；
      **iOS 不登记（产品口径：iOS 走系统苹方）→ 取到 undefined → 用系统字体（中文即苹方）**。 */
+  --ht-font-admin: 'DM Sans Variable', 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --ht-font-admin-mono: 'DM Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
   --ht-font-sans:
-    'DM Sans Variable', 'DM Sans', 'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system,
+    'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system,
     BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --ht-font-mono:
-    'DM Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 字号：1.200 比例（小调），基准 16px */
   --ht-font-size-2xs: 0.6875rem; /* 11px — 仅极致紧凑标签 */

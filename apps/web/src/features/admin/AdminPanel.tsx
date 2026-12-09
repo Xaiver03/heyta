@@ -1,3 +1,4 @@
+import { HeytaUiProvider, Skeleton } from '@heyta/ui';
 /**
  * 管理后台面板（web）。
  * =====================
@@ -182,12 +183,11 @@ export function AdminPanel({
 
   // 独立后台页的标题与导航在 `AdminConsolePage` 那一侧，这里只留内容。
   const bareChrome = chrome === 'console';
-  const activeGroup = ADMIN_NAV_GROUPS.find((g) => g.entries.some((e) => e.key === tab));
-  const groupTabs = activeGroup?.entries ?? [];
   const activeEntry = ADMIN_TABS.find((e) => e.key === tab);
   const ActiveIcon = activeEntry?.icon;
 
   return (
+    <HeytaUiProvider>
     <div
       className={bareChrome ? 'ht-settings__console-body' : 'ht-settings__section'}
       data-testid="admin-panel"
@@ -241,29 +241,13 @@ export function AdminPanel({
           </button>
         </div>
       )}
-      {bareChrome && groupTabs.length > 1 && (
-        <div className="hta-subtabs" role="tablist">
-          {groupTabs.map((e) => (
-            <button
-              key={e.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === e.key}
-              className={`hta-subtab${tab === e.key ? ' hta-subtab--active' : ''}`}
-              onClick={() => store.setActiveTab(e.key)}
-            >
-              {t(e.labelKey)}
-            </button>
-          ))}
-        </div>
-      )}
 
       {store.errorKey !== null && (
         <p className="ht-settings__danger" data-testid="admin-error">
           {t(store.errorKey as MessageKey)}
         </p>
       )}
-      {store.loading && <p className="ht-settings__hint">{t('web.admin.loading')}</p>}
+      {store.loading && <Skeleton rows={6} testID="admin-loading" />}
       {/* ── 概览 ─────────────────────────────────────────────────── */}
       {tab === 'overview' && <OverviewSection store={store} />}
 
@@ -352,5 +336,6 @@ export function AdminPanel({
       {tab === 'experiment' && <ExperimentSection store={store} />}
 
     </div>
+    </HeytaUiProvider>
   );
 }

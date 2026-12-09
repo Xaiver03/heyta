@@ -1,3 +1,4 @@
+import { Skeleton } from '@heyta/ui';
 import { useEffect, useState } from 'react';
 
 import { useI18n, type MessageKey } from '@heyta/i18n/provider';
@@ -90,6 +91,7 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
 
   const board = store.grantBoard;
   const history = store.grantHistory;
+  const [view, setView] = useState<'compose' | 'history'>('compose');
   const feedback = store.feedback;
   const codeKey = store.grantCode === null ? null : grantCodeKey(store.grantCode);
 
@@ -191,7 +193,11 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
 
   return (
     <div data-testid="admin-grants">
-
+      <div className="hta-subtabs" role="tablist">
+        <button type="button" role="tab" aria-selected={view === 'compose'} className={`hta-subtab${view === 'compose' ? ' hta-subtab--active' : ''}`} onClick={() => setView('compose')}>{t('web.admin.grant.compose')}</button>
+        <button type="button" role="tab" aria-selected={view === 'history'} className={`hta-subtab${view === 'history' ? ' hta-subtab--active' : ''}`} onClick={() => setView('history')}>{t('web.admin.grant.history')}</button>
+      </div>
+      {view === 'compose' && (
       <form
         className="ht-settings__admin-detail"
         onSubmit={(event) => {
@@ -210,7 +216,7 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
         />
 
         {board === null ? (
-          <p className="ht-settings__hint">{t('web.admin.loading')}</p>
+          <Skeleton rows={6} testID="grants-loading" />
         ) : (
           <Select
             id="admin-grant-sku"
@@ -297,7 +303,10 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
           </InlineFeedback>
         )}
       </form>
+      )}
 
+      {view === 'history' && (
+      <>
       <h4 className="ht-settings__admin-h4">{t('web.admin.grant.history')}</h4>
 
       {/* 唯一筛选入口：按账号编号筛选发放记录（服务端已支持 `userId`）。
@@ -353,6 +362,8 @@ export function GrantsSection({ store }: { store: AdminStoreState }): React.JSX.
           )
         }
       />
+      </>
+      )}
     </div>
   );
 }
