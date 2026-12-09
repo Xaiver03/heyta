@@ -590,10 +590,10 @@
 .hta-pagehead { display: flex; align-items: center; gap: var(--ht-space-3); margin-bottom: var(--ht-space-4); }
 .hta-pagehead__icon { display: inline-flex; align-items: center; justify-content: center; width: var(--ht-space-10); height: var(--ht-space-10); border-radius: var(--ht-radius-md); background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); flex: 0 0 auto; }
 .hta-pagehead__title { margin: 0; font-family: var(--ht-font-sans); letter-spacing: -0.02em; color: var(--ht-color-foreground); }
-.hta-subtabs { display: flex; gap: var(--ht-space-1); margin-bottom: var(--ht-space-4); border-bottom: 1px solid var(--ht-color-border-subtle); }
-.hta-subtab { appearance: none; border: 0; background: transparent; color: var(--ht-color-foreground-muted); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); padding: var(--ht-space-2) var(--ht-space-3); border-bottom: 1px solid transparent; cursor: pointer; transition: color var(--ht-duration-fast) ease, border-color var(--ht-duration-fast) ease; }
+.hta-subtabs { display: inline-flex; align-items: center; gap: var(--ht-space-1); padding: var(--ht-space-1); margin-bottom: var(--ht-space-4); background: var(--ht-color-surface-subtle); border-radius: var(--ht-radius-md); overflow-x: auto; flex-wrap: nowrap; }
+.hta-subtab { appearance: none; border: 0; background: transparent; color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); padding: var(--ht-space-1) var(--ht-space-3); border-radius: var(--ht-radius-control); cursor: pointer; white-space: nowrap; transition: background-color var(--ht-duration-fast) ease, color var(--ht-duration-fast) ease, box-shadow var(--ht-duration-fast) ease; }
 .hta-subtab:hover { color: var(--ht-color-foreground); }
-.hta-subtab--active { color: var(--ht-color-primary); border-bottom-color: var(--ht-color-primary); }
+.hta-subtab--active { background: var(--ht-color-surface); color: var(--ht-color-foreground); box-shadow: var(--ht-shadow-sm); }
 
 /* ── admin-v2 展示件：分组区块 / 表格 / 徽标 / 空态 ──────── */
 .hta-admin { display: flex; flex-direction: column; gap: var(--ht-space-6); }
