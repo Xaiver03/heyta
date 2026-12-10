@@ -29,7 +29,7 @@ a[href], a[href]:hover, a[href]:focus-visible {
  *   排除之后两件行为都保持：未选中仍是 `border: 0`（无描边），选中的主色边框画得出来
  *   —— 不需要再加一条 `!important` 去打这条 `!important`。
  */
-:is(button, [role='button'], [role='tab'], [role='menuitem']):not([data-testid^='calendar-cell-']):not(.ht-habit__row) {
+:is(button, [role='button'], [role='tab'], [role='menuitem']):not([data-testid^='calendar-cell-']):not(.ht-habit__row):not(.ht-settings__console-action):not(.hta-subtab):not(.hta-btn):not(.hta-quickcard):not(.hta-select__trigger) {
   border-color: transparent !important;
   box-shadow: none !important;
 }

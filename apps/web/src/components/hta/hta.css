@@ -60,46 +60,77 @@
 /* ── 统计卡 / 指标栅格（同行等高由 grid 的 stretch 给） ── */
 .hta-metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: var(--ht-space-3);
-  align-items: start;
-}@media (max-width: 900px) {
-  .hta-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ht-space-4);
+  align-items: stretch;
+}
+
+@media (max-width: 63.9375rem) {
+  .hta-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .hta-metric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .hta-stat-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: var(--ht-space-3);
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: start;
+  gap: var(--ht-space-2);
   min-inline-size: 0;
-  min-block-size: 6.5rem;
-  padding: var(--ht-space-5) var(--ht-space-6);
+  padding: var(--ht-space-5);
   border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
   border: var(--ht-border-width-thin) solid var(--ht-color-border);
   box-shadow: var(--ht-shadow-sm);
 }
 
-.hta-stat-card__value { color: var(--ht-color-foreground); }
+.hta-stat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+}
 
-.hta-stat-card__label { color: var(--ht-color-foreground-muted); }
+.hta-stat-card__label {
+  color: var(--ht-color-foreground-muted);
+}
+
+.hta-stat-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ht-color-foreground-subtle);
+  flex: 0 0 auto;
+}
+
+.hta-stat-card__value {
+  color: var(--ht-color-foreground);
+}
 
 .hta-stat-card__trend {
   color: var(--ht-color-foreground-subtle);
-  font-size: var(--ht-font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
+.hta-stat-card--warning .hta-stat-card__icon,
 .hta-stat-card--warning .hta-stat-card__value {
   color: var(--ht-color-warning-strong);
 }
 
-.hta-stat-card--success .hta-stat-card__value {
-  color: var(--ht-color-success-strong);
+.hta-stat-card--success .hta-stat-card__icon {
+  color: var(--ht-color-success);
 }
 
+.hta-stat-card--danger .hta-stat-card__icon,
 .hta-stat-card--danger .hta-stat-card__value {
   color: var(--ht-color-danger-strong);
 }
@@ -445,8 +476,9 @@
 .hta-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ht-font-size-13);
+  font-size: var(--ht-font-size-md);
   color: var(--ht-color-foreground);
+  font-variant-numeric: tabular-nums;
 }
 
 .hta-table__cell {
@@ -586,47 +618,40 @@
   box-shadow: var(--ht-shadow-xl);
 }
 
-/* X-C 卡头：标题 48px + 发丝分隔 */
-.hta-table-card__head { display: flex; align-items: center; min-block-size: 48px; padding: 0 var(--ht-space-5); border-bottom: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); font-weight: var(--ht-font-weight-semibold); color: var(--ht-color-foreground); position: sticky; inset-block-start: 0; background: var(--ht-color-surface); z-index: 1; }
+/* 表格卡头与卡片容器 */
+.hta-table-card__head {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ht-space-12);
+  padding: 0 var(--ht-space-5);
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  font-weight: var(--ht-font-weight-semibold);
+  color: var(--ht-color-foreground);
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ht-color-surface);
+  z-index: var(--ht-z-sticky);
+}
 
-/* 概览关键比率可视化条 */
-.hta-ovrate { display: flex; flex-wrap: wrap; gap: var(--ht-space-5); margin-block-end: var(--ht-space-5); }
-.hta-ovrate__item { flex: 1 1 15rem; display: flex; flex-direction: column; gap: var(--ht-space-1); }
-.hta-ovrate__head { display: flex; justify-content: space-between; font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground-muted); }
-.hta-ovrate__pct { color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
-.hta-ovrate__track { block-size: 0.5rem; border-radius: var(--ht-radius-md); background: var(--ht-color-surface-sunken); overflow: hidden; }
-.hta-ovrate__fill { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); }
+.hta-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-3);
+}
 
-/* 转化漏斗（数据分析） */
-.hta-funnel { display: flex; flex-direction: column; gap: var(--ht-space-2); margin-block: var(--ht-space-5); }
-.hta-funnel__row { display: flex; align-items: center; gap: var(--ht-space-3); font-size: var(--ht-font-size-sm); }
-.hta-funnel__label { inline-size: 6rem; flex: 0 0 auto; color: var(--ht-color-foreground-muted); }
-.hta-funnel__track { flex: 1 1 auto; block-size: 1.25rem; background: var(--ht-color-surface-sunken); border-radius: var(--ht-radius-md); overflow: hidden; }
-.hta-funnel__bar { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); opacity: 0.85; }
-.hta-funnel__val { inline-size: 3rem; flex: 0 0 auto; text-align: end; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
+.hta-group + .hta-group {
+  margin-block-start: var(--ht-space-6);
+}
 
-/* 概览分类快捷入口 */
-.hta-quicknav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ht-space-2); margin-block-end: var(--ht-space-4); }
-.hta-quicknav__item { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-3) var(--ht-space-4); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); cursor: pointer; font-size: var(--ht-font-size-sm); font-family: inherit; }
-.hta-quicknav__item:hover { background: var(--ht-color-surface-sunken); }
+.hta-group__title {
+  margin: 0;
+  color: var(--ht-color-foreground-muted);
+}
 
-/* 概览状态分布条（真实 byStatus 数据） */
-.hta-statusbars { display: flex; flex-direction: column; gap: var(--ht-space-2); }
-.hta-statusbars__row { display: flex; align-items: center; gap: var(--ht-space-3); font-size: var(--ht-font-size-sm); }
-.hta-statusbars__label { inline-size: 8rem; flex: 0 0 auto; color: var(--ht-color-foreground-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hta-statusbars__track { flex: 1 1 auto; block-size: 1rem; background: var(--ht-color-surface-sunken); border-radius: var(--ht-radius-md); overflow: hidden; }
-.hta-statusbars__fill { display: block; block-size: 100%; background: var(--ht-color-primary); border-radius: var(--ht-radius-md); opacity: 0.85; }
-.hta-statusbars__val { inline-size: 3rem; flex: 0 0 auto; text-align: end; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
-
-/* 概览域分组：组标题 + 指标，组间留白（避免字悬空/组挤） */
-.hta-group { display: flex; flex-direction: column; gap: var(--ht-space-3); }
-.hta-group + .hta-group { margin-block-start: var(--ht-space-6); }
-.hta-group__title { margin: 0; color: var(--ht-color-foreground); }
-
-/* === Vercel 风表格 (latest-invoices) === */
-.hta-table { font-variant-numeric: tabular-nums; }
-.hta-table__cell { padding: var(--ht-space-4) var(--ht-space-5); }
-.hta-table-card { border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); overflow: hidden; }
-
-/* === SSOS 概览 stat card: 标题上/数值下/左对齐 === */
-.hta-stat-card--ssos-left { align-items: flex-start; text-align: start; justify-content: flex-start; gap: var(--ht-space-1); min-block-size: auto; }
+.hta-table-card {
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  background: var(--ht-color-surface);
+  box-shadow: var(--ht-shadow-sm);
+  overflow: hidden;
+}

@@ -23,6 +23,8 @@
 // 以下 token 没有忠实的原生等价物，已原样导出为字符串：
 //   - font.sans: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
 //   - font.mono: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
+//   - font.admin: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
+//   - font.admin-mono: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
 //   - shadow.none: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
 //   - shadow.sm: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
 //   - shadow.md: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
@@ -154,8 +156,11 @@ enum HeytaTokens {
     static let lineHeightRelaxed: Double = 1.6
     static let fontSans: String = "'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif"
     static let fontMono: String = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    static let fontAdmin: String = "'DM Sans Variable', 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif"
+    static let fontAdminMono: String = "'DM Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace"
     static let radiusNone: Double = 0  // px
     static let radiusSm: Double = 4  // px
+    static let radiusControl: Double = 6  // px
     static let radiusMd: Double = 8  // px
     static let radiusLg: Double = 12  // px
     static let radiusXl: Double = 16  // px
@@ -212,6 +217,7 @@ enum HeytaTokens {
     static let layoutDetailMinWidth: Double = 288  // px
     static let layoutDetailMaxWidth: Double = 480  // px
     static let layoutProseMax: String = "65ch"
+    static let layoutProseMaxWide: Double = 768  // px
     static let layoutQuadrantMinHeight: Double = 192  // px
     static let layoutPanelMaxHeight: Double = 384  // px
     static let layoutSplashMark: Double = 96  // px

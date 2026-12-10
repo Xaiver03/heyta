@@ -117,8 +117,11 @@
     <x:Double x:Key="HeytaLineHeightRelaxed">1.6</x:Double>
     <x:String x:Key="HeytaFontSans">'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif</x:String>
     <x:String x:Key="HeytaFontMono">'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace</x:String>
+    <x:String x:Key="HeytaFontAdmin">'DM Sans Variable', 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif</x:String>
+    <x:String x:Key="HeytaFontAdminMono">'DM Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace</x:String>
     <x:Double x:Key="HeytaRadiusNone">0</x:Double>
     <x:Double x:Key="HeytaRadiusSm">4</x:Double>
+    <x:Double x:Key="HeytaRadiusControl">6</x:Double>
     <x:Double x:Key="HeytaRadiusMd">8</x:Double>
     <x:Double x:Key="HeytaRadiusLg">12</x:Double>
     <x:Double x:Key="HeytaRadiusXl">16</x:Double>
@@ -175,6 +178,7 @@
     <x:Double x:Key="HeytaLayoutDetailMinWidth">288</x:Double>
     <x:Double x:Key="HeytaLayoutDetailMaxWidth">480</x:Double>
     <x:String x:Key="HeytaLayoutProseMax">65ch</x:String>
+    <x:Double x:Key="HeytaLayoutProseMaxWide">768</x:Double>
     <x:Double x:Key="HeytaLayoutQuadrantMinHeight">192</x:Double>
     <x:Double x:Key="HeytaLayoutPanelMaxHeight">384</x:Double>
     <x:Double x:Key="HeytaLayoutSplashMark">96</x:Double>

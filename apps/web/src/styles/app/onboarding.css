@@ -1,13 +1,13 @@
-/* 首启欢迎 / 功能导览（WelcomeTour）的布局类。
+/* 首启欢迎 / 功能导览（WelcomeTour）的布局类（归入既有 `.ht-sheet` 族，不新开顶层族）。
  * 原先这两行是内联样式（`style={{ display:'flex', … }}`）—— 改成类以守住
  * `check:l4` 的「内联样式只减不增」棘轮；取值与原来逐字一致（space.2）。 */
-.ht-welcome-dots {
+.ht-sheet__welcome-dots {
   display: flex;
   gap: var(--ht-space-2);
   justify-content: center;
 }
 
-.ht-welcome-actions {
+.ht-sheet__welcome-actions {
   display: flex;
   gap: var(--ht-space-2);
   justify-content: flex-end;

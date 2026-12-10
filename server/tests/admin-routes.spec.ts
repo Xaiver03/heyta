@@ -156,6 +156,19 @@ const ALL_ROUTES: readonly (readonly [string, string])[] = [
   ['POST', '/api/admin/subscriptions/grant'],
   ['POST', '/api/admin/subscriptions/upgrade'],
   ['POST', '/api/admin/subscriptions/revoke'],
+  // 2026-12-01 新增的只读运维/运营查询端点（均受同一插件级 `requireAdmin` 闸门保护）
+  ['GET', '/api/admin/retention'],
+  ['GET', '/api/admin/push-tasks'],
+  ['GET', '/api/admin/auto-discounts'],
+  ['GET', '/api/admin/experiments'],
+  ['GET', '/api/admin/export-tasks'],
+  ['GET', '/api/admin/campaigns'],
+  ['GET', '/api/admin/moderation'],
+  ['GET', '/api/admin/rate-limit-hits'],
+  ['GET', '/api/admin/feedback'],
+  ['GET', '/api/admin/audit-logs'],
+  ['GET', '/api/admin/blocklist'],
+  ['GET', '/api/admin/subscriptions/expiring'],
 ];
 
 /**

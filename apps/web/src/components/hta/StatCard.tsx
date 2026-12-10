@@ -7,25 +7,35 @@ export type StatTone = 'default' | 'warning' | 'success' | 'danger';
 export interface StatCardProps {
   readonly label: ReactNode;
   readonly value: ReactNode;
-  /** 可选趋势/补充行（负增长/占比等由宿主给内容与颜色语义）。 */
+  /** 可选右上图标（对齐创业OS StatCard 头部行）。 */
+  readonly icon?: ReactNode;
+  /** 可选次行数据事实（如已验证数、总记录数等）。 */
   readonly trend?: ReactNode;
   readonly tone?: StatTone;
   readonly testID?: string;
 }
 
-/** 单个指标卡。数字走 `tabular-nums`（增减时宽度不跳）。 */
+/** 单个指标卡：上行标题 + 图标，下行等宽大数字 + 可选次行事实。 */
 export function StatCard({
   label,
   value,
+  icon,
   trend,
   tone = 'default',
   testID,
 }: StatCardProps): React.JSX.Element {
   return (
-    <div className={`hta-stat-card hta-stat-card--${tone} hta-stat-card--ssos-left`} data-testid={testID}>
-      <span className="hta-stat-card__label ht-type-caption">{label}</span>
-      <span className="hta-stat-card__value ht-type-numeric-display">{value}</span>
-      {trend === undefined ? null : <span className="hta-stat-card__trend ht-type-caption">{trend}</span>}
+    <div className={`hta-stat-card hta-stat-card--${tone}`} data-testid={testID}>
+      <div className="hta-stat-card__head">
+        <span className="hta-stat-card__label ht-type-body-sm">{label}</span>
+        {icon === undefined ? null : (
+          <span className="hta-stat-card__icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+      </div>
+      <span className="hta-stat-card__value ht-type-numeric-summary">{value}</span>
+      {trend === undefined ? null : <span className="hta-stat-card__trend ht-type-row-meta">{trend}</span>}
     </div>
   );
 }
@@ -35,7 +45,7 @@ export interface MetricGridProps {
   readonly testID?: string;
 }
 
-/** 多张统计卡的栅格：token 栅格 + 同行等高（grid 默认 stretch）。 */
+/** 多张统计卡的栅格：默认 4 列自适应，窄屏折 2 列。 */
 export function MetricGrid({ children, testID }: MetricGridProps): React.JSX.Element {
   return (
     <div className="hta-metric-grid" data-testid={testID}>

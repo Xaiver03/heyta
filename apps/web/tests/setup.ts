@@ -169,3 +169,17 @@ if (typeof Element !== 'undefined' && typeof Element.prototype.scrollTo !== 'fun
     // 同上：jsdom 没有滚动位置可言。
   };
 }
+
+/**
+ * Radix UI（Dialog / Select / Tabs / Popover）在挂载时读取 `ResizeObserver`
+ * （`@radix-ui/react-use-size`）；jsdom 未内置该构造函数，导致任何渲染 Radix 控件的用例崩溃。
+ */
+if (typeof globalThis.ResizeObserver !== 'function') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe(): void {
+      // jsdom 无布局引擎
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}

@@ -1,18 +1,40 @@
-import { useState } from 'react';
-import { useI18n } from '@heyta/i18n/provider';
+import { ICON_SIZE } from '@heyta/design-system';
+import { useI18n, type MessageKey } from '@heyta/i18n/provider';
+import {
+  ArrowRight,
+  Bot,
+  ChartColumn,
+  CreditCard,
+  Receipt,
+  TicketPercent,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { MetricGrid, StatCard } from '../../../components/hta/index.js';
 
-import type { AdminStoreState } from '../store.js';
+import type { AdminStoreState, AdminTab } from '../store.js';
 
 import { formatMoney } from './shared.js';
-import { AnalyticsSection } from './AnalyticsSection.js';
+
+interface QuickEntry {
+  readonly tab: AdminTab;
+  readonly labelKey: MessageKey;
+  readonly icon: LucideIcon;
+}
+
+const QUICK_ENTRIES: readonly QuickEntry[] = [
+  { tab: 'users', labelKey: 'web.admin.menu.users', icon: Users },
+  { tab: 'subscriptions', labelKey: 'web.admin.menu.subscriptions', icon: CreditCard },
+  { tab: 'revenue', labelKey: 'web.admin.menu.billing', icon: ChartColumn },
+  { tab: 'ai-gateway', labelKey: 'web.admin.tab.aiGateway', icon: Bot },
+];
 
 /**
- * 概览：只读核心 KPI。数据全部来自 `GET /api/admin/overview`，一个数都不算。
- *
- * 参考 Vercel dashboard 的 Card 版式：只放**核心指标大卡**（大数字 + 大留白 + 10px 圆角 + 发丝线 + 极轻阴影），
- * 不再把每个域的细分数字全平铺堆一屏（细分在各子菜单里看）。顶部保留 7 分类快捷入口与三条关键比率。
+ * 控制台概览（对齐创业OS `AdminDashboard` 版式）：
+ * - 核心指标 4 列 KPI 卡片（用户 / 有效订阅 / 订单 / 已付营收）
+ * - 下半双栏：左列「订阅状态分布 + 优惠与邀请汇总」，右列「2×2 快捷入口」
+ * - 全部读数直接来自 `GET /api/admin/overview`，不伪造口径、不画误导性进度条。
  */
 export function OverviewSection({
   store,
@@ -20,71 +42,161 @@ export function OverviewSection({
   store: AdminStoreState;
 }): React.JSX.Element | null {
   const { t } = useI18n();
-  const [view, setView] = useState<'overview' | 'analytics'>(store.activeTab === 'analytics' ? 'analytics' : 'overview');
-  const tabs = (
-    <div className="hta-subtabs" role="tablist">
-      <button type="button" role="tab" aria-selected={view === 'overview'} className={`hta-subtab${view === 'overview' ? ' hta-subtab--active' : ''}`} onClick={() => setView('overview')}>{t('web.admin.tab.overview')}</button>
-      <button type="button" role="tab" aria-selected={view === 'analytics'} className={`hta-subtab${view === 'analytics' ? ' hta-subtab--active' : ''}`} onClick={() => { setView('analytics'); void store.loadRetention(); }}>{t('web.admin.tab.analytics')}</button>
-    </div>
-  );
   const overview = store.overview;
-  if (view === 'analytics') {
-    return (
-      <div data-testid="admin-overview">
-        {tabs}
-        <AnalyticsSection store={store} />
-      </div>
-    );
-  }
   if (overview === null) return null;
 
   const { users, subscriptions, orders, coupons, invites } = overview;
-  const rate = (part: number, whole: number): string => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '0%');
-  const rates = [
-    { label: t('web.admin.overview.users.verified'), pct: rate(users.verified, users.total) },
-    { label: t('web.admin.overview.subs.active'), pct: rate(subscriptions.active, subscriptions.total) },
-    { label: t('web.admin.overview.coupons.enabled'), pct: rate(coupons.enabled, coupons.total) },
-  ];
 
-  const kpis = [
-    { label: t('web.admin.overview.users.total'), value: users.total },
-    { label: t('web.admin.overview.subs.active'), value: subscriptions.active },
-    { label: t('web.admin.overview.orders.total'), value: orders.total },
-    { label: t('web.admin.overview.coupons.total'), value: coupons.total },
-    { label: t('web.admin.overview.coupons.used'), value: coupons.settledRedemptions },
-    { label: t('web.admin.overview.invites.referrals'), value: invites.referrals },
-  ];
+  const paidOrdersCount = orders.paidByCurrency.reduce((sum, row) => sum + row.paidOrders, 0);
+  const primaryRevenue = orders.paidByCurrency[0];
+  const revenueDisplay =
+    primaryRevenue === undefined
+      ? formatMoney(0, 'CNY')
+      : formatMoney(primaryRevenue.revenueMinor, primaryRevenue.currency);
+  const revenueSub =
+    orders.paidByCurrency.length === 0
+      ? t('web.admin.overview.emptyCurrency')
+      : orders.paidByCurrency
+          .map((row) => `${row.currency} ${formatMoney(row.revenueMinor, row.currency)}`)
+          .join(' · ');
 
   return (
-    <div data-testid="admin-overview">
-      {tabs}
+    <div className="hta-overview" data-testid="admin-overview">
+      <section className="hta-group">
+        <h2 className="hta-group__title ht-type-panel-title">{t('web.admin.overview.section.core')}</h2>
+        <MetricGrid>
+          <StatCard
+            label={t('web.admin.overview.users.total')}
+            value={users.total}
+            icon={<Users size={ICON_SIZE.xs} />}
+            trend={t('web.admin.overview.users.sub', {
+              verified: users.verified,
+              locked: users.locked,
+            })}
+            tone={users.locked > 0 ? 'warning' : 'default'}
+          />
+          <StatCard
+            label={t('web.admin.overview.subs.active')}
+            value={subscriptions.active}
+            icon={<CreditCard size={ICON_SIZE.xs} />}
+            trend={t('web.admin.overview.subs.sub', { total: subscriptions.total })}
+            tone={subscriptions.active > 0 ? 'success' : 'default'}
+          />
+          <StatCard
+            label={t('web.admin.overview.orders.total')}
+            value={orders.total}
+            icon={<Receipt size={ICON_SIZE.xs} />}
+            trend={t('web.admin.overview.orders.sub', { paid: paidOrdersCount })}
+          />
+          <StatCard
+            label={t('web.admin.overview.orders.revenue')}
+            value={revenueDisplay}
+            icon={<ChartColumn size={ICON_SIZE.xs} />}
+            trend={revenueSub}
+          />
+        </MetricGrid>
+      </section>
 
-      <div className="hta-ovrate">
-        {rates.map((r) => (
-          <div key={r.label} className="hta-ovrate__item">
-            <div className="hta-ovrate__head">
-              <span>{r.label}</span>
-              <span className="hta-ovrate__pct">{r.pct}</span>
+      <div className="hta-overview-split">
+        <section className="hta-panel-card">
+          <div className="hta-panel-card__head">
+            <h2 className="hta-panel-card__title">
+              <CreditCard size={ICON_SIZE.xs} aria-hidden="true" />
+              <span>{t('web.admin.overview.section.subs')}</span>
+            </h2>
+            <button
+              type="button"
+              className="hta-panel-card__link"
+              onClick={() => store.setActiveTab('subscriptions')}
+            >
+              <span>{t('web.admin.overview.viewAll')}</span>
+              <ArrowRight size={ICON_SIZE.xs} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="hta-panel-card__body">
+            {subscriptions.byStatus.length === 0 ? (
+              <p className="hta-panel-card__empty">{t('web.admin.list.none')}</p>
+            ) : (
+              <ul className="hta-kv-list">
+                {subscriptions.byStatus.map((row) => (
+                  <li key={row.status ?? 'null'} className="hta-kv-list__row">
+                    <span className="hta-kv-list__label">{row.status ?? '—'}</span>
+                    <span className="hta-kv-list__val">{row.count}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="hta-panel-card__divider" />
+
+            <div className="hta-panel-card__subhead ht-type-group-label">
+              <TicketPercent size={ICON_SIZE.xs} aria-hidden="true" />
+              <span>{t('web.admin.overview.section.growth')}</span>
+              <button
+                type="button"
+                className="hta-panel-card__link"
+                onClick={() => store.setActiveTab('coupons')}
+              >
+                <span>{t('web.admin.overview.viewAll')}</span>
+                <ArrowRight size={ICON_SIZE.xs} aria-hidden="true" />
+              </button>
             </div>
-            <div className="hta-ovrate__track">
-              <span className="hta-ovrate__fill" style={{ inlineSize: r.pct }} />
+            <ul className="hta-kv-list">
+              <li className="hta-kv-list__row">
+                <span className="hta-kv-list__label">{t('web.admin.overview.coupons.total')}</span>
+                <span className="hta-kv-list__val">
+                  {coupons.total}
+                  <span className="hta-kv-list__meta ht-type-row-meta">
+                    {t('web.admin.overview.coupons.sub', {
+                      enabled: coupons.enabled,
+                      used: coupons.settledRedemptions,
+                    })}
+                  </span>
+                </span>
+              </li>
+              <li className="hta-kv-list__row">
+                <span className="hta-kv-list__label">{t('web.admin.overview.invites.referrals')}</span>
+                <span className="hta-kv-list__val">
+                  {invites.referrals}
+                  <span className="hta-kv-list__meta ht-type-row-meta">
+                    {t('web.admin.overview.invites.sub', {
+                      codes: invites.codes,
+                      activated: invites.referralsActivated,
+                    })}
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="hta-panel-card">
+          <div className="hta-panel-card__head">
+            <h2 className="hta-panel-card__title">{t('web.admin.overview.section.quick')}</h2>
+          </div>
+          <div className="hta-panel-card__body">
+            <div className="hta-quickgrid">
+              {QUICK_ENTRIES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.tab}
+                    type="button"
+                    className="hta-quickcard"
+                    onClick={() => store.setActiveTab(item.tab)}
+                  >
+                    <span className="hta-quickcard__icon" aria-hidden="true">
+                      <Icon size={ICON_SIZE.sm} />
+                    </span>
+                    <span className="hta-quickcard__label">{t(item.labelKey)}</span>
+                    <ArrowRight size={ICON_SIZE.xs} className="hta-quickcard__arrow" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
           </div>
-        ))}
+        </section>
       </div>
-
-      <MetricGrid>
-        {kpis.map((k) => (
-          <StatCard key={k.label} label={k.label} value={k.value} />
-        ))}
-        {orders.paidByCurrency.map((row) => (
-          <StatCard
-            key={row.currency}
-            label={t('web.admin.overview.orders.revenue')}
-            value={formatMoney(row.revenueMinor, row.currency)}
-          />
-        ))}
-      </MetricGrid>
     </div>
   );
 }

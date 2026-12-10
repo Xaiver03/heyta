@@ -126,8 +126,13 @@ export interface HeytaNativeTokens {
   readonly 'font.sans': string;
   /** CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。 */
   readonly 'font.mono': string;
+  /** CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。 */
+  readonly 'font.admin': string;
+  /** CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。 */
+  readonly 'font.admin-mono': string;
   readonly 'radius.none': number;
   readonly 'radius.sm': number;
+  readonly 'radius.control': number;
   readonly 'radius.md': number;
   readonly 'radius.lg': number;
   readonly 'radius.xl': number;
@@ -196,6 +201,7 @@ export interface HeytaNativeTokens {
   readonly 'layout.detail-max-width': number;
   /** 相对单位依赖当前字号，无法换算为原生数值常量；已原样导出为字符串。 */
   readonly 'layout.prose-max': string;
+  readonly 'layout.prose-max-wide': number;
   readonly 'layout.quadrant-min-height': number;
   readonly 'layout.panel-max-height': number;
   readonly 'layout.splash-mark': number;
@@ -387,8 +393,11 @@ export const lightTokens: HeytaNativeTokens = {
   'line-height.relaxed': 1.6,
   'font.sans': "'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
   'font.mono': "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  'font.admin': "'DM Sans Variable', 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif",
+  'font.admin-mono': "'DM Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace",
   'radius.none': 0,
   'radius.sm': 4,
+  'radius.control': 6,
   'radius.md': 8,
   'radius.lg': 12,
   'radius.xl': 16,
@@ -445,6 +454,7 @@ export const lightTokens: HeytaNativeTokens = {
   'layout.detail-min-width': 288,
   'layout.detail-max-width': 480,
   'layout.prose-max': "65ch",
+  'layout.prose-max-wide': 768,
   'layout.quadrant-min-height': 192,
   'layout.panel-max-height': 384,
   'layout.splash-mark': 96,
@@ -632,8 +642,11 @@ export const darkTokens: HeytaNativeTokens = {
   'line-height.relaxed': 1.6,
   'font.sans': "'HarmonyOS_Sans_SC', 'HarmonyOS Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
   'font.mono': "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  'font.admin': "'DM Sans Variable', 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif",
+  'font.admin-mono': "'DM Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace",
   'radius.none': 0,
   'radius.sm': 4,
+  'radius.control': 6,
   'radius.md': 8,
   'radius.lg': 12,
   'radius.xl': 16,
@@ -690,6 +703,7 @@ export const darkTokens: HeytaNativeTokens = {
   'layout.detail-min-width': 288,
   'layout.detail-max-width': 480,
   'layout.prose-max': "65ch",
+  'layout.prose-max-wide': 768,
   'layout.quadrant-min-height': 192,
   'layout.panel-max-height': 384,
   'layout.splash-mark': 96,

@@ -22,6 +22,8 @@
 // 以下 token 没有忠实的原生等价物，已原样导出为字符串：
 //   - font.sans: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
 //   - font.mono: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
+//   - font.admin: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
+//   - font.admin-mono: CSS 字体栈不是原生端的字体选择方式；原样导出仅作参考，请配置等价系统字体（iOS: SF Pro / PingFang SC，HarmonyOS: HarmonyOS Sans）。
 //   - shadow.none: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
 //   - shadow.sm: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
 //   - shadow.md: box-shadow 是 CSS 复合语法，与 SwiftUI / ArkUI 的阴影模型不同；已原样导出，需各端自行构造（偏移 / 模糊 / 颜色）。
@@ -151,8 +153,11 @@ export const HEYTA_LINE_HEIGHT_NORMAL: number = 1.5;
 export const HEYTA_LINE_HEIGHT_RELAXED: number = 1.6;
 export const HEYTA_FONT_SANS: string = '\'HarmonyOS_Sans_SC\', \'HarmonyOS Sans SC\', \'PingFang SC\', -apple-system, BlinkMacSystemFont, \'Helvetica Neue\', \'Segoe UI\', \'Hiragino Sans GB\', \'Microsoft YaHei\', \'Noto Sans SC\', sans-serif';
 export const HEYTA_FONT_MONO: string = '\'JetBrains Mono\', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const HEYTA_FONT_ADMIN: string = '\'DM Sans Variable\', \'DM Sans\', \'PingFang SC\', \'Hiragino Sans GB\', \'Noto Sans SC\', \'Microsoft YaHei\', system-ui, -apple-system, sans-serif';
+export const HEYTA_FONT_ADMIN_MONO: string = '\'DM Mono\', ui-monospace, \'SF Mono\', \'JetBrains Mono\', monospace';
 export const HEYTA_RADIUS_NONE: number = 0;  // px
 export const HEYTA_RADIUS_SM: number = 4;  // px
+export const HEYTA_RADIUS_CONTROL: number = 6;  // px
 export const HEYTA_RADIUS_MD: number = 8;  // px
 export const HEYTA_RADIUS_LG: number = 12;  // px
 export const HEYTA_RADIUS_XL: number = 16;  // px
@@ -209,6 +214,7 @@ export const HEYTA_LAYOUT_DETAIL_WIDTH: number = 352;  // px
 export const HEYTA_LAYOUT_DETAIL_MIN_WIDTH: number = 288;  // px
 export const HEYTA_LAYOUT_DETAIL_MAX_WIDTH: number = 480;  // px
 export const HEYTA_LAYOUT_PROSE_MAX: string = '65ch';
+export const HEYTA_LAYOUT_PROSE_MAX_WIDE: number = 768;  // px
 export const HEYTA_LAYOUT_QUADRANT_MIN_HEIGHT: number = 192;  // px
 export const HEYTA_LAYOUT_PANEL_MAX_HEIGHT: number = 384;  // px
 export const HEYTA_LAYOUT_SPLASH_MARK: number = 96;  // px

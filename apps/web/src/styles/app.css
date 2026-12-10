@@ -60,6 +60,6 @@
    保证全局焦点规则仍在级联最末（check:focus-single-source 的硬约束）。 */
 @import './app/app-lock.css';
 
-@import './app/borderless-controls.css';
-
 @import './app/onboarding.css';
+
+@import './app/borderless-controls.css';

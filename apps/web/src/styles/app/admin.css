@@ -1,26 +1,727 @@
-/* ── 运营管理后台（ADR-0038）──────────────────────────────────
- * 只给运营者看的一段界面。取值全部来自 design tokens ——
- * 裸 hex / px 会被 `pnpm check:design` 打回（AGENTS §5 三条硬规则）。
- *
- * 🔴 **类名挂在既有的 `.ht-settings` 族下，不新开 `.ht-admin` 族。**
- * `pnpm check:row-single-source` 的断言 B 钉着"app.css 顶层 `ht-*` 前缀族只减不增"
- * （基线 28）。第一版我开了一个 `.ht-admin` 族，正好把数字顶到 29 被门禁拦下 ——
- * 门禁的立场是：**新视图不该长出新前缀族**，该复用的是既有模式层。
- * 这个面板本来就是设置页里的一节（`ht-settings__section`），
- * 所以折进 `ht-settings__admin-*` 是它本来该在的位置，不是妥协。
- *
- * 形状上刻意**不引入表格**：后台的几个列表都是"一行一个对象、
- * 左边主体右边元信息"，用 flex 行比 table 更能在窄屏下自然折行，
- * 也不需要为 table 单独发明一套间距 token。
+/* ── 运营管理后台（ADR-0038 + 创业OS 三级外壳对齐）──────────────
+ * 单一来源样式表：消除历史五代叠层补丁，所有取值消费 `--ht-*` token，
+ * 焦点环统一由末尾 `borderless-controls.css` 承接，不在此处覆盖 `:focus-visible`。
  */
+
+/* ── 独立后台外壳（`/admin`）：深色反转侧栏 + 浅灰底内容区 ───── */
+.ht-settings__console {
+  display: flex;
+  flex-direction: column;
+  block-size: 100svh;
+  overflow: hidden;
+  background: var(--ht-color-surface-subtle);
+  color: var(--ht-color-foreground);
+  font-family: var(--ht-font-admin);
+  --ht-font-mono: var(--ht-font-admin-mono);
+}
+
+.ht-settings__console-main {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.ht-settings__console-nav {
+  box-sizing: border-box;
+  flex: 0 0 15.5rem;
+  inline-size: 15.5rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--ht-color-foreground);
+  color: var(--ht-color-foreground-inverse);
+  overflow: hidden;
+  transition: inline-size var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings__console-nav--collapsed {
+  flex-basis: 4rem;
+  inline-size: 4rem;
+}
+
+.ht-settings__console-brand {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  padding: var(--ht-space-4);
+  border-block-end: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent);
+  color: var(--ht-color-foreground-inverse);
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-semibold);
+  letter-spacing: var(--ht-tracking-title);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ht-settings__console-brandMark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ht-space-8);
+  block-size: var(--ht-space-8);
+  border-radius: var(--ht-radius-md);
+  background: color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent);
+  color: var(--ht-color-foreground-inverse);
+}
+
+.ht-settings__console-navScroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--ht-space-3) var(--ht-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+}
+
+.ht-settings__console-navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+}
+
+.ht-settings__console-navGroup + .ht-settings__console-navGroup {
+  margin-block-start: var(--ht-space-3);
+}
+
+.ht-settings__console-navGroupLabel {
+  padding: var(--ht-space-1) var(--ht-space-3);
+  color: color-mix(in srgb, var(--ht-color-foreground-inverse) 50%, transparent);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ht-settings__console-navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+  min-block-size: var(--ht-space-8);
+  padding: var(--ht-space-2) var(--ht-space-3);
+  border: 0;
+  border-radius: var(--ht-radius-control);
+  background: transparent;
+  color: color-mix(in srgb, var(--ht-color-foreground-inverse) 72%, transparent);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard),
+    color var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings__console-navItem:hover {
+  background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent);
+  color: var(--ht-color-foreground-inverse);
+}
+
+.ht-settings__console-navItem--current,
+.ht-settings__console-navItem--current:hover {
+  background: color-mix(in srgb, var(--ht-color-foreground-inverse) 14%, transparent);
+  color: var(--ht-color-foreground-inverse);
+  font-weight: var(--ht-font-weight-semibold);
+}
+
+.ht-settings__console-navFooter {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+  padding: var(--ht-space-2);
+  border-block-start: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent);
+}
+
+.ht-settings__console-navfootLink,
+.ht-settings__console-collapse {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+  min-block-size: var(--ht-space-8);
+  padding: var(--ht-space-2) var(--ht-space-3);
+  border: 0;
+  border-radius: var(--ht-radius-control);
+  background: transparent;
+  color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard),
+    color var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings__console-navfootLink:hover,
+.ht-settings__console-collapse:hover {
+  background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent);
+  color: var(--ht-color-foreground-inverse);
+}
+
+.ht-settings__console-nav--collapsed .ht-settings__console-brand,
+.ht-settings__console-nav--collapsed .ht-settings__console-navItem,
+.ht-settings__console-nav--collapsed .ht-settings__console-navfootLink,
+.ht-settings__console-nav--collapsed .ht-settings__console-collapse {
+  justify-content: center;
+  padding-inline: var(--ht-space-2);
+}
+
+.ht-settings__console-nav--collapsed .ht-settings__console-navItem-label,
+.ht-settings__console-nav--collapsed .ht-settings__console-navGroupLabel {
+  display: none;
+}
+
+.ht-settings__console-nav--collapsed .ht-settings__console-collapse svg {
+  transform: rotate(180deg);
+}
+
+/* 暗色主题：侧栏保持深灰表面而不是随 foreground 反相成纯白 */
+[data-theme='dark'] .ht-settings__console-nav {
+  background: var(--ht-color-surface);
+  color: var(--ht-color-foreground);
+  border-inline-end: var(--ht-border-width-thin) solid var(--ht-color-border);
+}
+
+[data-theme='dark'] .ht-settings__console-brand {
+  border-block-end-color: var(--ht-color-border-subtle);
+  color: var(--ht-color-foreground);
+}
+
+[data-theme='dark'] .ht-settings__console-brandMark {
+  background: var(--ht-color-surface-sunken);
+  color: var(--ht-color-primary);
+}
+
+[data-theme='dark'] .ht-settings__console-navGroupLabel {
+  color: var(--ht-color-foreground-subtle);
+}
+
+[data-theme='dark'] .ht-settings__console-navItem,
+[data-theme='dark'] .ht-settings__console-navfootLink,
+[data-theme='dark'] .ht-settings__console-collapse {
+  color: var(--ht-color-foreground-muted);
+}
+
+[data-theme='dark'] .ht-settings__console-navItem:hover,
+[data-theme='dark'] .ht-settings__console-navfootLink:hover,
+[data-theme='dark'] .ht-settings__console-collapse:hover,
+[data-theme='dark'] .ht-settings__console-navItem--current,
+[data-theme='dark'] .ht-settings__console-navItem--current:hover {
+  background: var(--ht-color-hover);
+  color: var(--ht-color-foreground);
+}
+
+[data-theme='dark'] .ht-settings__console-navFooter {
+  border-block-start-color: var(--ht-color-border-subtle);
+}
+
+/* ── 右侧主内容区 ───────────────────────────────────────────── */
+.ht-settings__console-content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--ht-space-6) var(--ht-space-8);
+  background: var(--ht-color-surface-subtle);
+}
+
+.hta-console-inner {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.ht-settings__console-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-5);
+}
+
+.ht-settings__console-status {
+  max-inline-size: var(--ht-size-capture-panel-max-width);
+  margin: var(--ht-space-8) auto;
+  padding: var(--ht-space-6);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  background: var(--ht-color-surface);
+  box-shadow: var(--ht-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-3);
+  align-items: flex-start;
+}
+
+.ht-settings__console-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  block-size: var(--ht-space-8);
+  padding-inline: var(--ht-space-3);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-control);
+  background: var(--ht-color-surface);
+  color: var(--ht-color-foreground);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--ht-shadow-sm);
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard),
+    border-color var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings__console-action:hover {
+  background: var(--ht-color-surface-subtle);
+  border-color: var(--ht-color-border-strong);
+}
+
+.ht-settings__console-action:active {
+  background: var(--ht-color-surface-sunken);
+}
+
+/* ── 页头 + 菜单内三级药丸 Tab（对齐创业OS AdminSectionTabs） ── */
+.hta-pagehead {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-3);
+}
+
+.hta-pagehead__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ht-space-10);
+  block-size: var(--ht-space-10);
+  border-radius: var(--ht-radius-md);
+  background: var(--ht-color-primary-subtle);
+  color: var(--ht-color-primary);
+  flex: 0 0 auto;
+}
+
+.hta-pagehead__title {
+  margin: 0;
+  font-size: var(--ht-font-size-xl);
+  font-weight: var(--ht-font-weight-semibold);
+  line-height: var(--ht-line-height-tight);
+  letter-spacing: var(--ht-tracking-title);
+  color: var(--ht-color-foreground);
+}
+
+.hta-pagehead__refresh {
+  margin-inline-start: auto;
+}
+
+.hta-subtabs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ht-space-1);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding: var(--ht-space-1);
+  border-radius: var(--ht-radius-md);
+  background: var(--ht-color-surface-sunken);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+}
+
+.hta-subtab {
+  flex: 0 0 auto;
+  appearance: none;
+  border: var(--ht-border-width-thin) solid transparent;
+  background: transparent;
+  color: var(--ht-color-foreground-muted);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  padding: var(--ht-space-1) var(--ht-space-3);
+  min-block-size: var(--ht-space-8);
+  border-radius: var(--ht-radius-control);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard),
+    color var(--ht-duration-fast) var(--ht-ease-standard),
+    box-shadow var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.hta-subtab:hover {
+  color: var(--ht-color-foreground);
+}
+
+.hta-subtab--active {
+  background: var(--ht-color-surface);
+  color: var(--ht-color-foreground);
+  border-color: var(--ht-color-border-subtle);
+  box-shadow: var(--ht-shadow-sm);
+  font-weight: var(--ht-font-weight-semibold);
+}
+
+/* ── 控制台概览布局（KPI + 双栏分布卡与快捷入口） ───────────── */
+.hta-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-6);
+}
+
+.hta-overview-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ht-space-5);
+  align-items: start;
+}
+
+@media (max-width: 63.9375rem) {
+  .hta-overview-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hta-panel-card {
+  display: flex;
+  flex-direction: column;
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  background: var(--ht-color-surface);
+  box-shadow: var(--ht-shadow-sm);
+  overflow: hidden;
+}
+
+.hta-panel-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-3);
+  padding: var(--ht-space-4) var(--ht-space-5);
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+}
+
+.hta-panel-card__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-semibold);
+  color: var(--ht-color-foreground);
+}
+
+.hta-panel-card__subhead {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  margin-block-end: var(--ht-space-2);
+  color: var(--ht-color-foreground);
+}
+
+.hta-panel-card__subhead .hta-panel-card__link {
+  margin-inline-start: auto;
+}
+
+.hta-panel-card__link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  color: var(--ht-color-primary);
+  font-family: inherit;
+  font-size: var(--ht-font-size-xs);
+  font-weight: var(--ht-font-weight-medium);
+  cursor: pointer;
+}
+
+.hta-panel-card__link:hover {
+  color: var(--ht-color-primary-hover);
+}
+
+.hta-panel-card__body {
+  padding: var(--ht-space-4) var(--ht-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-3);
+}
+
+.hta-panel-card__divider {
+  border-block-start: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  margin-block: var(--ht-space-1);
+}
+
+.hta-panel-card__empty {
+  margin: 0;
+  color: var(--ht-color-foreground-subtle);
+  font-size: var(--ht-font-size-md);
+}
+
+.hta-kv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hta-kv-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-3);
+  padding-block: var(--ht-space-2);
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  font-size: var(--ht-font-size-md);
+}
+
+.hta-kv-list__row:last-child {
+  border-block-end: 0;
+}
+
+.hta-kv-list__label {
+  color: var(--ht-color-foreground-muted);
+}
+
+.hta-kv-list__val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ht-space-2);
+  color: var(--ht-color-foreground);
+  font-weight: var(--ht-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hta-kv-list__meta {
+  color: var(--ht-color-foreground-subtle);
+}
+
+.hta-quickgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ht-space-3);
+}
+
+@media (max-width: 48rem) {
+  .hta-quickgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hta-quickcard {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-3);
+  padding: var(--ht-space-4);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-md);
+  background: var(--ht-color-surface);
+  color: var(--ht-color-foreground);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard),
+    border-color var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.hta-quickcard:hover {
+  background: var(--ht-color-surface-subtle);
+  border-color: var(--ht-color-primary);
+}
+
+.hta-quickcard__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ht-space-8);
+  block-size: var(--ht-space-8);
+  border-radius: var(--ht-radius-control);
+  background: var(--ht-color-primary-subtle);
+  color: var(--ht-color-primary);
+  flex: 0 0 auto;
+}
+
+.hta-quickcard__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.hta-quickcard__arrow {
+  flex: 0 0 auto;
+  color: var(--ht-color-foreground-subtle);
+}
+
+/* ── 后台通用列表 / 表单 / 详情 / 搜索栏 ────────────────────── */
+.ht-settings__console-content form {
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  box-shadow: var(--ht-shadow-sm);
+  padding: var(--ht-space-5);
+  margin-block-end: var(--ht-space-4);
+}
+
+.ht-settings__console-content form.hta-searchbar {
+  padding: var(--ht-space-3) var(--ht-space-4);
+}
+
+.ht-settings__console-content .hta-list-state:not(:has(.hta-table-wrap)),
+.hta-empty-card {
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  box-shadow: var(--ht-shadow-sm);
+  padding: var(--ht-space-8) var(--ht-space-6);
+}
+
+.hta-searchbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+  position: relative;
+}
+
+.hta-searchbar__icon {
+  position: absolute;
+  inset-inline-start: calc(var(--ht-space-4) + var(--ht-space-3));
+  color: var(--ht-color-foreground-subtle);
+  pointer-events: none;
+}
+
+.hta-searchbar__input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: var(--ht-size-field-height);
+  padding-inline-start: calc(var(--ht-space-3) * 2 + 1rem);
+  padding-inline-end: var(--ht-space-3);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-control);
+  background: var(--ht-color-surface);
+  color: var(--ht-color-foreground);
+  font-family: inherit;
+  font-size: var(--ht-font-size-sm);
+}
+
+.hta-searchbar .ht-btn {
+  flex: 0 0 auto;
+}
+
+.ht-settings__console-content .ht-btn {
+  border-radius: var(--ht-radius-control);
+}
+
+.ht-settings__console-content .ht-input,
+.ht-settings__console-content .hta-select__trigger,
+.ht-settings__console-content .ht-settings__admin-input {
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-control);
+  background: var(--ht-color-surface);
+}
+
+.hta-admin-table th {
+  white-space: nowrap;
+}
+
+.hta-table__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--ht-space-2);
+  padding: var(--ht-space-3) var(--ht-space-4);
+  border-block-start: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+}
+
+.hta-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--ht-space-4);
+  margin: 0 0 var(--ht-space-4);
+}
+
+.hta-kv__row {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ht-space-2) 0;
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+}
+
+.hta-kv__row dt {
+  font-size: var(--ht-font-size-xs);
+  color: var(--ht-color-foreground-subtle);
+}
+
+.hta-kv__row dd {
+  margin: 0;
+  font-size: var(--ht-font-size-sm);
+  font-weight: var(--ht-font-weight-medium);
+  color: var(--ht-color-foreground);
+}
+
+.hta-kv__row dd.hta-mono {
+  font-family: var(--ht-font-mono);
+  color: var(--ht-color-foreground-muted);
+}
+
+.hta-entlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-1);
+  margin-block-end: var(--ht-space-4);
+}
+
+.hta-ent {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+}
+
+.hta-ent__label {
+  font-size: var(--ht-font-size-sm);
+  color: var(--ht-color-foreground);
+}
+
+.hta-ent__meta {
+  font-size: var(--ht-font-size-xs);
+  color: var(--ht-color-foreground-subtle);
+}
+
+.hta-dayfield {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+}
+
+.hta-dayfield > textarea {
+  inline-size: 100%;
+}
+
+.hta-dayfield__add {
+  inline-size: auto;
+  max-inline-size: 12rem;
+}
+
+/* ── 设置页内嵌后台与旧列表段兼容 ───────────────────────────── */
 .ht-settings__admin-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   align-items: center;
   gap: var(--ht-space-1);
 }
 
 .ht-settings__admin-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
   appearance: none;
   border: 0;
   border-radius: var(--ht-radius-full);
@@ -38,10 +739,8 @@
   color: var(--ht-color-foreground);
 }
 
-/* 🔴 焦点环不许抹掉（AGENTS §5「容易犯的几个错」）。 */
 .ht-settings__admin-tab--active {
   background: var(--ht-color-primary-subtle);
-  border-color: var(--ht-color-primary);
   color: var(--ht-color-primary);
 }
 
@@ -51,27 +750,20 @@
   margin-inline-start: auto;
 }
 
-.ht-settings__admin-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--ht-space-2);
-}
-
 .ht-settings__admin-stat {
   display: flex;
   flex-direction: column;
   gap: var(--ht-space-1);
   padding: var(--ht-space-3);
-  border: 0;
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
   border-radius: var(--ht-radius-md);
-  background: var(--ht-color-surface-raised);
+  background: var(--ht-color-surface);
 }
 
 .ht-settings__admin-statValue {
   color: var(--ht-color-foreground);
   font-size: var(--ht-font-size-lg);
   font-weight: var(--ht-font-weight-semibold);
-  /* 数字等宽：统计值增减时宽度不跳（与 `.ht-due` 同一条理由）。 */
   font-variant-numeric: tabular-nums;
 }
 
@@ -80,35 +772,16 @@
   font-size: var(--ht-font-size-xs);
 }
 
-.ht-settings__admin-search {
-  display: flex;
-  align-items: center;
-  gap: var(--ht-space-2);
-}
-
 .ht-settings__admin-input {
   flex: 1;
   min-inline-size: 0;
   padding: var(--ht-space-2);
-  border: var(--ht-border-width-thin) solid transparent;
-  border-radius: var(--ht-radius-sm);
-  background: var(--ht-color-background);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-control);
+  background: var(--ht-color-surface);
   color: var(--ht-color-foreground);
-  font-family: var(--ht-font-sans);
+  font-family: inherit;
   font-size: var(--ht-font-size-sm);
-}
-
-.ht-settings__admin-input--narrow {
-  inline-size: 6rem;
-  flex: none;
-}
-
-/* 退款那一排的筛选框：默认 `flex: 1` 在这一排里被挤得太窄，
-   中英两种 placeholder 都会被裁掉最后一个词（看图实测「按用户编号筛…」）。
-   固定宽度按英文那句（17 个字符）取。 */
-.ht-settings__admin-input--filter {
-  inline-size: 11rem;
-  flex: none;
 }
 
 .ht-settings__admin-btn {
@@ -116,12 +789,12 @@
   align-items: center;
   gap: var(--ht-space-1);
   appearance: none;
-  border: 0;
-  border-radius: var(--ht-radius-sm);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-control);
   background: var(--ht-color-surface);
   color: var(--ht-color-foreground);
   cursor: pointer;
-  font-family: var(--ht-font-sans);
+  font-family: inherit;
   font-size: var(--ht-font-size-sm);
   font-weight: var(--ht-font-weight-medium);
   padding: var(--ht-space-1) var(--ht-space-3);
@@ -138,55 +811,33 @@
   cursor: not-allowed;
 }
 
-.ht-settings__admin-btn--danger {
-  border-color: var(--ht-color-danger);
-  color: var(--ht-color-danger);
-}
-
 .ht-settings__admin-list {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 0;
-  border-radius: var(--ht-radius-md);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  background: var(--ht-color-surface);
+  box-shadow: var(--ht-shadow-sm);
   overflow: hidden;
 }
 
-.ht-settings__admin-row,
 .ht-settings__admin-staticRow {
   display: flex;
   align-items: center;
-  gap: var(--ht-space-2);
+  gap: var(--ht-space-3);
   inline-size: 100%;
-  padding: var(--ht-space-2) var(--ht-space-3);
-  border-block-end: 0;
+  padding: var(--ht-space-3) var(--ht-space-5);
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   background: var(--ht-color-surface);
+  font-size: var(--ht-font-size-sm);
   text-align: start;
 }
 
-.ht-settings__admin-list > li:last-child > .ht-settings__admin-row,
 .ht-settings__admin-list > li:last-child > .ht-settings__admin-staticRow {
-  border-block-end: none;
-}
-
-.ht-settings__admin-row {
-  appearance: none;
-  border-inline: none;
-  border-block-start: none;
-  color: inherit;
-  cursor: pointer;
-  font-family: var(--ht-font-sans);
-  font-size: var(--ht-font-size-sm);
-}
-
-.ht-settings__admin-row:hover {
-  background: var(--ht-color-hover);
-}
-
-.ht-settings__admin-staticRow {
-  font-size: var(--ht-font-size-sm);
+  border-block-end: 0;
 }
 
 .ht-settings__admin-rowMain {
@@ -198,16 +849,10 @@
   white-space: nowrap;
 }
 
-/* 🔴 行里带**动作**（理由输入 + 批准 + 驳回）时，一行放不下四段标识 + 那一排按钮，
-   `rowMain` 会被上面的 ellipsis 吃掉一截 —— 实测裁掉 330 px，`out_refund_no` 整段不见，
-   展开二次确认时连"我在批哪一笔"都看不见。DOM 里字还在，所以 `toContainText` 全绿。
-   这一档把标识独占一行，动作排到下一行。只给退款行用（别的行没有动作）。 */
-.ht-settings__admin-staticRow--stack {
-  flex-wrap: wrap;
-}
-
-.ht-settings__admin-staticRow--stack > .ht-settings__admin-rowMain {
-  flex-basis: 100%;
+.ht-settings__admin-rowMain--wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .ht-settings__admin-rowMeta {
@@ -222,45 +867,10 @@
   gap: var(--ht-space-1);
 }
 
-/**
- * 🔴 只有"出处"这一种徽标需要让位，所以修在修饰符上，不动共用那条。
- *
- * 成因是看图看出来的（第一趟截图里年份显示成「2026…」，而全套文本断言是绿的 ——
- * DOM 里文字完整，裁切只发生在渲染上）。一条 gov.cn 的 URL 有 60+ 字符，
- * 徽标容器的 **flex-basis 默认是它的 max-content**（两条 URL 排一行 ≈ 1140px），
- * 而 `rowMain` 是 `flex: 1`（= `1 1 0%`：只长不占）。整行没有多余空间可分时，
- * **先占得多的一方赢** ⇒ 年份只剩 48px。
- *
- * ⚠️ 第一版只加了 `min-inline-size: 0` + `flex-wrap: wrap`，实测 `clientWidth` **仍是 48**：
- * 那两条让它**肯收缩**，却没改变它**先占多少**。是判据自己那条正向对照
- * （`clientWidth > 100`）把这次无效修复照出来的 —— 没有它，"没被裁切"会读成通过。
- * 正解是给这一格一个 0 basis 并让它参与生长，URL 则在徽标内部折行。
- *
- * ⚠️ 不给共用的 `.ht-settings__admin-badges` 加 `flex: 1 1 0` 的理由：用户列表那排徽标
- * 共用它，而那里 `rowMain` 装的是**邮箱** —— 分一半宽度给徽标是回归，不是修复。
- */
 .ht-settings__admin-badges--papers {
   flex: 1 1 0;
   min-inline-size: 0;
   flex-wrap: wrap;
-}
-
-/**
- * 🔴 年度那一格**整条不许裁切**（`white-space: nowrap` + 省略号是共用的
- * `.ht-settings__admin-rowMain` 的行为，对邮箱那排是对的，对这一排是缺陷）。
- *
- * 上一条 `--papers` 让徽标那排肯收缩了，但**没解决这一格自己有多长**：
- * "2026 · 2 天安排 · 国务院办公厅通知" 是一条 nowrap 的整串，
- * 行内没有多余空间时它仍然被裁掉 13px ⇒ 年份看不见（实测读数，非推断）。
- * 年度、条数、备注三条都是运营要核对的内容，**没有一条是可以被省略号替掉的**，
- * 所以这里按"内容必须全部可见"改，而不是把 URL 拍短。
- *
- * 不动共用那条的理由与 `--papers` 同：邮箱排里 ellipsis 是**有意的**。
- */
-.ht-settings__admin-rowMain--wrap {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
 }
 
 .ht-settings__admin-badge {
@@ -269,38 +879,29 @@
   color: var(--ht-color-foreground-muted);
   font-size: var(--ht-font-size-2xs);
   padding: 0 var(--ht-space-2);
-  /**
-   * 出处 URL 不许截断显示：运营要核对的就是那串地址本身。
-   * `overflow-wrap: anywhere` 同时影响内在宽度（不像 `word-break: break-word` 那样不影响），
-   * 所以它是"这一格能收缩到一行以内"的前提 —— 少了它，徽标的 min-content 就是一整条 URL。
-   */
   max-inline-size: 100%;
   overflow-wrap: anywhere;
-}
-
-.ht-settings__admin-badge--admin {
-  background: var(--ht-color-primary-subtle);
-  color: var(--ht-color-primary);
-}
-
-.ht-settings__admin-badge--danger {
-  background: var(--ht-color-danger-subtle);
-  color: var(--ht-color-danger);
 }
 
 .ht-settings__admin-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--ht-space-2);
-  padding: var(--ht-space-3);
-  border: 0;
-  border-radius: var(--ht-radius-md);
-  background: var(--ht-color-surface-raised);
+  gap: var(--ht-space-3);
+  padding: var(--ht-space-5);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-lg);
+  background: var(--ht-color-surface);
+  box-shadow: var(--ht-shadow-sm);
 }
 
+.ht-settings__admin-detail > button {
+  align-self: flex-start;
+  inline-size: auto;
+}
+
+.ht-settings__admin-h,
 .ht-settings__admin-h4 {
   margin: 0;
-  /* 字号/字重/行高/字距四条整条来自 `.ht-type-headline`（JSX 成对）。 */
 }
 
 .ht-settings__admin-h5 {
@@ -317,14 +918,6 @@
   gap: var(--ht-space-2);
 }
 
-.ht-settings__admin-quota {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ht-space-1);
-}
-
-/* 配额那一行：输入框 + 提交按钮并排（2026-10-24 从 `<label>` 里拆出来的 ——
-   按钮嵌在 label 里会让"点按钮"也把焦点送进输入框）。 */
 .ht-settings__admin-inline {
   display: flex;
   align-items: center;
@@ -332,17 +925,6 @@
   min-inline-size: 0;
 }
 
-/* 🔴 这一行里"控件 + 动作按钮"并排，所以控件不许吃 `form.css` 里那条给字段控件
-   定形状的规则的 `inline-size: 100%` —— 它撑满整个槽，旁边的「保存」就被顶到卡片外面
-   （真浏览器实测：保存右边界 1240 > 卡片右边界 1192；判据在
-   `e2e/tests/admin-console.spec.ts` 的几何那一段）。
-   ⚠️ 选择器的**权重必须与那条打平**（两枚 `:not([type=…])` 一枚都不能少），
-   靠的是 `app.css` 里 admin 排在 form **之后**这一层叠顺序；只写
-   `.ht-settings__admin-input` 是压不住的。
-   ⚠️ 也别把那条规则的类名写进这里的选择器**或注释** —— `check:form-anatomy`
-   是纯文本匹配的，注释里写出那个前缀就足以让它判"字段解剖有第二个定义处"。
-   `flex: 1` 在这里是对的（父级是**横向**槽），那条规则里的 `flex: none` 防的是纵向槽里
-   把高度压成一条线，两件事不冲突。 */
 .ht-settings__admin-inline :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
   inline-size: auto;
   flex: 1;
@@ -351,186 +933,25 @@
 
 .ht-settings__admin-pager {
   display: flex;
+  justify-content: flex-end;
   gap: var(--ht-space-2);
 }
 
-/* ── 独立后台页（`/admin`）的壳 ─────────────────────────────
- * 顶栏 + 侧栏导航 + 内容区；**内容区是同一个 `AdminPanel`**
- * （`chrome="console"`），所以这里一格表格都不画。
- *
- * 🔴 类名继续挂 `.ht-settings` 族下，**不开 `.ht-console` 族** ——
- * 本文件头部写着：`check:row-single-source` 的断言 B 钉着顶层 `ht-*` 前缀族
- * 只减不增（基线 28），第一版开 `.ht-admin` 族就是在这里被拦下的。
- *
- * ⚠️ 取值全部来自 token（AGENTS §5）；`100dvh` 沿用 `base.css` 已有的写法。
- */
-.ht-settings__console {
-  display: flex;
-  flex-direction: column;
-  min-block-size: 100dvh;
-  background: var(--ht-color-background);
-  color: var(--ht-color-foreground);
-  font-family: var(--ht-font-sans);
-}
-
-.ht-settings__console-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--ht-space-3);
-  min-block-size: var(--ht-layout-header-height);
-  padding-block: var(--ht-space-2);
-  padding-inline: var(--ht-space-5);
-  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border);
-  background: var(--ht-color-surface-raised);
-}
-
-.ht-settings__console-title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ht-space-2);
+.ht-settings__admin-notice {
   margin: 0;
-  color: var(--ht-color-foreground);
-}
-
-.ht-settings__console-barActions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ht-space-2);
-  margin-inline-start: auto;
-}
-
-/* 顶栏里那两枚（重试 / 返回应用）与设置页里那排 tab 同形：同一套 token、
-   同一个圆角档，不另开一档按钮样式。 */
-.ht-settings__console-action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ht-space-1);
-  min-block-size: var(--ht-touch-target-min);
-  padding-inline: var(--ht-space-3);
-  border: var(--ht-border-width-thin) solid var(--ht-color-border);
-  border-radius: var(--ht-radius-full);
-  background: var(--ht-color-surface);
-  color: var(--ht-color-foreground-muted);
-  cursor: pointer;
-  font-family: var(--ht-font-sans);
-  font-size: var(--ht-font-size-sm);
-  font-weight: var(--ht-font-weight-medium);
-  text-decoration: none;
-}
-
-.ht-settings__console-action:hover {
-  background: var(--ht-color-hover);
-  color: var(--ht-color-foreground);
-}
-
-.ht-settings__console-main {
-  display: flex;
-  flex: 1 1 auto;
-  /* 内容区的表格会比这一格窄屏时更宽，没有 min-inline-size: 0 它会**撑破**壳
-     （flex 项默认 `min-inline-size: auto` = 内容宽度）。 */
-  min-inline-size: 0;
-}
-
-.ht-settings__console-nav {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: var(--ht-space-1);
-  inline-size: var(--ht-layout-sidebar-width);
-  padding: var(--ht-space-4);
-  border-inline-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
-}
-
-.ht-settings__console-navItem {
-  display: flex;
-  align-items: center;
-  gap: var(--ht-space-2);
-  min-block-size: var(--ht-touch-target-min);
-  padding-inline: var(--ht-space-3);
-  border: 0;
+  padding: var(--ht-space-3) var(--ht-space-4);
   border-radius: var(--ht-radius-md);
-  background: none;
-  color: var(--ht-color-foreground-muted);
-  cursor: pointer;
-  font-family: var(--ht-font-sans);
+  background: var(--ht-color-danger-subtle);
+  color: var(--ht-color-danger-strong);
   font-size: var(--ht-font-size-sm);
-  font-weight: var(--ht-font-weight-medium);
-  text-align: start;
+  line-height: var(--ht-line-height-normal);
 }
 
-.ht-settings__console-navItem:hover {
-  background: var(--ht-color-hover);
-  color: var(--ht-color-foreground);
-}
-
-.ht-settings__console-navItem--current {
-  background: var(--ht-color-primary-subtle);
-  color: var(--ht-color-primary);
-  font-weight: var(--ht-font-weight-semibold);
-}
-
-/* `/admin` 侧栏的分组标题（控制台 / 用户 / 收入与订阅 / 内容 / 系统）。纯 token。 */
-.ht-settings__console-navGroup {
-  margin: var(--ht-space-3) 0 var(--ht-space-1);
-  padding-inline: var(--ht-space-3);
-  color: var(--ht-color-foreground-subtle);
-  font-family: var(--ht-font-sans);
-  text-transform: uppercase;
-}
-
-.ht-settings__console-content {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  padding: var(--ht-space-5);
-}
-
-/* 非管理员在这一页上看到的是**一句原因**，不是一片空白。见 AdminConsolePage 文件头。 */
-.ht-settings__console-status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ht-space-2);
-  padding: var(--ht-space-4);
-  border-radius: var(--ht-radius-md);
-  background: var(--ht-color-surface-raised);
-}
-
-/* 窄屏（与 `controls.css` 同一档 40rem）：侧栏从"左列"折成"顶部横条"。
-   后台是给运营者用的，运营者多半在宽屏，但地址是公开的 ——
-   手机上敲 /admin 也该读得下去，而不是把一格导航压成竖排一个字。 */
-@media (max-width: 48rem) {
-  .ht-settings__console-main {
-    flex-direction: column;
-  }
-
-  .ht-settings__console-nav {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    inline-size: auto;
-    padding: var(--ht-space-2);
-    border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
-    border-inline-end: 0;
-  }
-
-  .ht-settings__console-navItem {
-    flex: 0 0 auto;
-  }
-
-  .ht-settings__console-content {
-    padding: var(--ht-space-3);
-  }
-}
-
-/* ── 营收看板 ───────────────────────────────────────────────
- * 柱图是 SVG，几何量（x/y/width/height）由**数据**驱动、写在属性上，
- * 颜色只从这里来 —— `check:l4` 明令 `features/**` 不许出现 `style={{…}}`，
- * 而"属性表里没有的那些数字"（width/height/opacity）是允许由内容驱动的。
- * 所以这张图不需要内联样式，也不需要新依赖。
- */
+/* ── 营收看板 SVG 柱图 ──────────────────────────────────────── */
 .ht-settings__admin-revenueGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--ht-space-2);
+  gap: var(--ht-space-3);
   margin-block-start: var(--ht-space-5);
 }
 
@@ -538,13 +959,9 @@
   display: block;
   inline-size: 100%;
   block-size: 6rem;
-  /* 图本身没有边框，靠两侧留白与背景分开；暗色下 `surface-subtle` 仍然读得出。 */
-  background: var(--ht-color-surface-subtle);
-  border-radius: var(--ht-radius-sm);
-  /* 🔴 基线必须有：柱子高度为 0 的那一天，与"这一天根本不在窗口里"，
-     在没有基线的图上是**同一个样子** —— 而这两件事在营收上不是同一件事。
-     有了这条线，"零"至少有一个可指的位置。 */
-  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border);
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
+  border-radius: var(--ht-radius-md);
 }
 
 .ht-settings__admin-revenueBarPaid {
@@ -555,273 +972,141 @@
   fill: var(--ht-color-danger);
 }
 
-/* 后台公告那一格顶上的"这是明文"提示。
-   它用 `danger-subtle` 而不是普通说明色：这条约束一旦违反是**对外泄密**，
-   不是一句可以略过的操作提示（ADR-0075 §5.1 要求它必须写在界面上）。 */
-.ht-settings__admin-notice {
-  margin: 0;
-  padding: var(--ht-space-2) var(--ht-space-3);
+/* ── Radix Select & DangerConfirmDialog 弹层 ────────────────── */
+.hta-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-2);
+  inline-size: 100%;
+}
+
+.hta-select__content {
+  z-index: var(--ht-z-popover);
+  min-inline-size: var(--radix-select-trigger-width);
+  background: var(--ht-color-surface);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border);
   border-radius: var(--ht-radius-md);
-  background: var(--ht-color-danger-subtle);
-  color: var(--ht-color-danger-strong);
+  box-shadow: var(--ht-shadow-xl);
+  padding: var(--ht-space-1);
+}
+
+.hta-select__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  padding: var(--ht-space-2) var(--ht-space-3);
+  border-radius: var(--ht-radius-sm);
   font-size: var(--ht-font-size-sm);
-  line-height: var(--ht-line-height-normal);
+  color: var(--ht-color-foreground);
+  cursor: pointer;
+  user-select: none;
 }
 
-/* ════ admin-v2 外壳（shadcn/Apple；全 --ht-* token）════ */
-.ht-settings__console { display: flex; flex-direction: column; height: 100svh; overflow: hidden; background: var(--ht-color-surface-subtle); }
-.ht-settings__console-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--ht-space-3); height: var(--ht-size-field-height); padding-inline: var(--ht-space-5); background: var(--ht-color-surface); border-bottom: 1px solid var(--ht-color-border-subtle); }
-.ht-settings__console-title { display: flex; align-items: center; gap: var(--ht-space-2); margin: 0; font-family: var(--ht-font-sans); letter-spacing: -0.01em; color: var(--ht-color-foreground); }
-.ht-settings__console-barActions { display: flex; align-items: center; gap: var(--ht-space-2); }
-.ht-settings__console-action { display: inline-flex; align-items: center; gap: var(--ht-space-1); height: var(--ht-space-8); padding-inline: var(--ht-space-3); border: 1px solid var(--ht-color-border); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground-muted); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); cursor: pointer; transition: background var(--ht-duration-fast) ease, border-color var(--ht-duration-fast) ease, color var(--ht-duration-fast) ease; }
-.ht-settings__console-action:hover { background: var(--ht-color-surface-raised); color: var(--ht-color-foreground); border-color: var(--ht-color-border-strong); }
-.ht-settings__console-action:active { background: var(--ht-color-surface-sunken); }
-.ht-settings__console-main { flex: 1 1 auto; display: flex; min-height: 0; overflow: hidden; }
-.ht-settings__console-nav { flex: 0 0 14.5rem; width: 14.5rem; display: flex; flex-direction: column; gap: 0; padding: var(--ht-space-3) var(--ht-space-2) var(--ht-space-4); background: var(--ht-color-surface); border-right: 1px solid var(--ht-color-border-subtle); overflow-y: auto; }
-.ht-settings__console-navItem { display: flex; align-items: center; gap: var(--ht-space-2); width: 100%; height: 2.125rem; padding-inline: var(--ht-space-2); border: 0; border-radius: var(--ht-radius-md); background: transparent; color: var(--ht-color-foreground-muted); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); text-align: left; cursor: pointer; transition: background var(--ht-duration-fast) ease, color var(--ht-duration-fast) ease; }
-.ht-settings__console-navItem:hover { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground); }
-.ht-settings__console-navItem:active { background: var(--ht-color-surface-sunken); }
-.ht-settings__console-navItem--current { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-semibold); }
-.ht-settings__console-navItem--current:hover { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); }
-.ht-settings__console-content { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: var(--ht-space-6); background: var(--ht-color-surface-subtle); }
-.ht-settings__console-status { max-width: var(--ht-size-capture-panel-max-width); margin: var(--ht-space-6) auto; display: flex; flex-direction: column; gap: var(--ht-space-3); align-items: flex-start; }
-
-/* ── admin-v2 页头 + 组内二级 tab ───────────────────────── */
-.hta-pagehead { display: flex; align-items: center; gap: var(--ht-space-3); margin-bottom: var(--ht-space-4); }
-.hta-pagehead__icon { display: inline-flex; align-items: center; justify-content: center; width: var(--ht-space-10); height: var(--ht-space-10); border-radius: var(--ht-radius-md); background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); flex: 0 0 auto; }
-.hta-pagehead__title { margin: 0; font-family: var(--ht-font-sans); letter-spacing: -0.02em; color: var(--ht-color-foreground); }
-.hta-subtabs { display: inline-flex; align-items: center; gap: var(--ht-space-1); padding: var(--ht-space-1); margin-bottom: var(--ht-space-4); background: var(--ht-color-surface-subtle); border-radius: var(--ht-radius-md); overflow-x: auto; flex-wrap: nowrap; }
-.hta-subtab { appearance: none; border: 0; background: transparent; color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); padding: var(--ht-space-1) var(--ht-space-3); border-radius: var(--ht-radius-control); cursor: pointer; white-space: nowrap; transition: background-color var(--ht-duration-fast) ease, color var(--ht-duration-fast) ease, box-shadow var(--ht-duration-fast) ease; }
-.hta-subtab:hover { color: var(--ht-color-foreground); }
-.hta-subtab--active { background: var(--ht-color-surface); color: var(--ht-color-foreground); box-shadow: var(--ht-shadow-sm); }
-
-/* ── admin-v2 展示件：分组区块 / 表格 / 徽标 / 空态 ──────── */
-.hta-admin { display: flex; flex-direction: column; gap: var(--ht-space-6); }
-.hta-group { display: flex; flex-direction: column; gap: var(--ht-space-3); }
-.hta-group__title { margin: 0; font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-semibold); letter-spacing: 0.02em; color: var(--ht-color-foreground-muted); text-transform: none; }
-.hta-badge { display: inline-flex; align-items: center; gap: var(--ht-space-1); height: var(--ht-size-badge-height); padding-inline: var(--ht-space-2); border-radius: var(--ht-radius-full); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-2xs); font-weight: var(--ht-font-weight-medium); background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); }
-.hta-badge--success { background: var(--ht-color-success-subtle); color: var(--ht-color-success-strong); }
-.hta-badge--warning { background: var(--ht-color-warning-subtle); color: var(--ht-color-warning-strong); }
-.hta-badge--danger { background: var(--ht-color-danger-subtle); color: var(--ht-color-danger-strong); }
-.hta-badge--primary { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
-.hta-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ht-space-2); padding: var(--ht-space-12) var(--ht-space-4); color: var(--ht-color-foreground-subtle); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); }
-.hta-toolbar { display: flex; align-items: center; gap: var(--ht-space-2); }
-.hta-toolbar__search { flex: 1 1 auto; max-width: 20rem; height: var(--ht-size-field-height); padding-inline: var(--ht-space-3); border: 1px solid var(--ht-color-border); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); }
-.hta-toolbar__search::placeholder { color: var(--ht-color-foreground-subtle); }
-.hta-toolbar__search:focus-visible { outline: none; border-color: var(--ht-color-primary); box-shadow: 0 0 0 var(--ht-size-focus-ring-stroke) var(--ht-color-primary-subtle); }
-.hta-btn { display: inline-flex; align-items: center; gap: var(--ht-space-1); height: var(--ht-size-field-height); padding-inline: var(--ht-space-3); border-radius: var(--ht-radius-md); border: 1px solid var(--ht-color-border); background: var(--ht-color-surface); color: var(--ht-color-foreground); font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); cursor: pointer; transition: background var(--ht-duration-fast) ease, border-color var(--ht-duration-fast) ease; }
-.hta-btn:hover { background: var(--ht-color-surface-raised); border-color: var(--ht-color-border-strong); }
-.hta-btn:active { background: var(--ht-color-surface-sunken); }
-.hta-btn--primary { border-color: var(--ht-color-primary); background: var(--ht-color-primary); color: var(--ht-color-foreground-inverse); }
-.hta-btn--primary:hover { background: var(--ht-color-primary-hover); border-color: var(--ht-color-primary-hover); }
-.hta-btn--danger { border-color: var(--ht-color-danger); background: var(--ht-color-danger); color: var(--ht-color-foreground-inverse); }
-.hta-btn--sm { height: var(--ht-space-8); font-size: var(--ht-font-size-xs); padding-inline: var(--ht-space-2); }
-.hta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* admin-v2 详情 key-value 网格 + 权益徽标行 */
-.hta-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--ht-space-4); margin: 0 0 var(--ht-space-4); }
-.hta-kv__row { display: flex; flex-direction: column; padding: var(--ht-space-2) 0; border-bottom: 1px solid var(--ht-color-border-subtle); }
-.hta-kv__row dt { font-family: var(--ht-font-sans); font-size: var(--ht-font-size-xs); color: var(--ht-color-foreground-subtle); }
-.hta-kv__row dd { margin: 0; font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); font-weight: var(--ht-font-weight-medium); color: var(--ht-color-foreground); }
-.hta-kv__row dd.hta-mono { font-family: var(--ht-font-mono); color: var(--ht-color-foreground-muted); }
-.hta-entlist { display: flex; flex-direction: column; gap: var(--ht-space-1); margin-bottom: var(--ht-space-4); }
-.hta-ent { display: flex; align-items: center; gap: var(--ht-space-2); }
-.hta-ent__label { font-family: var(--ht-font-sans); font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground); }
-.hta-ent__meta { font-family: var(--ht-font-sans); font-size: var(--ht-font-size-xs); color: var(--ht-color-foreground-subtle); }
-
-/* AI 网关宽表：表头不折行（hta- 族，不计 ht-* 基线） */
-.hta-admin-table th { white-space: nowrap; }
-
-/* X-C 浅色卡：表头浅灰 + 细线（照抄 pay-admin 订单表视觉） */
-.ht-settings__console-content thead th { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-medium); }
-.ht-settings__console-content table { width: 100%; border-collapse: collapse; }
-.ht-settings__console-content tbody tr { border-top: 1px solid var(--ht-color-border-subtle); }
-
-/* X-C 搜索/表单白卡：内容区直接子级 form 统一成白卡（label+input+按钮） */
-.ht-settings__console-content form {
-  background: var(--ht-color-surface);
-  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
-  border-radius: var(--ht-radius-lg);
-  box-shadow: var(--ht-shadow-sm);
-  padding: var(--ht-space-4) var(--ht-space-5);
-  margin-block-end: var(--ht-space-4);
+.hta-select__item[data-highlighted] {
+  background: var(--ht-color-surface-subtle);
 }
 
-/* admin 内容区表单紧凑：label 左定宽 + 控件右（X-C 表单节奏，替代全宽堆叠） */
-.ht-settings__console-content .ht-input-field--stacked {
-  grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr);
-  column-gap: var(--ht-space-4);
-  align-items: start;
+.hta-select__item[data-disabled] {
+  opacity: var(--ht-state-disabled-opacity);
+  cursor: default;
 }
 
-/* Radix 危险确认：遮罩 + 居中白卡（Radix Portal DOM 下补定位） */
-.ht-sheet-danger__overlay { position: fixed; inset: 0; background: var(--ht-color-overlay); z-index: 400; }
+.hta-select__check {
+  display: inline-flex;
+}
+
+.hta-visually-hidden {
+  position: absolute;
+  inline-size: var(--ht-border-width-thin);
+  block-size: var(--ht-border-width-thin);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ht-sheet-danger__overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--ht-color-overlay);
+  z-index: var(--ht-z-overlay);
+}
+
 .ht-sheet-danger__dialog {
-  position: fixed; inset-inline: 0; margin-inline: auto; inset-block-start: 50%;
-  transform: translateY(-50%); inline-size: min(30rem, calc(100vw - 2rem));
-  max-block-size: 85vh; overflow: auto;
-  background: var(--ht-color-surface); border-radius: var(--ht-radius-xl);
-  box-shadow: var(--ht-shadow-xl); padding: var(--ht-space-6);
-  display: flex; flex-direction: column; gap: var(--ht-space-3); z-index: 401;
-}
-.ht-sheet-danger__actions { display: flex; justify-content: flex-end; gap: var(--ht-space-2); }
-
-/* 调休日期字段：textarea 为主 + 下方窄日期追加器（label 对齐主输入） */
-.hta-dayfield { display: flex; flex-direction: column; gap: var(--ht-space-2); inline-size: 100%; }
-.hta-dayfield > textarea { inline-size: 100%; }
-.hta-dayfield__add { inline-size: auto; max-inline-size: 12rem; }
-
-/* admin 内容区空态包白卡（暂无数据不再裸浮浅灰底） */
-.ht-settings__console-content .hta-list-state {
+  position: fixed;
+  inset-inline: 0;
+  margin-inline: auto;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: min(30rem, calc(100vw - var(--ht-space-8)));
+  max-block-size: 85vh;
+  overflow: auto;
   background: var(--ht-color-surface);
-  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
-  border-radius: var(--ht-radius-lg);
-  box-shadow: var(--ht-shadow-sm);
-  padding: var(--ht-space-8) var(--ht-space-6);
+  border-radius: var(--ht-radius-dialog);
+  box-shadow: var(--ht-shadow-xl);
+  padding: var(--ht-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ht-space-3);
+  z-index: var(--ht-z-modal-commitment);
 }
 
-/* Radix Select 弹层（白卡 + 选中项高亮） */
-.hta-select__trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--ht-space-2); inline-size: 100%; }
-.hta-select__content { z-index: 500; min-inline-size: var(--radix-select-trigger-width); background: var(--ht-color-surface); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-md); box-shadow: var(--ht-shadow-xl); padding: var(--ht-space-1); }
-.hta-select__item { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-3); border-radius: var(--ht-radius-sm); font-size: var(--ht-font-size-sm); color: var(--ht-color-foreground); cursor: pointer; outline: none; user-select: none; }
-.hta-select__item[data-highlighted] { background: var(--ht-color-surface-subtle); }
-.hta-select__item[data-disabled] { opacity: 0.5; cursor: default; }
-.hta-select__check { display: inline-flex; }
-
-/* X-C 对齐：搜索/带按钮字段行固定窄宽，不再撑满整卡 */
-.ht-settings__console-content .ht-input-field__fieldrow { max-inline-size: 24rem; }
-.ht-settings__console-content input[type='search'] { inline-size: 100%; }
-
-/* X-C 搜索框：白卡内单行、框内放大镜 + placeholder、固定窄宽 */
-.hta-searchbar { display: flex; align-items: center; gap: var(--ht-space-2); max-inline-size: 22rem; position: relative; }
-.hta-searchbar__icon { position: absolute; inset-inline-start: var(--ht-space-3); color: var(--ht-color-foreground-subtle); pointer-events: none; }
-.hta-searchbar__input { inline-size: 100%; block-size: var(--ht-size-field-height); padding-inline-start: calc(var(--ht-space-3) * 2 + 1rem); padding-inline-end: var(--ht-space-3); border: var(--ht-border-width-thin) solid var(--ht-color-border); border-radius: var(--ht-radius-md); background: var(--ht-color-surface); color: var(--ht-color-foreground); font-size: var(--ht-font-size-sm); }
-.hta-searchbar__input:focus { outline: none; border-color: var(--ht-color-primary); box-shadow: var(--ht-shadow-focus); }
-
-/* 分页右对齐（X-C 分页在表格卡右下） */
-.ht-settings__console-content .hta-pager { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); }
-
-/* 分页落在表格卡内右下 */
-.hta-table__footer { display: flex; justify-content: flex-end; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-4); border-top: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
-
-/* 页头「刷新」按钮靠右 */
-.hta-pagehead__refresh { margin-inline-start: auto; }
-
-/* 搜索框带查询/重置按钮时可更宽 */
-.hta-searchbar { max-inline-size: 44rem; }
-.hta-searchbar > .hta-searchbar__input { flex: 1 1 auto; }
-
-/* 空态（AdminEmpty/EmptyState）包白卡，与表格空态一致 */
-.hta-empty-card { background: var(--ht-color-surface); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); box-shadow: var(--ht-shadow-lg); padding: var(--ht-space-8) var(--ht-space-6); }
-
-/* 侧栏「收起菜单」：收窄为 icon-only */
-.ht-settings__console-navItem { display: flex; align-items: center; gap: var(--ht-space-2); }
-.ht-settings__console-collapse { display: flex; align-items: center; gap: var(--ht-space-2); margin-top: auto; padding: var(--ht-space-2) var(--ht-space-3); color: var(--ht-color-foreground-muted); background: none; border: 0; cursor: pointer; font: inherit; border-radius: var(--ht-radius-md); }
-.ht-settings__console-collapse:hover { background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground); }
-.ht-settings__console-nav--collapsed .ht-settings__console-navItem,
-.ht-settings__console-nav--collapsed .ht-settings__console-collapse { justify-content: center; }
-.ht-settings__console-nav--collapsed .ht-settings__console-navItem-label { display: none; }
-.ht-settings__console-nav--collapsed .ht-settings__console-collapse svg { transform: rotate(180deg); }
-
-/* 概览分组标题：灰色小字（X-C 分组标题样式） */
-.ht-settings__console-content .hta-group__title { font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); color: var(--ht-color-foreground-muted); margin: var(--ht-space-3) 0 var(--ht-space-2); }
-
-/* 顶部面包屑：分组灰字 */
-.ht-settings__console-crumb { color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-regular); }
-
-/* admin 局部：圆角对齐 X-C(10/14)，不动 primary */
-.ht-settings__console {
-  --ht-radius-md: var(--ht-xc-radius-md);
-  --ht-radius-lg: var(--ht-xc-radius-lg);
+.ht-sheet-danger__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ht-space-2);
 }
 
-/* ── X-C 字体/排版规范（admin 局部覆盖，精确照 X-C）── */
-.ht-settings__console-content .hta-stat-card { padding: var(--ht-xc-space-card); }
-.ht-settings__console-content .hta-pagehead__title { font-size: var(--ht-xc-font-title-sm); line-height: 1.25; letter-spacing: -0.01em; }
+/* ── 窄屏自适应（合尺断点 48rem = 768px） ───────────────────── */
+@media (max-width: 48rem) {
+  .ht-settings__console-main {
+    flex-direction: column;
+  }
 
+  .ht-settings__console-nav {
+    flex: 0 0 auto;
+    inline-size: auto;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+  }
 
-/* X-C 页面纵向节奏：区块间距 16px */
-.ht-settings__console-content > * + * { margin-block-start: var(--ht-xc-space-page); }
+  .ht-settings__console-brand,
+  .ht-settings__console-navGroupLabel,
+  .ht-settings__console-collapse {
+    display: none;
+  }
 
-/* 表单提交按钮/筛选条：自适应宽度，不撑满整行（去呆板全宽） */
-.ht-settings__admin-detail > button { align-self: flex-start; inline-size: auto; }
-.ht-settings__admin-filterbar { max-inline-size: 16rem; }
+  .ht-settings__console-navScroll {
+    flex-direction: row;
+    padding: var(--ht-space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 
-/* === Vercel 风 admin 外壳 (统一根) === */
-.ht-settings__console-nav { flex-basis: 16rem; width: 16rem; gap: var(--ht-space-1); padding: var(--ht-space-3) var(--ht-space-2) var(--ht-space-4); }
-.ht-settings__console-navItem { height: 3rem; padding-inline: var(--ht-space-3); border-radius: var(--ht-radius-md); background: var(--ht-color-surface-subtle); color: var(--ht-color-foreground-muted); font-weight: var(--ht-font-weight-medium); }
-.ht-settings__console-navItem:hover { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
-.ht-settings__console-navItem--current { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); font-weight: var(--ht-font-weight-semibold); }
-.ht-settings__console-navItem--current:hover { background: var(--ht-color-primary-subtle); color: var(--ht-color-primary); }
-.ht-settings__console-content { padding: var(--ht-space-8); }
+  .ht-settings__console-navGroup {
+    flex-direction: row;
+    margin-block-start: 0;
+  }
 
-/* Vercel 风侧栏 logo 蓝块 */
-.ht-settings__console-brand { display: flex; align-items: center; gap: var(--ht-space-2); padding: var(--ht-space-2) var(--ht-space-3); margin-block-end: var(--ht-space-3); border-radius: var(--ht-radius-control); background: transparent; color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-bold); font-size: var(--ht-font-size-lg); letter-spacing: -0.01em; }
+  .ht-settings__console-navGroup + .ht-settings__console-navGroup {
+    margin-block-start: 0;
+  }
 
-/* === Vercel 风 admin-* 旧页 (订阅/发放/退款/公告/营收) === */
-.ht-settings__admin-list { border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); }
-.ht-settings__admin-row, .ht-settings__admin-staticRow { padding: var(--ht-space-4) var(--ht-space-5); border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
-.ht-settings__admin-detail { padding: var(--ht-space-4); border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); border-radius: var(--ht-radius-lg); background: var(--ht-color-surface); }
+  .ht-settings__console-navFooter {
+    border-block-start: 0;
+    border-inline-start: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent);
+    flex-direction: row;
+  }
 
-/* === SSOS 像素: 按钮锐角 + tabs 单行不折行 (仅 admin 内容区) === */
-.ht-settings__console-content .ht-btn { border-radius: var(--ht-radius-sm); }
-.hta-subtabs, .ht-settings__admin-tabs { flex-wrap: nowrap; overflow-x: auto; }
-.hta-subtab, .ht-settings__admin-tab { flex: 0 0 auto; white-space: nowrap; }
+  .ht-settings__console-navItem,
+  .ht-settings__console-navfootLink {
+    inline-size: auto;
+  }
 
-/* === SSOS 主色 (admin 作用域, 深蓝 #2E4EB8, 不碰主应用) === */
-.ht-settings__console {
-  --ht-color-primary: var(--ht-color-primary-ssos);
-  --ht-color-primary-hover: var(--ht-color-primary-ssos-hover);
-  --ht-color-primary-active: var(--ht-color-primary-ssos-active);
-  --ht-color-primary-subtle: var(--ht-color-primary-ssos-subtle);
-  --ht-color-primary-subtle-hover: var(--ht-color-primary-ssos-subtle-hover);
+  .ht-settings__console-content {
+    padding: var(--ht-space-4);
+  }
 }
-
-/* === SSOS 表单控件圆角 6px (admin 内容区) === */
-.ht-settings__console-content .ht-input,
-.ht-settings__console-content .hta-select__trigger,
-.ht-settings__console-content .hta-searchbar__input { border-radius: var(--ht-radius-control); }
-
-/* === SSOS 搜索条不溢出 + 按钮无阴影 (admin 内容区) === */
-.ht-settings__console-content .hta-searchbar { inline-size: 100%; max-inline-size: none; flex-wrap: nowrap; }
-.ht-settings__console-content .hta-searchbar__input { inline-size: auto; flex: 1 1 0; min-inline-size: 0; }
-.ht-settings__console-content .hta-searchbar .ht-btn { flex: 0 0 auto; }
-.ht-settings__console-content .ht-btn { box-shadow: none; }
-.ht-settings__console-content .hta-empty-card { box-shadow: none; }
-
-/* === SSOS 侧栏像素 (shadcn sidebar): 宽12.8rem / navItem 32px / 圆角6px / 默认透明 hover 浅灰 === */
-.ht-settings__console-nav { box-sizing: border-box; flex-basis: 12.8rem; width: 12.8rem; gap: 2px; padding: var(--ht-space-2); background: var(--ht-color-surface-subtle); border-right: var(--ht-border-width-thin) solid var(--ht-color-border-subtle); }
-.ht-settings__console-navItem { block-size: 2rem; min-block-size: 2rem; height: 2rem; padding-inline: var(--ht-space-2); border-radius: var(--ht-radius-control); background: transparent; color: var(--ht-color-foreground); font-size: var(--ht-font-size-sm); gap: var(--ht-space-2); }
-.ht-settings__console-navItem:hover { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); }
-.ht-settings__console-navItem--current { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); font-weight: var(--ht-font-weight-medium); }
-.ht-settings__console-navItem--current:hover { background: var(--ht-color-surface-sunken); color: var(--ht-color-foreground); }
-
-/* === admin 专用字体 (SSOS, 仅后台, 不影响主应用) === */
-.ht-settings__console { font-family: var(--ht-font-admin); --ht-font-mono: var(--ht-font-admin-mono); }
-
-/* === SSOS 侧栏三级 (分类组标题 + 菜单) === */
-.ht-settings__console-navGroup { display: flex; flex-direction: column; gap: var(--ht-space-1); }
-.ht-settings__console-navGroup + .ht-settings__console-navGroup { margin-block-start: var(--ht-space-3); }
-.ht-settings__console-navGroupLabel { display: flex; align-items: center; block-size: 2rem; padding-inline: var(--ht-space-2); color: var(--ht-color-foreground-muted); font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); }
-
-/* === SSOS AdminLayout 深色反转侧栏 (1:1, w-64 / inverse) === */
-.ht-settings__console-nav { box-sizing: border-box; flex: 0 0 16rem; width: 16rem; background: var(--ht-color-foreground); color: var(--ht-color-foreground-inverse); padding: var(--ht-space-2); gap: var(--ht-space-1); border-right: 0; }
-.ht-settings__console-brand { padding: var(--ht-space-4); margin: 0 0 var(--ht-space-2); border-bottom: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent); border-radius: 0; background: transparent; color: var(--ht-color-foreground-inverse); }
-.ht-settings__console-navGroup { gap: var(--ht-space-1); }
-.ht-settings__console-navGroup + .ht-settings__console-navGroup { margin-block-start: var(--ht-space-2); }
-.ht-settings__console-navGroupLabel { block-size: auto; padding: var(--ht-space-2) var(--ht-space-3) var(--ht-space-1); color: var(--ht-color-foreground-inverse); opacity: 0.55; font-size: var(--ht-font-size-xs); font-weight: var(--ht-font-weight-medium); text-transform: uppercase; letter-spacing: 0.05em; }
-.ht-settings__console-navItem { block-size: auto; min-block-size: 1.875rem; height: auto; padding: var(--ht-space-1) var(--ht-space-3); border-radius: var(--ht-radius-md); background: transparent; color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); font-size: var(--ht-font-size-sm); gap: var(--ht-space-2); }
-.ht-settings__console-navItem:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
-.ht-settings__console-navItem--current { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); font-weight: var(--ht-font-weight-medium); }
-.ht-settings__console-collapse { color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); }
-
-/* === SSOS AdminLayout: 侧栏全高滚动 + 底部返回应用 === */
-.ht-settings__console-nav { overflow-y: auto; }
-.ht-settings__console-navfootLink { display: flex; align-items: center; gap: var(--ht-space-2); margin-block-start: var(--ht-space-2); padding: var(--ht-space-1) var(--ht-space-3); border-top: var(--ht-border-width-thin) solid color-mix(in srgb, var(--ht-color-foreground-inverse) 12%, transparent); border-radius: var(--ht-radius-md); color: color-mix(in srgb, var(--ht-color-foreground-inverse) 70%, transparent); font-size: var(--ht-font-size-sm); text-decoration: none; }
-.ht-settings__console-navfootLink:hover { background: color-mix(in srgb, var(--ht-color-foreground-inverse) 10%, transparent); color: var(--ht-color-foreground-inverse); }
-
-/* === SSOS 表单控件: 有边框 + 圆角 control (仅 admin 内容区) === */
-.ht-settings__console-content .ht-input-field__control :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
-.ht-settings__console-content .ht-settings__admin-input { border: var(--ht-border-width-thin) solid var(--ht-color-border); border-radius: var(--ht-radius-control); background: var(--ht-color-surface); }
-.ht-settings__console-content .ht-input-field__control :is(input,select,textarea):focus-visible,
-.ht-settings__console-content .ht-settings__admin-input:focus-visible { outline: none; border-color: var(--ht-color-primary); box-shadow: var(--ht-shadow-focus); }
