@@ -110,6 +110,7 @@ export function CalendarMultiDayBoard({
               data-testid={`calendar-multiday-header-${day}`}
               data-today={isToday ? 'true' : 'false'}
               data-selected={isSelected ? 'true' : 'false'}
+              data-weekend={isoWeekday(day) >= 6 ? 'true' : 'false'}
               onClick={() => onSelectDay(day)}
             >
               <span className="ht-content__cal-multiday-weekday ht-type-caption">{weekdayLabel}</span>
@@ -133,6 +134,7 @@ export function CalendarMultiDayBoard({
               <div
                 className="ht-content__cal-multiday-allday-cell"
                 data-testid={`calendar-multiday-allday-${day}`}
+                data-weekend={isoWeekday(day) >= 6 ? 'true' : 'false'}
                 onClick={(e) => {
                   if (e.target === e.currentTarget) onSelectDay(day);
                 }}

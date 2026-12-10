@@ -321,6 +321,7 @@ function DayCell({
   isPast = false,
   isSelected,
   isWeekend = false,
+  isWeekendDay = false,
   showLunar = false,
   tone,
   bars,
@@ -345,6 +346,8 @@ function DayCell({
   isPast?: boolean;
   isSelected: boolean;
   isWeekend?: boolean;
+  /** 周六/周日背景浅色调与虚线分隔（保持柔和浅色系）。 */
+  isWeekendDay?: boolean;
   /** 数字下方显示农历日名（Apple 月格）。默认 false（web 不变）。 */
   showLunar?: boolean;
   tone: CalendarDayTone;
@@ -473,7 +476,9 @@ function DayCell({
           gap: tokens['space.1'],
           borderTopWidth: tokens['border-width.thin'],
           borderLeftWidth: columnIndex === 0 ? 0 : tokens['border-width.thin'],
-          borderColor: tokens['color.border-subtle'],
+          borderStyle: isWeekendDay ? 'dashed' : 'solid',
+          borderColor: isWeekendDay ? tokens['color.calendar-weekend-border'] : tokens['color.border-subtle'],
+          backgroundColor: isWeekendDay ? tokens['color.calendar-weekend-surface'] : undefined,
           borderRadius: 0,
         },
       ]}
@@ -923,7 +928,20 @@ export function CalendarBoard({
         <View style={styles.weekRow}>
           {showWeekNumberColumn ? <View style={styles.weekNumCell} /> : null}
           {labels.weekdays.map((label, i) => (
-            <View key={`wd-${i}`} style={styles.weekCell}>
+            <View
+              key={`wd-${i}`}
+              style={[
+                styles.weekCell,
+                i >= 5
+                  ? {
+                      backgroundColor: tokens['color.calendar-weekend-surface'],
+                      borderLeftWidth: i === 5 ? tokens['border-width.thin'] : 0,
+                      borderStyle: 'dashed',
+                      borderColor: tokens['color.calendar-weekend-border'],
+                    }
+                  : null,
+              ]}
+            >
               <Text
                 style={[
                   text['row-meta'],
@@ -1009,6 +1027,7 @@ export function CalendarBoard({
                   isPast={cell.date < today}
                   isSelected={cell.date === selected}
                   isWeekend={weekendAccent === true && isoWeekday(cell.date) >= 6}
+                  isWeekendDay={isoWeekday(cell.date) >= 6}
                   showLunar={showLunar === true}
                   tone={calendarDayTone(cellTasks, today, cell.date)}
                   bars={

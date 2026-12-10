@@ -191,6 +191,7 @@ describe('倒数日进日历（Web 宿主接线）', () => {
     installHolidayAdjustmentOverrides([{ year, offDays: [offDay], workDays: [] }]);
     expect(adjustmentOn(offDay), '夹具前提：覆盖表没装上，这条判据就成了空转').toBe('off');
 
+    useCalendarViewStore.setState({ view: 'week', calendarSidebarOpen: true });
     await mount();
     await openCalendar();
 
@@ -301,6 +302,7 @@ describe('倒数日进日历（Web 宿主接线）', () => {
   });
 
   it('🔴 侧栏那颗迷你月历也标出这一天（正反两腿：隔壁那天不许有）', async () => {
+    useCalendarViewStore.setState({ view: 'week', calendarSidebarOpen: true });
     await mount();
     await openCalendar();
 

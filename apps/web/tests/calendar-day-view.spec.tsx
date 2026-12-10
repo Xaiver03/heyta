@@ -364,6 +364,11 @@ describe('🔴 游标与选中：日档里必须同一天', () => {
     await mount();
     await openCalendar();
     await selectDayView();
+    // 侧栏默认收起（铺满主区），展开侧栏以验证日视图下迷你月历与主轴同步。
+    await act(async () => {
+      useCalendarViewStore.setState({ calendarSidebarOpen: true });
+    });
+    await flush();
 
     // 用**页头的 `>`**翻到明天：那是这一档的主入口，走的是 `setCursor`。
     const next = q('calendar-toolbar-next')!;

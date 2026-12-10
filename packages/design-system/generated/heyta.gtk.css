@@ -51,6 +51,8 @@
 @define-color ht_color_calendar_day_off #2563eb;
 @define-color ht_color_calendar_day_work #475569;
 @define-color ht_color_weekend #dc2626;
+@define-color ht_color_calendar_weekend_surface #f1f5f9;
+@define-color ht_color_calendar_weekend_border #cbd5e1;
 @define-color ht_color_quadrant_1 #dc2626;
 @define-color ht_color_quadrant_1_subtle #fef2f2;
 @define-color ht_color_quadrant_2 #2563eb;

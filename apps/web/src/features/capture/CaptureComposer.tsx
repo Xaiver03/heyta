@@ -67,6 +67,7 @@ import {
   today,
   type LocalDate,
   type LocalTime,
+  type Priority,
 } from '@heyta/domain';
 
 import {
@@ -143,6 +144,12 @@ export interface CaptureComposerProps {
    * 要求调用方把 `matches` 展示给用户确认，直接落库会把误报变成静默改写。
    */
   fillRequest?: { readonly text: string; readonly nonce: number } | undefined;
+  /** 随任务一同落库的备注（如日历新建浮层里的备注区）。 */
+  extraNote?: string | undefined;
+  /** 用户在浮层顶栏手动选定的优先级（若正文未解析出显式优先级则采用它）。 */
+  overridePriority?: Priority | undefined;
+  /** 提交成功后通知外层宿主（如清空备注或收起浮层）。 */
+  onSubmitted?: (() => void) | undefined;
 }
 
 /** 落点：清单 id + 它在界面上的名字（用户自己的字，不翻译）。 */
@@ -330,23 +337,27 @@ export function CaptureComposer(props: CaptureComposerProps): React.JSX.Element 
    * 不传的话它会落进收集箱，从这条刚显示过的列表里消失，
    * 而界面从头到尾没说过"这条不会出现在这里"。
    */
+  const extraNote = props.extraNote;
+  const overridePriority = props.overridePriority;
+  const onSubmitted = props.onSubmitted;
   const onSubmit = useCallback(
-    (plan: CaptureSubmitPlan) =>
-      addTask(plan.title, {
+    async (plan: CaptureSubmitPlan) => {
+      const trimmedNote = extraNote?.trim();
+      const resolvedPriority = plan.priority ?? overridePriority;
+      await addTask(plan.title, {
         ...(plan.dueDate !== undefined ? { dueDate: plan.dueDate } : {}),
-        // 「时间段」（S7）：起点 + 时长，与 `dueDate` 并列，走同一条 Create op。
         ...(plan.startDate !== undefined ? { startDate: plan.startDate } : {}),
         ...(plan.durationMinutes !== undefined ? { durationMinutes: plan.durationMinutes } : {}),
-        // 重复预设（S6）：由 app-host 的 create() 派生 repeatRule+repeatDtstart。
         ...(plan.repeatPreset !== undefined ? { repeatPreset: plan.repeatPreset } : {}),
-        // 标签（③）：创建时 payload 带上，走同一条 Create op。
         ...(plan.tagIds !== undefined ? { tagIds: [...plan.tagIds] } : {}),
-        // 提醒（S6）：由 app-host 的 create() 在任务后补一条 Reminder op。
         ...(plan.reminderOffsetMs !== undefined ? { reminderOffsetMs: plan.reminderOffsetMs } : {}),
-        ...(plan.priority !== undefined ? { priority: plan.priority } : {}),
+        ...(resolvedPriority !== undefined && resolvedPriority !== 0 ? { priority: resolvedPriority } : {}),
+        ...(trimmedNote !== undefined && trimmedNote !== '' ? { note: trimmedNote } : {}),
         ...(destination !== undefined ? { projectId: destination.projectId } : {}),
-      }),
-    [addTask, destination],
+      });
+      onSubmitted?.();
+    },
+    [addTask, destination, extraNote, overridePriority, onSubmitted],
   );
 
   return (

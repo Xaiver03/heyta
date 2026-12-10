@@ -42,7 +42,8 @@ struct HeytaMacApp: App {
         //    是"布局要在那个宽度下不出错"，不等于"首次打开就该占那么大"。
         //    现取 **1120×720**：在 1440×900 的笔记本屏上留出菜单栏与 Dock 后
         //    仍有余量，内容区（竖排 rail + 主区）在这个宽度下不挤。
-        .defaultSize(width: 1120, height: 720)
+        // 固定推荐尺寸 1200×780，并结合下方 AppKit FrameAutosave 记住用户上次拖拽的位置与宽高。
+        .defaultSize(width: 1200, height: 780)
 
         /**
          🔴 **设置是一个独立窗口**（2026-10-25 产品负责人：「设置界面弄成单独的弹窗吧，
@@ -95,14 +96,18 @@ enum SettingsWindow {
         }
         let hosting = NSHostingView(rootView: SettingsWindowView())
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 900, height: 640),
+            contentRect: NSRect(x: 0, y: 0, width: 960, height: 680),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
         window.title = "设置"
         window.contentView = hosting
-        window.center()
+        window.minSize = NSSize(width: 760, height: 560)
+        if !window.setFrameUsingName("HeytaSettingsWindow") {
+            window.center()
+        }
+        window.setFrameAutosaveName("HeytaSettingsWindow")
         // 关掉不释放：⌘, 再开回到同一个实例（设置是有状态的界面，重建会丢滚动位置）。
         window.isReleasedWhenClosed = false
         Self.window = window
@@ -232,13 +237,20 @@ final class ActivationDelegate: NSObject, NSApplicationDelegate {
         } else {
             NSApp.activate(ignoringOtherApps: true)
         }
-        // 🔴 hiddenTitleBar 没有可拖的标题条 —— 背景可拖补上这一能力
-        //    （拖 rail / 内容区的空白处即可移动窗口，与滴答一致）。
-        if let window = NSApp.windows.first(where: { $0.isVisible }) {
+        // hiddenTitleBar 没有可拖的标题条：背景可拖补上这一能力；同时强制最小尺寸 820×580 并开启系统级窗口几何记忆。
+        let configureMainWindow: (NSWindow) -> Void = { window in
             window.isMovableByWindowBackground = true
+            window.minSize = NSSize(width: 820, height: 580)
+            window.setFrameUsingName("HeytaMainWindow")
+            window.setFrameAutosaveName("HeytaMainWindow")
+        }
+        if let window = NSApp.windows.first(where: { $0.isVisible }) {
+            configureMainWindow(window)
         } else {
             DispatchQueue.main.async {
-                NSApp.windows.first(where: { $0.isVisible })?.isMovableByWindowBackground = true
+                if let window = NSApp.windows.first(where: { $0.isVisible }) {
+                    configureMainWindow(window)
+                }
             }
         }
         SelfCapture.scheduleIfRequested()
@@ -2163,8 +2175,8 @@ struct ShellView: View {
                         writeWebEvidence(webNote, storageFacts: factsWithHostLine())
                     }
                 )
-                // 撑满窗口：这是壳里**唯一**的内容。
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // 撑满窗口，同时给主壳兜底最小安全尺寸 820×580，防止用户拖得过窄把多栏布局挤崩。
+                .frame(minWidth: 820, maxWidth: .infinity, minHeight: 580, maxHeight: .infinity)
                 /**
                  🔴 **必须吃掉顶部 safe area，否则窗口顶上永远有一条带**
                  （2026-09-30 产品负责人："把这一条隐藏掉，跟滴答清单一样融入应用壳"）。

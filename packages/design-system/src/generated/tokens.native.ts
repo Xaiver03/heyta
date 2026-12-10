@@ -61,6 +61,8 @@ export interface HeytaNativeTokens {
   readonly 'color.calendar-day-off': string;
   readonly 'color.calendar-day-work': string;
   readonly 'color.weekend': string;
+  readonly 'color.calendar-weekend-surface': string;
+  readonly 'color.calendar-weekend-border': string;
   readonly 'color.quadrant-1': string;
   readonly 'color.quadrant-1-subtle': string;
   readonly 'color.quadrant-2': string;
@@ -199,6 +201,10 @@ export interface HeytaNativeTokens {
   readonly 'layout.detail-width': number;
   readonly 'layout.detail-min-width': number;
   readonly 'layout.detail-max-width': number;
+  readonly 'layout.popover-width': number;
+  readonly 'layout.popover-expanded-width': number;
+  readonly 'layout.popover-min-height': number;
+  readonly 'layout.popover-max-height': number;
   /** 相对单位依赖当前字号，无法换算为原生数值常量；已原样导出为字符串。 */
   readonly 'layout.prose-max': string;
   readonly 'layout.prose-max-wide': number;
@@ -330,6 +336,8 @@ export const lightTokens: HeytaNativeTokens = {
   'color.calendar-day-off': "#2563eb",
   'color.calendar-day-work': "#475569",
   'color.weekend': "#dc2626",
+  'color.calendar-weekend-surface': "#f1f5f9",
+  'color.calendar-weekend-border': "#cbd5e1",
   'color.quadrant-1': "#dc2626",
   'color.quadrant-1-subtle': "#fef2f2",
   'color.quadrant-2': "#2563eb",
@@ -453,6 +461,10 @@ export const lightTokens: HeytaNativeTokens = {
   'layout.detail-width': 352,
   'layout.detail-min-width': 288,
   'layout.detail-max-width': 480,
+  'layout.popover-width': 400,
+  'layout.popover-expanded-width': 512,
+  'layout.popover-min-height': 280,
+  'layout.popover-max-height': 512,
   'layout.prose-max': "65ch",
   'layout.prose-max-wide': 768,
   'layout.quadrant-min-height': 192,
@@ -579,6 +591,8 @@ export const darkTokens: HeytaNativeTokens = {
   'color.calendar-day-off': "#60a5fa",
   'color.calendar-day-work': "#cbd5e1",
   'color.weekend': "#f87171",
+  'color.calendar-weekend-surface': "#080e1a",
+  'color.calendar-weekend-border': "#1e2b45",
   'color.quadrant-1': "#f87171",
   'color.quadrant-1-subtle': "#dc262629",
   'color.quadrant-2': "#60a5fa",
@@ -702,6 +716,10 @@ export const darkTokens: HeytaNativeTokens = {
   'layout.detail-width': 352,
   'layout.detail-min-width': 288,
   'layout.detail-max-width': 480,
+  'layout.popover-width': 400,
+  'layout.popover-expanded-width': 512,
+  'layout.popover-min-height': 280,
+  'layout.popover-max-height': 512,
   'layout.prose-max': "65ch",
   'layout.prose-max-wide': 768,
   'layout.quadrant-min-height': 192,

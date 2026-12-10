@@ -398,6 +398,13 @@ export function CalendarSidebar(): React.JSX.Element {
     view.setCursor(addMonths(view.cursor, step));
   });
 
+  const showMiniCalendar =
+    view.extraView === 'timetable' ||
+    view.extendedView === 'agenda' ||
+    view.extendedView === 'multiDay' ||
+    ((view.extendedView === 'none' || !view.extendedView) &&
+      (view.view === 'day' || view.view === 'week'));
+
   return (
     <nav
       id="calendar-sidebar"
@@ -408,7 +415,8 @@ export function CalendarSidebar(): React.JSX.Element {
           滚动区之外。把手有 4px 骑在这一列的右边缘**外面**，而 `overflow-y: auto`
           会连带把横轴裁掉 —— 症状是"把手在那儿、几何中心按下去拖不动"（真浏览器实测）。 */}
       <div className="ht-sidebar__calendar-body">
-        {/* ── 迷你月历 ─────────────────────────────────────────── */}
+        {/* ── 迷你月历（月/多周/年视图主画布已包含整月，不再重复渲染小日历）── */}
+        {showMiniCalendar ? (
         <div className="ht-sidebar__month" ref={wheelHost}>
           <div className="ht-sidebar__month-head">
             <span className="ht-sidebar__month-title" data-testid="calendar-mini-title">
@@ -491,6 +499,7 @@ export function CalendarSidebar(): React.JSX.Element {
             ))}
           </div>
         </div>
+        ) : null}
 
         {/* ── 显示范围 ─────────────────────────────────────────── */}
         <div className="ht-sidebar__scope">

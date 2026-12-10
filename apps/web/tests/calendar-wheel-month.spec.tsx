@@ -194,7 +194,15 @@ async function resetStores(): Promise<void> {
   await initOpLog(`calendar-wheel-${Math.random().toString(36).slice(2)}`);
   useTaskStore.setState({ entities: currentState(), now: SEPT(28) });
   useProjectStore.setState({ projects: [], tags: [] });
-  useCalendarViewStore.setState({ cursor: '2026-09-01', selected: TODAY, scope: FULL_SCOPE });
+  useCalendarViewStore.setState({
+    view: 'month',
+    extendedView: 'none',
+    extraView: null,
+    calendarSidebarOpen: false,
+    cursor: '2026-09-01',
+    selected: TODAY,
+    scope: FULL_SCOPE,
+  });
   // 🔴 必须有一条**今天**的任务：月格里的任务条需要一个稳定的滚轮旁证。
   await act(async () => {
     await useTaskStore.getState().addTask('周报', { dueDate: SEPT(28) });
@@ -241,11 +249,8 @@ async function wheelOn(
   return event.defaultPrevented;
 }
 
-function monthTitles(): { main: string; mini: string } {
-  return {
-    main: need('calendar-toolbar-month').textContent?.trim() ?? '',
-    mini: need('calendar-mini-title').textContent?.trim() ?? '',
-  };
+function mainMonthTitle(): string {
+  return need('calendar-toolbar-month').textContent?.trim() ?? '';
 }
 
 describe('滚轮翻月（接线）', () => {
@@ -279,22 +284,30 @@ describe('滚轮翻月（接线）', () => {
     container = undefined;
   });
 
-  it('指针停在主区月历格子上：下滚翻到 10 月，两列一起走', async () => {
-    expect(monthTitles()).toEqual({ main: '2026年9月', mini: '2026年9月' });
+  it('指针停在主区月历格子上：下滚翻到 10 月', async () => {
+    expect(mainMonthTitle()).toBe('2026年9月');
+    // 月视图下侧栏不重复渲染迷你月历。
+    expect(container!.querySelector('[data-testid="calendar-mini-title"]')).toBeNull();
     const prevented = await wheelOn('calendar-board-month-card', { deltaY: 100 });
     // 🔴 方向判据：写反了界面照样动，所以钉的是**月份名**，不是"变了"。
-    expect(monthTitles()).toEqual({ main: '2026年10月', mini: '2026年10月' });
+    expect(mainMonthTitle()).toBe('2026年10月');
     expect(prevented, '归月历的滚轮必须被吃掉，否则页面会同时滚走').toBe(true);
   });
 
   it('上滚翻到 8 月（而不是也翻到 10 月）', async () => {
     await wheelOn('calendar-board-month-card', { deltaY: -100 });
-    expect(monthTitles()).toEqual({ main: '2026年8月', mini: '2026年8月' });
+    expect(mainMonthTitle()).toBe('2026年8月');
   });
 
-  it('侧栏迷你月历上滚同样翻月，主区跟着走', async () => {
+  it('周视图下侧栏迷你月历上滚同样翻月，主区游标跟着走', async () => {
+    await act(async () => {
+      useCalendarViewStore.setState({ view: 'week', calendarSidebarOpen: true });
+    });
+    await flush();
+    expect(need('calendar-mini-title').textContent?.trim()).toBe('2026年9月');
     await wheelOn('calendar-mini-title', { deltaY: 100 });
-    expect(monthTitles()).toEqual({ main: '2026年10月', mini: '2026年10月' });
+    expect(need('calendar-mini-title').textContent?.trim()).toBe('2026年10月');
+    expect(useCalendarViewStore.getState().cursor.startsWith('2026-10-')).toBe(true);
   });
 
   it('🔴 指针在月历卡片之外：滚轮不归月历（不翻、也不吃掉页面滚动）', async () => {
@@ -302,25 +315,25 @@ describe('滚轮翻月（接线）', () => {
     // 这正是 `within` 圈定范围要判的那条边界（圈成整块宿主就会连板根一起吃掉）。
     // ⚠️ 这里原来打的是页脚，页脚 2026-11-27 已删（日历里那句说明中英文都不再存在）。
     const prevented = await wheelOn('calendar-board', { deltaY: 100 });
-    expect(monthTitles()).toEqual({ main: '2026年9月', mini: '2026年9月' });
+    expect(mainMonthTitle()).toBe('2026年9月');
     expect(prevented, '把卡片之外的滚轮吃掉 = 那一块再也滚不动页面').toBe(false);
   });
 
   it('触控板横向手势不翻月', async () => {
     const prevented = await wheelOn('calendar-board-month-card', { deltaY: 10, deltaX: 120 });
-    expect(monthTitles()).toEqual({ main: '2026年9月', mini: '2026年9月' });
+    expect(mainMonthTitle()).toBe('2026年9月');
     expect(prevented).toBe(false);
   });
 
   it('⌘ + 滚轮（缩放）不翻月', async () => {
     const prevented = await wheelOn('calendar-board-month-card', { deltaY: 100, metaKey: true });
-    expect(monthTitles()).toEqual({ main: '2026年9月', mini: '2026年9月' });
+    expect(mainMonthTitle()).toBe('2026年9月');
     expect(prevented).toBe(false);
   });
 
   it('不够一格的轻推不翻月（阈值在渲染路径上同样生效）', async () => {
     await wheelOn('calendar-board-month-card', { deltaY: 12 });
-    expect(monthTitles()).toEqual({ main: '2026年9月', mini: '2026年9月' });
+    expect(mainMonthTitle()).toBe('2026年9月');
   });
 
   it('选中的那一天不跟月份走（翻月 ≠ 翻日子）', async () => {

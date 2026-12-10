@@ -73,8 +73,10 @@ export const TOKEN_GROUPS = {
     'file-generic',
     'calendar-day-off',
     'calendar-day-work',
-    /* 日历周末（六/日）强调色，语义独立于 danger。 */
+    /* 日历周末（六/日）强调色、浅色底与虚线边，语义独立于 danger。 */
     'weekend',
+    'calendar-weekend-surface',
+    'calendar-weekend-border',
     'quadrant-1',
     'quadrant-1-subtle',
     'quadrant-2',
@@ -180,6 +182,10 @@ export const TOKEN_GROUPS = {
     'detail-width',
     'detail-min-width',
     'detail-max-width',
+    'popover-width',
+    'popover-expanded-width',
+    'popover-min-height',
+    'popover-max-height',
     'prose-max',
     'prose-max-wide',
     'quadrant-min-height',

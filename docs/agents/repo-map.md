@@ -1,18 +1,18 @@
 # 仓库地图（脚本生成）
 
 > ⚠️ **本文件由脚本自动生成，禁止手工改正文**；责任描述只改「人工批注」区，重跑不覆盖它。
-> 生成时间：`2026-12-10 10:39:12` · 生成命令：`python3 "$CTX_KIT/bin/ctx" map --root . --out docs/agents`
-> 代码指纹 tree_hash：`aa8c414df550195d`（代码一变它就变，供漂移检查用）
+> 生成时间：`2026-12-10 12:04:53` · 生成命令：`python3 "$CTX_KIT/bin/ctx" map --root . --out docs/agents`
+> 代码指纹 tree_hash：`18c8eed2cfc45cbd`（代码一变它就变，供漂移检查用）
 
-- 源码文件：**12217** 个 · 约 **90.0 MB**
-- 语言分布：C 6375、TS 2241、C++ 1907、TSX 611、JS 535、Shell 231、Python 196、Swift 68、C# 49、Kotlin 3、Ruby 1
+- 源码文件：**12228** 个 · 约 **90.1 MB**
+- 语言分布：C 6375、TS 2246、C++ 1907、TSX 611、JS 541、Shell 231、Python 196、Swift 68、C# 49、Kotlin 3、Ruby 1
 
 ## 1. 目录 → 职责 → 能不能改
 
 | 目录 | 源码文件 | 体积 | 能不能改 |
 |---|---|---|---|
-| `apps/` | 9645 | 54919 KB | ✅ 可改 |
-| `packages/` | 1041 | 14913 KB | ✅ 可改 |
+| `apps/` | 9656 | 55025 KB | ✅ 可改 |
+| `packages/` | 1041 | 14917 KB | ✅ 可改 |
 | `server/` | 446 | 6559 KB | ✅ 可改 |
 | `scripts/` | 386 | 7239 KB | ✅ 可改 |
 | `research/` | 378 | 4859 KB | ✅ 可改 |
@@ -59,11 +59,11 @@
 
 | 文件 | 被导入次数 | 谁在依赖它 |
 |---|---|---|
-| `packages/i18n/src/index.ts` | 524 | apps/landing/pitch/main.tsx, apps/landing/src/components/Capabilities.tsx, apps/landing/src/components/FinalCta.tsx, apps/landing/src/components/Footer.tsx … |
-| `packages/domain/src/index.ts` | 519 | apps/desktop/renderer/main.tsx, apps/desktop/tests/reuse.spec.ts, apps/desktop/tests/tag-alias-filter.spec.ts, apps/mobile/src/ai/AssistantScreen.tsx … |
+| `packages/i18n/src/index.ts` | 527 | apps/landing/pitch/main.tsx, apps/landing/src/components/Capabilities.tsx, apps/landing/src/components/FinalCta.tsx, apps/landing/src/components/Footer.tsx … |
+| `packages/domain/src/index.ts` | 526 | apps/desktop/renderer/main.tsx, apps/desktop/tests/reuse.spec.ts, apps/desktop/tests/tag-alias-filter.spec.ts, apps/mobile/src/ai/AssistantScreen.tsx … |
 | `packages/app-host/src/index.ts` | 323 | apps/mobile/src/App.tsx, apps/mobile/src/ai/AiSettingsSection.tsx, apps/mobile/src/ai/AssistantScreen.tsx, apps/mobile/src/ai/chat-controller.ts … |
-| `packages/ui/src/index.ts` | 278 | apps/desktop/renderer/main.tsx, apps/landing/tests/mockup-project-shape.spec.tsx, apps/mobile/src/ai/AssistantScreen.tsx, apps/mobile/src/ai/chat-transcript.tsx … |
-| `packages/design-system/src/index.ts` | 251 | apps/landing/src/components/AssistantIcon.tsx, apps/landing/src/components/Capabilities.tsx, apps/landing/src/components/FinalCta.tsx, apps/landing/src/components/Footer.tsx … |
+| `packages/ui/src/index.ts` | 286 | apps/desktop/renderer/main.tsx, apps/landing/tests/mockup-project-shape.spec.tsx, apps/mobile/src/ai/AssistantScreen.tsx, apps/mobile/src/ai/chat-transcript.tsx … |
+| `packages/design-system/src/index.ts` | 255 | apps/landing/src/components/AssistantIcon.tsx, apps/landing/src/components/Capabilities.tsx, apps/landing/src/components/FinalCta.tsx, apps/landing/src/components/Footer.tsx … |
 | `packages/sync-core/src/index.ts` | 219 | apps/mobile/hermes-aed-probe-entry.js, apps/mobile/src/screens/JoinShareScreen.tsx, apps/mobile/src/screens/ProfileScreen.tsx, apps/mobile/src/screens/ShareSpaceScreen.tsx … |
 | `packages/storage/src/index.ts` | 193 | apps/mobile/hermes-aed-probe-entry.js, apps/mobile/src/db/op-sqlite-driver.ts, apps/mobile/tests/calendar-event-source.spec.ts, apps/mobile/tests/focus-task-source.spec.ts … |
 | `packages/shared-schema/src/index.ts` | 173 | apps/mobile/src/auth/account-security-copy.ts, apps/mobile/src/lib/attachment-pick.ts, apps/mobile/src/lib/avatar-prepare.ts, apps/mobile/src/lib/card-export-units.ts … |
@@ -95,7 +95,7 @@
 - `apps/mobile/src/ui/kit.tsx` → `TextTone`, `TextProps`, `Text`, `AppBarAction`, `AppBar`, `IconButton`, `Screen`, `SectionHeader`, `ProgressBar`, `Checkbox`, `BadgeProps`, `Badge` …(+16)
 - `server/src/sync/sync.types.ts` → `MAX_ACCEPTED_VECTOR_CLOCK_ENTRIES`, `CAUSAL_FULL_STATE_OPERATION_WHERE`, `latestCausalFullStateSql`, `LatestCausalFullStateRow`, `agedPrefixCausalFullStateSql`, `isFullStateOpType`, `SYNC_ERROR_CODES`, `STATE_REPLACEMENT_REQUIRED_ERROR`, `SyncErrorCode`, `ConflictType`, `ConflictResult`, `OP_TYPES` …(+31)
 - `apps/desktop/src/index.ts` → （无顶层定义 / 未抽出）
-- `apps/desktop/src/main.ts` → `reportFatal`, `guardedLoad`, `armReminders`, `bootHost`, `settingsSectionFromEnv`, `resolveWebRoot`, `sendToMainWindow`, `flushPendingCommands`, `showMainWindow`, `hideMainWindow`, `toggleMainWindow`, `showToday` …(+7)
+- `apps/desktop/src/main.ts` → `reportFatal`, `guardedLoad`, `armReminders`, `bootHost`, `settingsSectionFromEnv`, `resolveWebRoot`, `sendToMainWindow`, `flushPendingCommands`, `showMainWindow`, `hideMainWindow`, `toggleMainWindow`, `showToday` …(+10)
 - `apps/landing/src/pages/index.ts` → `PAGE_COMPONENTS`
 - `apps/mobile/index.js` → （无顶层定义 / 未抽出）
 - `apps/mobile/src/App.tsx` → `Shell`, `App`, `LocaleHost`, `Root`

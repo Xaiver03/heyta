@@ -25,7 +25,51 @@
 
 import type { TokenName } from '@heyta/design-system';
 import type { Task } from '@heyta/domain';
-import { priorityColorToken } from '@heyta/ui';
+import { priorityColorToken, type CalendarViewKind } from '@heyta/ui';
+
+export interface CalendarLayoutPref {
+  readonly view: CalendarViewKind;
+  readonly calendarSidebarOpen: boolean;
+}
+
+export const CALENDAR_LAYOUT_STORAGE_KEY = 'heyta.calendarLayout';
+
+const VALID_VIEWS: readonly CalendarViewKind[] = ['month', 'week', 'day', 'year'];
+
+/** 默认月视图不展开多余侧栏（铺满整屏），若用户手动展开或切换档位则记住上次状态。 */
+export const DEFAULT_CALENDAR_LAYOUT: CalendarLayoutPref = {
+  view: 'month',
+  calendarSidebarOpen: false,
+};
+
+export function loadCalendarLayoutPref(): CalendarLayoutPref {
+  try {
+    const raw = localStorage.getItem(CALENDAR_LAYOUT_STORAGE_KEY);
+    if (raw === null) return DEFAULT_CALENDAR_LAYOUT;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return DEFAULT_CALENDAR_LAYOUT;
+    }
+    const view = VALID_VIEWS.includes(parsed['view'] as CalendarViewKind)
+      ? (parsed['view'] as CalendarViewKind)
+      : DEFAULT_CALENDAR_LAYOUT.view;
+    const calendarSidebarOpen =
+      typeof parsed['calendarSidebarOpen'] === 'boolean'
+        ? parsed['calendarSidebarOpen']
+        : view !== 'month';
+    return { view, calendarSidebarOpen };
+  } catch {
+    return DEFAULT_CALENDAR_LAYOUT;
+  }
+}
+
+export function saveCalendarLayoutPref(pref: CalendarLayoutPref): void {
+  try {
+    localStorage.setItem(CALENDAR_LAYOUT_STORAGE_KEY, JSON.stringify(pref));
+  } catch {
+    // 隐私模式下写入失败不影响本次界面生效。
+  }
+}
 
 /** 日历着色模式：按清单（默认）/ 按优先级 / 不着色。 */
 export type CalendarColorBy = 'list' | 'priority' | 'off';

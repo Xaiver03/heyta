@@ -26,7 +26,6 @@ import { create } from 'zustand';
 
 import {
   FULL_SCOPE,
-  startOfMonth,
   startOfWeek,
   toLocalDate,
   type LocalDate,
@@ -35,7 +34,9 @@ import {
 } from '@heyta/domain';
 import {
   loadCalendarDisplayPref,
+  loadCalendarLayoutPref,
   saveCalendarDisplayPref,
+  saveCalendarLayoutPref,
   type CalendarColorBy,
 } from './calendar-display-pref.js';
 import {
@@ -245,7 +246,15 @@ function persistDisplay(state: CalendarViewState): void {
  * 🔴 只在建 store 时读一次，不在每次渲染读 —— 否则"用户在设置里切换"与
  * "每次渲染重新读盘"会互相覆盖（切换后立刻被旧值盖回）。
  */
+function persistLayout(state: CalendarViewState): void {
+  saveCalendarLayoutPref({
+    view: state.view,
+    calendarSidebarOpen: state.calendarSidebarOpen,
+  });
+}
+
 const displayPref = loadCalendarDisplayPref();
+const layoutPref = loadCalendarLayoutPref();
 
 /** 扩展档（多日/多周/日程）的光标归一；课程表由调用处按周单独处理。 */
 function cursorForState(
@@ -261,14 +270,14 @@ function cursorForState(
 export const useCalendarViewStore = create<CalendarViewState & CalendarViewActions>((set, get) => ({
   // ⚠️ 这里读一次时钟是**给界面播种**，不是业务判断 —— 领域层的
   // "now 显式传入、不在函数里读时钟"那条纪律针对的是判据，不是首屏渲染。
-  cursor: startOfMonth(toLocalDate(Date.now())),
+  cursor: calendarCursorFor(layoutPref.view, toLocalDate(Date.now())),
   selected: toLocalDate(Date.now()),
   scope: FULL_SCOPE,
-  view: 'month',
+  view: layoutPref.view,
   extraView: null,
   captureOpen: false,
   captureTime: undefined,
-  calendarSidebarOpen: true,
+  calendarSidebarOpen: layoutPref.calendarSidebarOpen,
   // 显示设置三项：**从本机偏好读初始值**（刷新后仍在），读取失败退默认（见 readonly 文件头）。
   showCompleted: displayPref.showCompleted,
   showCountdown: displayPref.showCountdown,
@@ -334,6 +343,7 @@ export const useCalendarViewStore = create<CalendarViewState & CalendarViewActio
   setView: (view) => {
     // 切到任何共享档都退出课程表 / 扩展档 —— 分段控件里选中态只能有一个。
     set((state) => ({ view, extraView: null, extendedView: 'none', cursor: calendarCursorFor(view, state.selected) }));
+    persistLayout(get());
   },
 
   setExtraView: (extraView) => {
@@ -425,10 +435,12 @@ export const useCalendarViewStore = create<CalendarViewState & CalendarViewActio
 
   toggleCalendarSidebar: () => {
     set((state) => ({ calendarSidebarOpen: !state.calendarSidebarOpen }));
+    persistLayout(get());
   },
 
   setCalendarSidebarOpen: (open) => {
     set({ calendarSidebarOpen: open });
+    persistLayout(get());
   },
 
   setShowCompleted: (value) => {

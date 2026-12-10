@@ -468,38 +468,197 @@
   font-weight: var(--ht-font-weight-medium);
   color: var(--ht-color-primary);
 }
+.ht-content__cal-multiday-colhead[data-weekend='true'],
+.ht-content__cal-multiday-allday-cell[data-weekend='true'] {
+  background: var(--ht-color-calendar-weekend-surface);
+  border-inline-start: var(--ht-border-width-thin) dashed var(--ht-color-calendar-weekend-border);
+}
+
 .ht-content__cal-timetable-meta {
   font-size: var(--ht-font-size-2xs);
   color: var(--ht-color-foreground-muted);
 }
 
-/* 日历格点击后的快速新建：复用现有 CaptureComposer，浮在月历上方，
-   不把六行网格再向下推；锚点日由 composer 的 placeholder 明确告知。 */
+/* 日历格点击后的快速新建浮层：固定宽高比例（滴答任务心智 × 飞书卡片体面融合）。 */
 .ht-content__calendar-capture {
   position: fixed;
   z-index: var(--ht-z-popover);
   inset-block-start: var(--ht-layout-header-height);
   inset-inline-start: var(--ht-space-3);
-  inline-size: min(var(--ht-layout-detail-width), calc(100vw - var(--ht-space-6)));
-  max-block-size: calc(100dvh - var(--ht-space-6));
-  overflow-y: auto;
-  padding: var(--ht-space-3) var(--ht-space-4);
+  display: flex;
+  flex-direction: column;
+  inline-size: min(var(--ht-layout-popover-width), calc(100vw - var(--ht-space-6)));
+  min-block-size: var(--ht-layout-popover-min-height);
+  max-block-size: min(var(--ht-layout-popover-max-height), calc(100dvh - var(--ht-space-6)));
+  overflow: hidden;
+  padding: 0;
   border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
   border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
   box-shadow: var(--ht-shadow-xl);
 }
 
-.ht-content__calendar-capture-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--ht-space-3); margin-block-end: var(--ht-space-2); }
+.ht-content__calendar-capture--expanded {
+  inline-size: min(var(--ht-layout-popover-expanded-width), calc(100vw - var(--ht-space-6)));
+  min-block-size: var(--ht-layout-panel-max-height);
+}
 
-.ht-content__calendar-capture-heading [data-testid='calendar-capture-slot-time'] {
+.ht-content__calendar-capture-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-2);
+  flex-shrink: 0;
+  padding: var(--ht-space-2) var(--ht-space-3);
+  border-block-end: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+}
+
+.ht-content__calendar-capture-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  min-inline-size: 0;
+}
+
+.ht-content__calendar-capture-date {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  color: var(--ht-color-primary);
+  white-space: nowrap;
+}
+
+.ht-content__calendar-capture-allday {
   display: inline-flex;
   align-items: center;
   padding-block: var(--ht-space-1);
   padding-inline: var(--ht-space-2);
   border-radius: var(--ht-radius-full);
+  background: var(--ht-color-surface-sunken);
+  color: var(--ht-color-foreground-muted);
+  white-space: nowrap;
+}
+
+.ht-content__calendar-capture-heading [data-testid='calendar-capture-slot-time'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  padding-block: var(--ht-space-1);
+  padding-inline: var(--ht-space-2);
+  border-radius: var(--ht-radius-full);
   background: var(--ht-color-primary-subtle);
   color: var(--ht-color-primary);
+  white-space: nowrap;
+}
+
+.ht-content__calendar-capture-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  flex-shrink: 0;
+}
+
+.ht-content__calendar-capture-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ht-space-8);
+  block-size: var(--ht-space-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ht-radius-sm);
+  background: transparent;
+  color: var(--ht-color-foreground-muted);
+  cursor: pointer;
+}
+
+.ht-content__calendar-capture-icon-btn:hover {
+  background: var(--ht-color-hover);
+  color: var(--ht-color-foreground);
+}
+
+.ht-content__calendar-capture-priority--high { color: var(--ht-color-priority-high); }
+.ht-content__calendar-capture-priority--medium { color: var(--ht-color-priority-medium); }
+.ht-content__calendar-capture-priority--low { color: var(--ht-color-priority-low); }
+
+.ht-content__calendar-capture-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ht-space-2);
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--ht-space-3) var(--ht-space-4);
+}
+
+.ht-content__calendar-capture-note {
+  inline-size: 100%;
+  flex: 1 1 auto;
+  min-block-size: var(--ht-space-16);
+  padding: var(--ht-space-3) var(--ht-space-1) var(--ht-space-2);
+  border: 0;
+  border-block-start: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ht-color-foreground);
+  font-family: var(--ht-font-sans);
+  font-size: var(--ht-font-size-sm);
+  line-height: var(--ht-line-height-normal);
+  resize: none;
+}
+
+.ht-content__calendar-capture-note::placeholder {
+  color: var(--ht-color-foreground-subtle);
+}
+
+.ht-content__calendar-capture-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ht-space-2);
+  flex-shrink: 0;
+  padding: var(--ht-space-2) var(--ht-space-3);
+  border-block-start: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  background: var(--ht-color-surface);
+}
+
+.ht-content__calendar-capture-list {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
+  min-inline-size: 0;
+  padding-block: var(--ht-space-1);
+  padding-inline: var(--ht-space-2);
+  border-radius: var(--ht-radius-sm);
+  color: var(--ht-color-foreground-muted);
+}
+
+.ht-content__calendar-capture-list:hover {
+  background: var(--ht-color-hover);
+  color: var(--ht-color-foreground);
+}
+
+.ht-content__calendar-capture-list select {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--ht-font-sans);
+  font-size: var(--ht-font-size-sm);
+  cursor: pointer;
+  max-inline-size: var(--ht-layout-input-min);
+}
+
+.ht-content__calendar-capture-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-2);
+  flex-shrink: 0;
+}
+
+.ht-content__calendar-capture-actions .ht-btn {
+  min-block-size: var(--ht-space-8);
+  padding-inline: var(--ht-space-4);
+  border-radius: var(--ht-radius-md);
 }
 
 /* ── 运营公告那一横条（ADR-0075）────────────────────────────

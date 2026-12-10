@@ -577,7 +577,46 @@ export function App(): React.JSX.Element {
    * （它依赖 `detailColumnShown` 与 `contentView`）。声明顺序跟着依赖走。
    */
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
-  const [view, setView] = useState<ViewKey>('tasks');
+  const [view, setView] = useState<ViewKey>(() => {
+    try {
+      const saved = localStorage.getItem('heyta.lastView');
+      const restorable: readonly ViewKey[] = [
+        'tasks',
+        'calendar',
+        'quadrant',
+        'kanban',
+        'habits',
+        'focus',
+        'timeline',
+        'growth',
+        'notes',
+        'countdown',
+      ];
+      return saved !== null && restorable.includes(saved as ViewKey) ? (saved as ViewKey) : 'tasks';
+    } catch {
+      return 'tasks';
+    }
+  });
+  useEffect(() => {
+    const restorable: readonly ViewKey[] = [
+      'tasks',
+      'calendar',
+      'quadrant',
+      'kanban',
+      'habits',
+      'focus',
+      'timeline',
+      'growth',
+      'notes',
+      'countdown',
+    ];
+    if (!restorable.includes(view)) return;
+    try {
+      localStorage.setItem('heyta.lastView', view);
+    } catch {
+      // 隐私模式下忽略存储失败。
+    }
+  }, [view]);
   /**
    * 已启用的功能模块（**设备本地**，见 `features/shell/modules.ts`）。
    *

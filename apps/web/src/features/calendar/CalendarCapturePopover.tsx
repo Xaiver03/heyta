@@ -1,15 +1,23 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Calendar, Clock, Flag, FolderInput, Maximize2, Minimize2, X } from 'lucide-react';
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n } from '@heyta/i18n';
 import { placeAnchoredPanel } from '@heyta/ui';
-import type { LocalDate, LocalTime } from '@heyta/domain';
-import { CaptureComposer } from '../capture/CaptureComposer.js';
+import type { LocalDate, LocalTime, Priority } from '@heyta/domain';
+import { CaptureComposer, type CaptureDestination } from '../capture/CaptureComposer.js';
+import { useProjectStore } from '../projects/store.js';
 import { useDirtyDismissGuard } from '../../lib/form/useDirtyDismissGuard.js';
 import { Button } from '../../components/hta/index.js';
 
-/** A date-anchored editor; opening or dismissing it never writes a task. */
+const PRIORITY_CYCLE: readonly Priority[] = [0, 3, 2, 1];
+
+/**
+ * 日历新建任务浮层（滴答任务心智 × 飞书固定高宽体面融合版）。
+ *
+ * 严格贴合 heyta 本地优先个人任务与时间块定位：不引入企业会议室/参会人等字段，
+ * 固定卡片高宽防止空态塌陷，支持右上角一键展开/收起详细书写区。
+ */
 export function CalendarCapturePopover({ date, time, title, onClose }: {
   date: LocalDate;
   time?: LocalTime | undefined;
@@ -18,21 +26,45 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
 }): React.JSX.Element {
   const panelRef = useRef<HTMLDivElement>(null);
   const { t } = useI18n();
-  /* 🔴 这一层是**脏锚定层**：草稿住在 `SharedCaptureComposer` 的本地 state，
-     卸载即丢、且没有撤销出口 ⇒ 三条通道都得先问一句。
-     策略本身不在这里判（也不许在这里判），只查共享那张表：`popover-dirty-form`。
-     `isDirty` 用 getter 按 DOM 现读：宿主读不到被包起来的共享组件的 state，
-     而 dismiss 发生在事件回调里，快照会过期。 */
+  const projects = useProjectStore((s) => s.projects);
+  const activeProjects = useMemo(
+    () => projects.filter((p) => p.deletedAt === undefined),
+    [projects],
+  );
+
+  const [priority, setPriority] = useState<Priority>(0);
+  const [note, setNote] = useState('');
+  const [projectId, setProjectId] = useState<string>('');
+  const [expanded, setExpanded] = useState(false);
+
+  const destination = useMemo<CaptureDestination | undefined>(() => {
+    if (projectId === '') return undefined;
+    const found = activeProjects.find((p) => p.id === projectId);
+    return found === undefined ? undefined : { projectId: found.id, name: found.name };
+  }, [activeProjects, projectId]);
+
+  const cyclePriority = useCallback(() => {
+    setPriority((current) => {
+      const idx = PRIORITY_CYCLE.indexOf(current);
+      return PRIORITY_CYCLE[(idx + 1) % PRIORITY_CYCLE.length] ?? 0;
+    });
+  }, []);
+
+  const isFormDirty = useCallback((): boolean => {
+    const titleField = panelRef.current?.querySelector<HTMLInputElement>('[data-testid="capture-input"]');
+    if ((titleField?.value ?? '').trim() !== '') return true;
+    const noteField = panelRef.current?.querySelector<HTMLTextAreaElement>('[data-testid="calendar-capture-note"]');
+    return (noteField?.value ?? '').trim() !== '';
+  }, []);
+
   const { requestDismiss, asking, guard } = useDirtyDismissGuard({
     overlay: 'popover-dirty-form',
-    isDirty: () => {
-      const field = panelRef.current?.querySelector<HTMLInputElement>('input, textarea');
-      return (field?.value ?? '').trim() !== '';
-    },
+    isDirty: isFormDirty,
     onDismiss: onClose,
   });
   const askingRef = useRef(asking);
   askingRef.current = asking;
+
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
@@ -47,15 +79,22 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
     const toggleBtn = document.querySelector<HTMLElement>('[data-testid="calendar-capture-toggle"]');
     const previousFocus = document.activeElement;
     const place = (): void => {
+      if (expanded) {
+        const size = panel.getBoundingClientRect();
+        const edge = 16;
+        const left = Math.max(edge, Math.round((window.innerWidth - size.width) / 2));
+        const top = Math.max(edge, Math.round((window.innerHeight - size.height) / 2));
+        panel.style.maxBlockSize = `${Math.max(240, window.innerHeight - edge * 2)}px`;
+        panel.style.top = `${top}px`;
+        panel.style.left = `${left}px`;
+        return;
+      }
       if (!trigger) return;
       const rect = trigger.getBoundingClientRect();
-      const padding = Number.parseFloat(getComputedStyle(panel).paddingLeft) || 0;
+      const padding = Number.parseFloat(getComputedStyle(panel).paddingLeft) || 12;
       const roomAbove = Math.max(0, rect.top - padding - padding);
       const roomBelow = Math.max(0, window.innerHeight - rect.bottom - padding - padding);
-      // The panel is fixed and portalled outside the scrolling content. Its maximum
-      // height must follow the side selected by the shared placement model; otherwise
-      // a bottom anchored cell can produce a panel that extends below the viewport.
-      const availableHeight = Math.max(roomAbove, roomBelow);
+      const availableHeight = Math.max(roomAbove, roomBelow, Math.min(window.innerHeight - padding * 2, 320));
       panel.style.maxBlockSize = `${availableHeight}px`;
       const size = panel.getBoundingClientRect();
       const pos = placeAnchoredPanel(rect, size,
@@ -65,10 +104,7 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
       panel.style.left = `${pos.left}px`;
     };
     place();
-    panel.querySelector<HTMLInputElement>('input, textarea')?.focus();
-    // jsdom and older embedded WebViews may not expose ResizeObserver. Positioning
-    // still works from the initial measurement plus scroll/resize listeners; the
-    // observer is an enhancement for composer height changes.
+    panel.querySelector<HTMLInputElement>('[data-testid="capture-input"], input, textarea')?.focus();
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
     observer?.observe(panel);
     const dismiss = (event: PointerEvent): void => {
@@ -78,12 +114,7 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
         const cell = event.target.closest<HTMLElement>('[data-testid^="calendar-cell-"]');
         if (cell !== null) {
           const clickedDate = cell.getAttribute('data-testid')?.replace('calendar-cell-', '');
-          const field = panel.querySelector<HTMLInputElement>('input, textarea');
-          const dirty = (field?.value ?? '').trim() !== '';
-          // Selecting another date while the editor is clean is an intentional re-anchor,
-          // not an outside dismissal. Clicking the currently anchored date cell or any
-          // date cell while dirty goes through dismissal.
-          if (clickedDate !== undefined && clickedDate !== date && !dirty) return;
+          if (clickedDate !== undefined && clickedDate !== date && !isFormDirty()) return;
         }
         if (
           event.target.closest('[data-testid^="calendar-board-day-slot-"]') ||
@@ -96,16 +127,13 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
     };
     const escape = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
-      // 正在问的时候 Esc 归确认框（它那一档的 Esc = 安全侧的「继续编辑」），
-      // 这一层不许在 capture 阶段把它抢走。
       if (askingRef.current) return;
-      event.preventDefault(); event.stopPropagation();
+      event.preventDefault();
+      event.stopPropagation();
       requestDismiss('escape');
     };
     document.addEventListener('pointerdown', dismiss);
     document.addEventListener('keydown', escape, true);
-    // Scroll does not bubble from `.ht-content`; capture it at the document so
-    // the fixed panel follows the date cell without intercepting wheel behavior.
     document.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
     return () => {
@@ -117,31 +145,154 @@ export function CalendarCapturePopover({ date, time, title, onClose }: {
       if (trigger?.isConnected) trigger.focus();
       else if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
-  }, [date, time, onClose, requestDismiss]);
+  }, [date, time, expanded, onClose, requestDismiss, isFormDirty]);
+
+  const handleSaveClick = (): void => {
+    const submitBtn = panelRef.current?.querySelector<HTMLButtonElement>('[data-testid="capture-submit"]');
+    if (submitBtn) {
+      submitBtn.click();
+      return;
+    }
+    const input = panelRef.current?.querySelector<HTMLInputElement>('[data-testid="capture-input"]');
+    if (input) {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+  };
+
+  const handleSubmitted = useCallback(() => {
+    setNote('');
+    setPriority(0);
+  }, []);
+
+  const priorityToneClass =
+    priority === 3
+      ? 'ht-content__calendar-capture-priority--high'
+      : priority === 2
+        ? 'ht-content__calendar-capture-priority--medium'
+        : priority === 1
+          ? 'ht-content__calendar-capture-priority--low'
+          : '';
+
   return createPortal(
     <>
-      <div ref={panelRef} className="ht-content__calendar-capture" data-testid="calendar-capture" role="dialog" aria-label={title}>
+      <div
+        ref={panelRef}
+        className={`ht-content__calendar-capture${expanded ? ' ht-content__calendar-capture--expanded' : ''}`}
+        data-testid="calendar-capture"
+        role="dialog"
+        aria-label={title}
+      >
         <div className="ht-content__calendar-capture-heading">
-          <span className="ht-type-row-title">{title}</span>
-          {time !== undefined ? (
-            <span className="ht-type-caption" data-testid="calendar-capture-slot-time">{time}</span>
-          ) : null}
-          <Button
-            tone="ghost"
-            aria-label={t('web.calendar.capture.close')}
-            onClick={() => requestDismiss('escape')}
-            leadingIcon={<X size={ICON_SIZE.sm} aria-hidden="true" />}
+          <div className="ht-content__calendar-capture-meta">
+            <span className="ht-content__calendar-capture-date ht-type-row-title">
+              <Calendar size={ICON_SIZE.xs} aria-hidden="true" />
+              {title}
+            </span>
+            {time !== undefined ? (
+              <span className="ht-type-caption" data-testid="calendar-capture-slot-time">
+                <Clock size={ICON_SIZE.xs} aria-hidden="true" />
+                {time}
+              </span>
+            ) : (
+              <span className="ht-content__calendar-capture-allday ht-type-caption">
+                {t('web.calendar.capture.allDay')}
+              </span>
+            )}
+          </div>
+          <div className="ht-content__calendar-capture-tools">
+            <button
+              type="button"
+              className={`ht-content__calendar-capture-icon-btn ${priorityToneClass}`.trim()}
+              aria-label={t('web.calendar.capture.priorityAria')}
+              data-testid="calendar-capture-priority"
+              data-priority={String(priority)}
+              onClick={cyclePriority}
+            >
+              <Flag size={ICON_SIZE.sm} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ht-content__calendar-capture-icon-btn"
+              aria-label={expanded ? t('web.calendar.capture.collapse') : t('web.calendar.capture.expand')}
+              data-testid="calendar-capture-expand"
+              onClick={() => setExpanded((prev) => !prev)}
+            >
+              {expanded ? (
+                <Minimize2 size={ICON_SIZE.sm} aria-hidden="true" />
+              ) : (
+                <Maximize2 size={ICON_SIZE.sm} aria-hidden="true" />
+              )}
+            </button>
+            <Button
+              tone="ghost"
+              size="sm"
+              aria-label={t('web.calendar.capture.close')}
+              onClick={() => requestDismiss('escape')}
+              leadingIcon={<X size={ICON_SIZE.sm} aria-hidden="true" />}
+            />
+          </div>
+        </div>
+
+        <div className="ht-content__calendar-capture-body">
+          <CaptureComposer
+            anchorDate={date}
+            anchorTime={time}
+            destination={destination}
+            extraNote={note}
+            overridePriority={priority}
+            onSubmitted={handleSubmitted}
+            inlineDuePanel
+          />
+          <textarea
+            className="ht-content__calendar-capture-note"
+            data-testid="calendar-capture-note"
+            aria-label={t('web.calendar.capture.notesPlaceholder')}
+            placeholder={t('web.calendar.capture.notesPlaceholder')}
+            rows={expanded ? 5 : 3}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
           />
         </div>
-        {/*
-          🔴 `inlineDuePanel`：这一层自己已经是浮层，日期面板必须**就地展开**。
-          Portal 出去的第二层不在这棵子树里 ⇒ 下面那个 `dismiss` 会把"点月历里的一天"
-          读成"点了外面"，于是弹出「放弃这次的修改？」—— 用户点的是日子，不是出口。
-          判据：`e2e/tests/capture-due-capsule.spec.ts` 的「日历落点」那一条。
-        */}
-        <CaptureComposer anchorDate={date} anchorTime={time} inlineDuePanel />
+
+        <div className="ht-content__calendar-capture-footer">
+          <label className="ht-content__calendar-capture-list">
+            <FolderInput size={ICON_SIZE.xs} aria-hidden="true" />
+            <select
+              aria-label={t('web.calendar.capture.listAria')}
+              data-testid="calendar-capture-project"
+              value={projectId}
+              onChange={(event) => setProjectId(event.target.value)}
+            >
+              <option value="">{t('web.shell.nav.inbox')}</option>
+              {activeProjects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="ht-content__calendar-capture-actions">
+            <Button
+              tone="ghost"
+              size="sm"
+              data-testid="calendar-capture-cancel"
+              onClick={() => requestDismiss('escape')}
+            >
+              {t('web.calendar.capture.cancel')}
+            </Button>
+            <Button
+              tone="primary"
+              size="sm"
+              data-testid="calendar-capture-save"
+              onClick={handleSaveClick}
+            >
+              {t('web.calendar.capture.save')}
+            </Button>
+          </div>
+        </div>
       </div>
       {guard}
-    </>, document.body,
+    </>,
+    document.body,
   );
 }

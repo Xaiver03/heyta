@@ -65,8 +65,12 @@ async function resetStores(): Promise<void> {
   //     会漏进这一轮 —— 症状是"这一轮的断言看着像范围筛错了"。
   useTaskStore.setState({ entities: currentState(), now: SEPT(28) });
   useProjectStore.setState({ projects: [], tags: [] });
+  // 迷你月历仅在非月视图（周/日/多日/日程/课程表）出现，月视图本身已是整月不重复渲染小日历。
   useCalendarViewStore.setState({
-    cursor: '2026-09-01',
+    view: 'week',
+    extendedView: 'none',
+    extraView: null,
+    cursor: TODAY,
     selected: TODAY,
     scope: FULL_SCOPE,
     calendarSidebarOpen: true,
@@ -289,26 +293,46 @@ describe('日历侧栏（Web）', () => {
     await click(`calendar-mini-day-${'2026-09-05'}`);
     expect(need('calendar-cell-2026-09-05').getAttribute('aria-selected')).toBe('true');
 
-    // 侧栏翻月 → 两列的月份标题**同时**变（各存一份的话这里必红）。
+    // 侧栏翻月 → 迷你月历与共享游标**同时**变（各存一份的话这里必红）。
     await click('calendar-mini-prev');
     expect(need('calendar-mini-title').textContent).toBe('2026年8月');
-    expect(need('calendar-toolbar-month').textContent).toBe('2026年8月');
+    expect(useCalendarViewStore.getState().cursor.startsWith('2026-08-')).toBe(true);
+    expect(need('calendar-toolbar-month').textContent).toContain('8月');
 
     // 点补白格（8月31日，出现在 9 月的网格里）：选中跟过去，**月份也必须跟过去**。
     await click('calendar-mini-next');
     await click(`calendar-mini-day-${OUTSIDE_PREV}`);
     expect(need('calendar-cell-2026-08-31').getAttribute('aria-selected')).toBe('true');
     expect(
-      need('calendar-toolbar-month').textContent,
-      '点了补白格只改选中日、没改月份 —— 主区列着 9 月、侧栏圈着 8 月',
-    ).toBe('2026年8月');
+      useCalendarViewStore.getState().cursor.startsWith('2026-08-'),
+      '点了补白格只改选中日、没改游标月份 —— 主区与侧栏错位',
+    ).toBe(true);
 
     // ○ 回到今天：两列一起回。
     await click('calendar-mini-today');
     expect(need('calendar-mini-title').textContent).toBe('2026年9月');
-    expect(need('calendar-toolbar-month').textContent).toBe('2026年9月');
+    expect(need('calendar-toolbar-month').textContent).toContain('9月');
     expect(need('calendar-cell-2026-09-28').getAttribute('aria-selected')).toBe('true');
     expect(miniCell(TODAY).getAttribute('aria-current')).toBe('date');
+  });
+
+  it('月视图不渲染冗余迷你月历，切回周视图或日视图才按需显示', async () => {
+    useCalendarViewStore.setState({ view: 'month', calendarSidebarOpen: true });
+    await mount();
+    await openCalendar();
+    expect(byTestId('calendar-mini-title'), '月视图本身已是整月，侧栏不应再叠一个小日历').toBeNull();
+
+    await act(async () => {
+      useCalendarViewStore.setState({ view: 'week' });
+    });
+    await flush();
+    expect(byTestId('calendar-mini-title'), '周视图需要侧栏迷你月历跨月跳日').not.toBeNull();
+
+    await act(async () => {
+      useCalendarViewStore.setState({ view: 'day' });
+    });
+    await flush();
+    expect(byTestId('calendar-mini-title'), '日视图需要侧栏迷你月历跨月跳日').not.toBeNull();
   });
 
   it('🔴 一天**一颗**主蓝点，点只表达有内容，没安排的日子没有点', async () => {

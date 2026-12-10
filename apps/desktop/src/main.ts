@@ -16,6 +16,14 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 import { app, BrowserWindow, ipcMain, net, protocol, screen } from 'electron';
+import {
+  loadSavedWindowBounds,
+  MAIN_WINDOW_POLICY,
+  resolveWindowBounds,
+  saveWindowBounds,
+  SETTINGS_WINDOW_POLICY,
+  type WindowBounds,
+} from './window-state.js';
 import { armDesktopUpdateCheck } from './app-update.js';
 
 import type { NodeHost } from '@heyta/node-host';
@@ -483,6 +491,52 @@ function toggleResidentPanel(): void {
  *   2. **关掉不销毁实例**，再按一次 ⌘, 只是把它提到前面（与 macOS/Windows 同纪律）。
  *   3. **产物缺席时说清楚缺什么**，不留白窗 —— 白窗排查在两个壳上各花过一轮。
  */
+function windowStateFilePath(): string {
+  return join(app.getPath('userData'), 'window-state.json');
+}
+
+function currentWorkAreas() {
+  return screen.getAllDisplays().map((d) => d.workArea);
+}
+
+function attachWindowBoundsPersistence(
+  window: BrowserWindow,
+  key: 'main' | 'settings',
+  initial: WindowBounds,
+): void {
+  let timer: NodeJS.Timeout | undefined;
+  let lastNormalBounds: WindowBounds = initial;
+
+  const snapshot = (): WindowBounds => {
+    const isMaximized = window.isMaximized();
+    if (!isMaximized) {
+      const b = window.getBounds();
+      lastNormalBounds = { x: b.x, y: b.y, width: b.width, height: b.height, isMaximized: false };
+    }
+    return { ...lastNormalBounds, isMaximized };
+  };
+
+  const flush = (): void => {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    if (window.isDestroyed()) return;
+    saveWindowBounds(windowStateFilePath(), key, snapshot());
+  };
+
+  const schedule = (): void => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = setTimeout(flush, 250);
+  };
+
+  window.on('resize', schedule);
+  window.on('move', schedule);
+  window.on('maximize', flush);
+  window.on('unmaximize', flush);
+  window.on('close', flush);
+}
+
 function createSettingsWindow(): BrowserWindow {
   if (settingsWindow !== null && !settingsWindow.isDestroyed()) {
     settingsWindow.show();
@@ -490,9 +544,16 @@ function createSettingsWindow(): BrowserWindow {
     return settingsWindow;
   }
 
+  const saved = loadSavedWindowBounds(windowStateFilePath(), 'settings');
+  const bounds = resolveWindowBounds(saved, SETTINGS_WINDOW_POLICY, currentWorkAreas());
+
   const window = new BrowserWindow({
-    width: 900,
-    height: 640,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    minWidth: SETTINGS_WINDOW_POLICY.minWidth,
+    minHeight: SETTINGS_WINDOW_POLICY.minHeight,
     show: false,
     focusable: !NO_FOCUS,
     title: '设置',
@@ -503,6 +564,7 @@ function createSettingsWindow(): BrowserWindow {
       sandbox: true,
     },
   });
+  attachWindowBoundsPersistence(window, 'settings', bounds);
 
   window.once('ready-to-show', () => {
     if (NO_FOCUS) window.showInactive();
@@ -580,9 +642,15 @@ function registerWebProtocol(): void {
 }
 
 function createWindow(): BrowserWindow {
+  const saved = loadSavedWindowBounds(windowStateFilePath(), 'main');
+  const bounds = resolveWindowBounds(saved, MAIN_WINDOW_POLICY, currentWorkAreas());
   const window = new BrowserWindow({
-    width: 1100,
-    height: 760,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    minWidth: MAIN_WINDOW_POLICY.minWidth,
+    minHeight: MAIN_WINDOW_POLICY.minHeight,
     // 先不显示，等首帧就绪再 show —— 否则会看到一段白屏闪一下。
     show: false,
     focusable: !NO_FOCUS,
@@ -615,7 +683,10 @@ function createWindow(): BrowserWindow {
     },
   });
 
+  attachWindowBoundsPersistence(window, 'main', bounds);
+
   window.once('ready-to-show', () => {
+    if (bounds.isMaximized) window.maximize();
     /**
      * 🔴 自动化里用 `showInactive()`：窗口会出现（Playwright 才截得到图），
      * 但**不会**被激活到前台。手动启动时仍然用 `show()` —— 双击应用的人

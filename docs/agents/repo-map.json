@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-10 10:39:12",
+ "generated_at": "2026-12-10 12:04:53",
  "root": "/Users/rocalight/Desktop/All in one Data/01_PROJECTS/heyta",
  "command": "python3 \"$CTX_KIT/bin/ctx\" map --root . --out docs/agents",
- "tree_hash": "aa8c414df550195d",
- "file_count": 12217,
- "total_bytes": 94378146,
+ "tree_hash": "18c8eed2cfc45cbd",
+ "file_count": 12228,
+ "total_bytes": 94490008,
  "lang_counts": {
   "Shell": 231,
-  "JS": 535,
+  "JS": 541,
   "Python": 196,
-  "TS": 2241,
+  "TS": 2246,
   "C": 6375,
   "C#": 49,
   "Swift": 68,
@@ -21,14 +21,14 @@
  "dirs": [
   {
    "dir": "apps",
-   "files": 9645,
-   "bytes": 56236999,
+   "files": 9656,
+   "bytes": 56345299,
    "can_edit": "✅ 可改"
   },
   {
    "dir": "packages",
    "files": 1041,
-   "bytes": 15271218,
+   "bytes": 15274780,
    "can_edit": "✅ 可改"
   },
   {
@@ -128,11 +128,11 @@
  "hubs": [
   {
    "file": "packages/i18n/src/index.ts",
-   "imported_by": 524
+   "imported_by": 527
   },
   {
    "file": "packages/domain/src/index.ts",
-   "imported_by": 519
+   "imported_by": 526
   },
   {
    "file": "packages/app-host/src/index.ts",
@@ -140,11 +140,11 @@
   },
   {
    "file": "packages/ui/src/index.ts",
-   "imported_by": 278
+   "imported_by": 286
   },
   {
    "file": "packages/design-system/src/index.ts",
-   "imported_by": 251
+   "imported_by": 255
   },
   {
    "file": "packages/sync-core/src/index.ts",
@@ -298,6 +298,9 @@
    "positionResidentPanel",
    "createResidentPanelWindow",
    "toggleResidentPanel",
+   "windowStateFilePath",
+   "currentWorkAreas",
+   "attachWindowBoundsPersistence",
    "createSettingsWindow",
    "registerWebProtocol",
    "createWindow"

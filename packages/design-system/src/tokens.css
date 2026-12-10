@@ -238,8 +238,10 @@
   --ht-color-danger: var(--ht-red-600);
   --ht-color-danger-strong: var(--ht-red-700);
   --ht-color-danger-subtle: var(--ht-red-50);
-  /* 日历周末（六/日）的强调色。语义独立于 danger，取值借红色档。 */
+  /* 日历周末（六/日）的强调色、浅色底与虚线边。浅色底略深于白色画布与 slate-50，保持柔和浅色调。 */
   --ht-color-weekend: var(--ht-red-600);
+  --ht-color-calendar-weekend-surface: var(--ht-slate-100);
+  --ht-color-calendar-weekend-border: var(--ht-slate-300);
   /*
      实底危险按钮**上面**的字（与 `--ht-color-danger` 成对，如同 `on-primary` 对 `primary`）。
      亮色档：白字在 `red-600`(#dc2626) 上实测 **4.83:1**，过 AA 正文档。
@@ -573,6 +575,11 @@
   --ht-layout-detail-width: 22rem;    /* 352px */
   --ht-layout-detail-min-width: 18rem;   /* 288px */
   --ht-layout-detail-max-width: 30rem;   /* 480px */
+  /* 日历/任务新建浮层固定宽高：默认紧凑态 400px×280px，展开态 512px，不随内容剧烈抖动。 */
+  --ht-layout-popover-width: 25rem;
+  --ht-layout-popover-expanded-width: 32rem;
+  --ht-layout-popover-min-height: 17.5rem;
+  --ht-layout-popover-max-height: 32rem;
   /* 正文最大宽度。用 ch 而不是 rem：它随字号缩放，
      让"一行多少字"在不同字号下保持稳定 —— 这才是可读性的变量。 */
   --ht-layout-prose-max: 65ch;
@@ -927,6 +934,8 @@
   --ht-color-danger-strong: var(--ht-red-300);
   --ht-color-danger-subtle: rgb(220 38 38 / 0.16);
   --ht-color-weekend: var(--ht-red-400);
+  --ht-color-calendar-weekend-surface: var(--ht-ink-950);
+  --ht-color-calendar-weekend-border: var(--ht-ink-500);
   /*
      🔴 暗色档**不能跟着亮色档写 `--ht-white`**：暗色的 danger 是 `#f87171`
      （浅红，它是"提亮的前景色"那一族的形状），白字压上去实测 **2.77:1**，

@@ -93,6 +93,8 @@ enum HeytaTokens {
     static let colorCalendarDayOff: String = "#2563eb"
     static let colorCalendarDayWork: String = "#475569"
     static let colorWeekend: String = "#dc2626"
+    static let colorCalendarWeekendSurface: String = "#f1f5f9"
+    static let colorCalendarWeekendBorder: String = "#cbd5e1"
     static let colorQuadrant1: String = "#dc2626"
     static let colorQuadrant1Subtle: String = "#fef2f2"
     static let colorQuadrant2: String = "#2563eb"
@@ -216,6 +218,10 @@ enum HeytaTokens {
     static let layoutDetailWidth: Double = 352  // px
     static let layoutDetailMinWidth: Double = 288  // px
     static let layoutDetailMaxWidth: Double = 480  // px
+    static let layoutPopoverWidth: Double = 400  // px
+    static let layoutPopoverExpandedWidth: Double = 512  // px
+    static let layoutPopoverMinHeight: Double = 280  // px
+    static let layoutPopoverMaxHeight: Double = 512  // px
     static let layoutProseMax: String = "65ch"
     static let layoutProseMaxWide: Double = 768  // px
     static let layoutQuadrantMinHeight: Double = 192  // px
@@ -343,6 +349,8 @@ enum HeytaTokens {
     static let colorCalendarDayOff: String = "#60a5fa"
     static let colorCalendarDayWork: String = "#cbd5e1"
     static let colorWeekend: String = "#f87171"
+    static let colorCalendarWeekendSurface: String = "#080e1a"
+    static let colorCalendarWeekendBorder: String = "#1e2b45"
     static let colorQuadrant1: String = "#f87171"
     static let colorQuadrant1Subtle: String = "#dc262629"
     static let colorQuadrant2: String = "#60a5fa"
