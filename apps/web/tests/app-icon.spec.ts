@@ -14,11 +14,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  BRAND_MARK_CANVAS,
+  BRAND_MARK_RADIUS,
+  BRAND_MARK_SAFE,
+  brandMarkSvg,
+} from '@heyta/design-system';
+
+import {
   APP_ICONS,
   APP_ICON_STORAGE_KEY,
   appIconHref,
   applyAppIcon,
   DEFAULT_APP_ICON_HREF,
+  faviconDataUri,
   loadAppIcon,
   saveAppIcon,
   type AppIcon,
@@ -55,6 +63,20 @@ describe('#56 应用图标（favicon）', () => {
     const href = appIconHref('emerald', readColor);
     expect(href.startsWith('data:image/svg+xml,')).toBe(true);
     expect(decodeURIComponent(href)).toContain(FIXTURE_COLOR);
+  });
+
+  it('变体 favicon 与品牌 mark 同源（不是手抄的第二份几何）', () => {
+    const expected = brandMarkSvg({
+      size: BRAND_MARK_CANVAS,
+      radius: BRAND_MARK_RADIUS,
+      ...BRAND_MARK_SAFE,
+      background: FIXTURE_COLOR,
+      glyph: 'white',
+    });
+    const href = faviconDataUri(FIXTURE_COLOR);
+    expect(href).toBe(`data:image/svg+xml,${encodeURIComponent(expected)}`);
+    // 旧「h」三矩形的标志性坐标绝不能再出现：手抄残留会让彩色变体退回旧 logo。
+    expect(href).not.toContain(encodeURIComponent('x="140"'));
   });
 
   it('不同变体产生不同 URI；取不到颜色时回落真实图标', () => {

@@ -24,6 +24,13 @@
  *    （判据 `apps/web/tests/app-icon.spec.ts` 会钉住 default 落在真实路径上）。
  */
 
+import {
+  BRAND_MARK_CANVAS,
+  BRAND_MARK_RADIUS,
+  BRAND_MARK_SAFE,
+  brandMarkSvg,
+} from '@heyta/design-system';
+
 /** 存储键。🔴 只导出给判据用；产品代码走 `loadAppIcon` / `saveAppIcon`。 */
 export const APP_ICON_STORAGE_KEY = 'heyta.appIcon';
 
@@ -49,13 +56,22 @@ function readTokenColor(token: string): string {
 }
 
 /**
- * 用给定底色拼一张 favicon 的 data URI（与 `icon.svg` 同几何：圆角方块 + 白色 "h"）。
+ * 用给定底色拼一张 favicon 的 data URI（与 `icon.svg` 同几何：圆角方块 + 品牌字形）。
  *
  * 纯函数、不碰 DOM。底色是**变量**，所以这里没有裸 hex；`white` 用具名颜色而非 `#fff`。
+ *
+ * 🔴 几何必须来自 `@heyta/design-system` 的 `brandMarkSvg`（全站唯一一份）。
+ *    2026-11-27 品牌字形换成 D1「错位双柱·并行向上」后，这里原先手抄的旧「h」三矩形
+ *    就是第二份几何 —— 用户切到彩色变体时，标签页会变回旧 logo。改成同源生成。
  */
 export function faviconDataUri(color: string): string {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${color}"/><rect x="140" y="120" width="52" height="272" rx="22" fill="white"/><rect x="320" y="228" width="52" height="164" rx="22" fill="white"/><rect x="140" y="228" width="232" height="48" rx="22" fill="white"/></svg>`;
+  const svg = brandMarkSvg({
+    size: BRAND_MARK_CANVAS,
+    radius: BRAND_MARK_RADIUS,
+    ...BRAND_MARK_SAFE,
+    background: color,
+    glyph: 'white',
+  });
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 

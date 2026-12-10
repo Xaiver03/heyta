@@ -693,8 +693,53 @@ function readPngFromBuffer(buf) {
   }
 }
 
+/**
+ * 生成一个多档 `.ico`（Vista+ PNG 条目），或校验磁盘上那一份。
+ *
+ * 与 Windows `heyta.ico` 同一套形状（`rounded()` 底板 + 品牌字形），只是落盘位置不同 ——
+ * 网页根路径的 `/favicon.ico` 兜底请求要能吃到一个真实文件（浏览器找不到 `<link>` 时
+ * 默认去要 `/favicon.ico`，没有就是一颗空白/地球图标）。
+ * 校验判据同 Windows：16/32/48/256 四档必须在、每个条目必须是可解 PNG。
+ */
+function emitIco(outPath, sizes, label) {
+  if (!CHECK) {
+    writeIco(outPath, sizes);
+    counts.png += 1;
+    return;
+  }
+  const before = drift.length;
+  try {
+    const buf = readFileSync(outPath);
+    const n = buf.readUInt16LE(4);
+    const found = [];
+    for (let i = 0; i < n; i += 1) {
+      const d = buf.subarray(6 + i * 16, 6 + (i + 1) * 16);
+      const w = d.readUInt8(0) === 0 ? 256 : d.readUInt8(0);
+      found.push(w);
+      const size = d.readUInt32LE(8);
+      const off = d.readUInt32LE(12);
+      if (buf.toString('hex', off, off + 8) !== '89504e470d0a1a0a') {
+        drift.push(`${label}：条目 ${w}px 不是 PNG 数据`);
+      } else {
+        const png = readPngFromBuffer(buf.subarray(off, off + size));
+        if (png.width !== w || png.height !== w) {
+          drift.push(`${label}：条目 ${w}px 的 IHDR 是 ${png.width}×${png.height}`);
+        }
+      }
+    }
+    for (const want of [16, 32, 48, 256]) {
+      if (!found.includes(want)) drift.push(`${label}：缺 ${want}px 条目`);
+    }
+  } catch (e) {
+    drift.push(`${label}：读不到（${e instanceof Error ? e.message : String(e)}）`);
+  }
+  if (drift.length === before) {
+    readings.push(`✅ ${label}（${sizes.length} 档 PNG 条目）`);
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────────────
- * 4. 落地页：把第二枚 mark 收成同一枚
+ * 4. 网页标签页图标（favicon）：落地页 + 服务端渲染页共用同一枚
  *
  *    `apps/landing/public/favicon.svg` 原来是手写的圆底 + 描边 h ——
  *    与产品内那枚圆角方块**不是同一个形状**。站内有两枚 mark 的代价是
@@ -707,14 +752,12 @@ function readPngFromBuffer(buf) {
  * ──────────────────────────────────────────────────────────────────── */
 
 /**
- * 落地页 favicon：显示尺寸 64，但 **viewBox 仍是 512 画布** ——
+ * favicon.svg 的内容：显示尺寸 64，但 **viewBox 仍是 512 画布** ——
  * 与栅格器同一套约定（几何只有一份坐标，缩放交给消费方），
  * 否则每加一个尺寸就要重算一次矩形、多一处会漂的地方。
  */
 const faviconGlyph = brandMarkGlyphMarkup(BRAND_MARK_SAFE, ON_PRIMARY);
-emitText(
-  join(ROOT, 'apps/landing/public/favicon.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 ${BRAND_MARK_CANVAS} ${BRAND_MARK_CANVAS}" role="img" aria-label="heyta">
+const faviconSvgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 ${BRAND_MARK_CANVAS} ${BRAND_MARK_CANVAS}" role="img" aria-label="heyta">
   <!--
     生成物（scripts/gen-app-icons.mjs）—— 不要手改。
     几何来自 packages/design-system/src/brand-mark.ts（全站唯一一份「h」），
@@ -727,9 +770,40 @@ emitText(
   <rect width="${BRAND_MARK_CANVAS}" height="${BRAND_MARK_CANVAS}" rx="${BRAND_MARK_RADIUS}" fill="${PRIMARY}"/>
   ${faviconGlyph}
 </svg>
-`,
-  'landing public/favicon.svg',
-);
+`;
+
+/**
+ * 每个标签页宿主目录都要有整套 favicon：
+ *   · favicon.svg         现代浏览器优先用它；
+ *   · favicon.ico         根路径 `/favicon.ico` 默认请求的兜底（Safari / 旧内核 / 任何没写 <link> 的页面）；
+ *   · apple-touch-icon.png iOS「添加到主屏」。
+ *
+ * 两个目录缺一不可：
+ *   · `apps/landing/public` —— 主域（heyta.waytofuture.cn）站点根，Vite 原样拷进 dist；
+ *   · `server/public`       —— 服务端渲染页（凭据页 / 隐私 / 条款 / 连接页）的源目录，
+ *                              临时域与裸 IP 直连时由 @fastify/static 从站点根供出。
+ * 只放一处的话，另一套域名下的标签页就会回落成空白/地球图标。
+ */
+const WEB_FAVICON_TARGETS = [
+  { dir: join(ROOT, 'apps/landing/public'), label: 'landing' },
+  { dir: join(ROOT, 'server/public'), label: 'server' },
+];
+for (const { dir, label } of WEB_FAVICON_TARGETS) {
+  emitText(join(dir, 'favicon.svg'), faviconSvgContent, `${label} public/favicon.svg`);
+  emitPng(
+    rounded(),
+    join(dir, 'apple-touch-icon.png'),
+    180,
+    undefined,
+    `${label} public/apple-touch-icon.png`,
+    [
+      base(90, 14, '顶边中点应是主蓝底板'),
+      glyph(90, 90, '画布中心落在字形上'),
+      clear(2, 2, '圆角外角必须透明'),
+    ],
+  );
+  emitIco(join(dir, 'favicon.ico'), [16, 24, 32, 48, 64, 128, 256], `${label} public/favicon.ico`);
+}
 
 /* ──────────────────────────────────────────────────────────────────────
  * 5. 小组件的占位底色（Android 小组件用 ?android:attr 跟随启动器，不消费这里）
