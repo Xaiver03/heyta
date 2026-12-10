@@ -376,6 +376,8 @@ export interface AiSettingsProps {
     baseUrl: string;
     getToken: () => Promise<string | undefined>;
   };
+  /** 仅渲染 AI 卡片、仅渲染本机 API（MCP）卡片，或全部渲染（默认兼容旧单测）。 */
+  section?: 'ai' | 'local-api' | 'all';
 }
 
 export function AiSettings({
@@ -387,7 +389,11 @@ export function AiSettings({
   focusTarget,
   managedServerReady = false,
   managedUsage,
+  section = 'all',
 }: AiSettingsProps) {
+  const showAi = section !== 'local-api';
+  const showLocalApi = section !== 'ai';
+  const showInbound = section === 'all';
   const [settings, setSettings] = useState<PersistedAiSettings>(initial);
   /**
    * 托管档的用量读数（法务 §5.3 那句承诺）。
@@ -698,6 +704,7 @@ export function AiSettings({
         之间一条发丝线）：卡片里的卡片是层次噪音，不是层次。
         ⚠️ 卡数不是"越多越好"：①②③ 是三个话题，④ 是危险动作，四张就到齐了。
       */}
+      {showAi && (
       <div className="ht-ai-card" data-testid="ai-card-gates">
 
       {/* ── 闸 1：总开关 ─────────────────────────────────────────── */}
@@ -1296,45 +1303,32 @@ export function AiSettings({
         </>
       )}
       </div>
+      )}
 
       {/* ── 闸 3（入站）：本机 API ───────────────────────────────── */}
+      {showLocalApi && (
       <section className="ht-settings__section" aria-labelledby="local-api-heading">
-        <div className="ht-ai-settings__section-head">
-          <div>
-            <h3 className="ht-settings__h3 ht-type-row-title" id="local-api-heading">
-              {t('web.ai.settings.localApi.title')}
-            </h3>
-          </div>
-          <span className="ht-ai-settings__scope-badge">
-            <ShieldCheck size={ICON_SIZE.xs} aria-hidden="true" />
-            {t('web.ai.settings.localApi.browserOnly')}
-          </span>
-        </div>
-
-        <div className="ht-ai-settings__setup-card" data-testid="local-api-source-note">
-          <div className="ht-ai-settings__setup-card-head">
-            <span className="ht-ai-settings__status-icon" aria-hidden="true">
-              <AlertTriangle size={ICON_SIZE.xs} />
-            </span>
-            <div>
-              <strong>{t('web.ai.settings.localApi.source.title')}</strong>
-              <p className="ht-settings__hint" data-settings-disclosure="true">
+        <div className="ht-settings__row-label">
+          <h3 className="ht-settings__h3 ht-type-row-title" id="local-api-heading">
+            {t('web.ai.settings.localApi.title')}
+          </h3>
+          <SettingsInfoTip
+            testId="local-api-source-note"
+            label={t('web.ai.settings.localApi.title')}
+            text={
+              <>
                 {t('web.ai.settings.localApi.source.summary')}
-              </p>
-            </div>
-          </div>
-          <details className="ht-ai-settings__technical">
-            <summary>{t('web.ai.settings.localApi.source.details')}</summary>
-            <p className="ht-settings__hint" data-settings-disclosure="true">
-              {t('web.ai.settings.localApi.source.part1')}
-              <strong>{t('web.ai.settings.localApi.source.browser')}</strong>
-              {t('web.ai.settings.localApi.source.part2')}
-              <code>{t('web.ai.settings.localApi.source.file')}</code>
-              {t('web.ai.settings.localApi.source.part3')}
-              <code>{t('web.ai.settings.localApi.source.command')}</code>
-              {t('web.ai.settings.localApi.source.part4')}
-            </p>
-          </details>
+                {' '}
+                {t('web.ai.settings.localApi.source.part1')}
+                <strong>{t('web.ai.settings.localApi.source.browser')}</strong>
+                {t('web.ai.settings.localApi.source.part2')}
+                <code>{t('web.ai.settings.localApi.source.file')}</code>
+                {t('web.ai.settings.localApi.source.part3')}
+                <code>{t('web.ai.settings.localApi.source.command')}</code>
+                {t('web.ai.settings.localApi.source.part4')}
+              </>
+            }
+          />
         </div>
 
         <Toggle
@@ -1468,63 +1462,31 @@ export function AiSettings({
           </>
         )}
       </section>
+      )}
 
-      <InboundAutomationSettings active={active} routing={settings.routing} consents={settings.consents} secretStore={secrets} />
+      {showInbound && (
+        <InboundAutomationSettings active={active} routing={settings.routing} consents={settings.consents} secretStore={secrets} />
+      )}
 
-      {/*
-        🔴 2026-10-25：这句原本**整段塞进了 `SettingsInfoTip`**，而那条 tip 的
-        label 与 text 用的是同一个键 —— 屏幕上于是只剩「🔒 + ?」，正文一个字没显示。
-        产品负责人指着截图问「为什么还有那么多排版混乱、不知所指的 icon」。
-        现在正文直接画出来：这是**状态说明**（`role="status"`），不是需要点开才给的解释，
-        锁图标只是一个视觉锚点。
-      */}
-      <p className="ht-settings__notice" role="status" data-testid="key-notice">
-        <Lock size={ICON_SIZE.xs} aria-hidden="true" />
-        {/*
-          🔴 2026-10-25：原来这里把**整段**说明塞进了 tip，而 tip 的 label 与 text
-          用的是同一个键 ⇒ 屏幕上只剩「🔒 + ?」，正文一个字没有（产品负责人：
-          "那么多排版混乱、不知所指的 icon"）。现在分两层：
-            · 可见的一句**短标签**（这行到底在说什么）；
-            · 展开才给的长句（为什么）。
-          `check:settings-prose` 的规则是"长句不许内联"，短标签不触犯它。
+      {showAi && routing.enabled && (routing.mode === 'own' || routing.endpoints.length > 0) && (
+        <section className="ht-settings__section" data-testid="key-notice">
+          <div className="ht-settings__row-label">
+            <Lock size={ICON_SIZE.xs} aria-hidden="true" />
+            <span className="ht-type-row-meta">{t('web.ai.settings.keyNoticeShort')}</span>
+            <SettingsInfoTip
+              testId="tip-ai-key-notice"
+              label={t('web.ai.settings.keyNoticeShort')}
+              text={t('web.ai.settings.keyNotice')}
+            />
+          </div>
+        </section>
+      )}
 
-          🔴 2026-11-09（J2 §1.2 第四类靶子：**在解释一个不存在的东西**）：
-          长句原来还有第三截「桌面端会把密钥存进系统钥匙串。」—— 那是**假话**，
-          这条提示显示在桌面 GUI 上时它也不成立：
-            · `apps/desktop/src/main.ts` 的 `resolveWebRoot()` 指向 `apps/web/dist`
-              （`ADR-0037` 桌面 UI 回落 webview），所以桌面 GUI 跑的就是这份 web 代码；
-            · `apps/web/src/App.tsx` 恒用 `createSessionSecretStore()`（内存 `Map`），
-              没有平台分支；
-            · 全仓唯一有钥匙串的壳（macOS，`ShellVaultKeychainBridge.swift`）只给
-              E2EE 的 vault root 注入桥（`vault-root-keychain.ts`），AI 密钥没有桥。
-          `ADR-0010 §3.6` 那张平台表把钥匙串实现指向 `apps/node-host`（**CLI 宿主**），
-          不是这个界面所在的壳 —— 这句话当初是把 CLI 那一行抄到了桌面 GUI 头上。
-          ⇒ 处置：**删掉那半句**（不是改写、也不是保留）。`SecretStore` 端口没变，
-          真要给桌面 GUI 接钥匙串时，这句再加回来 —— 那时它是真话。
-          ⚠️ `packages/legal` 的 `personal-info-list.ts` 里同一说法（"desktop and CLI
-          hosts … system keychain"）本轮**没动**：那是对外披露文案，走 `check:legal-*` 口径复核。
-        */}
-        <span>{t('web.ai.settings.keyNoticeShort')}</span>
-        <SettingsInfoTip
-          testId="tip-ai-key-notice"
-          label={t('web.ai.settings.keyNoticeShort')}
-          text={t('web.ai.settings.keyNotice')}
-        />
-      </p>
-
-      {/*
-        🔴 破坏性动作单独一区（§8.2 第 11 条）。三条都要成立：
-        ① 与常规项分开、有自己的标题；② 样式说自己是危险的（不是 ghost 混在普通动作里）；
-        ③ **第一下只把代价列出来**，第二下才真的清。
-        清单逐条对着 `defaultAiSettings()` 与 `secrets.clear()` 写，不写"全部设置"这种含混话 ——
-        用户要判断的是"我会不会丢了我以为不会丢的东西"。
-      */}
+      {showAi && (
       <section className="ht-settings__section" data-testid="reset-ai-zone">
-        <h3 className="ht-settings__h3">{t('web.ai.settings.reset.zoneTitle')}</h3>
-        <p className="ht-settings__danger" role="note" data-testid="reset-ai-warning">
-          {t('web.ai.settings.reset.warning')}
-        </p>
-        {confirmingReset ? (
+        <div className="ht-settings__preference-row">
+          <h3 className="ht-settings__h3 ht-type-row-title">{t('web.ai.settings.reset.zoneTitle')}</h3>
+          {confirmingReset ? (
           /*
            * 🔴 这一格从"就地两档"换吃共享危险确认（2026-10-29）：它清的是**存在这台设备上的
            * 密钥与令牌**，没有撤销出口 ⇒ 档位是 `alert` ⇒ 需要模态表态。裁决与三条依据写在
@@ -1571,26 +1533,13 @@ export function AiSettings({
             </Button>
           </div>
         )}
+        </div>
       </section>
+      )}
     </div>
   );
 }
 
-/**
- * 一个开关。**用 checkbox 而不是自定义 div**，键盘与读屏器直接可用。
- *
- * 🔴 `note` → `tip`（2026-10-24 产品负责人的禁令）：
- *
- * > 「严禁说明文字出现，严禁说明文字直接写进去。只允许用那种"一个圈里面一个问号"的，
- * >   hover 上去有。……彻底禁止！」
- *
- * 原来这一句说明是**写在开关下面的一行小字**，一屏六个开关就是六行解释文字，
- * 于是"设置"读起来像一份说明书。现在它只剩一个 `?`：悬停/聚焦才展开，
- * 读屏器通过 `aria-describedby` 照样拿得到（不是把信息删掉，是**换载体**）。
- *
- * ⚠️ `?` 刻意放在 `<label>` **外面**：`<button>` 落在 label 里时，Safari 点它
- * 会连带切换那个 checkbox（"我只想看说明，结果把 AI 打开了"）。
- */
 function Toggle({
   id,
   label,
@@ -1606,7 +1555,13 @@ function Toggle({
 }) {
   return (
     <div className="ht-settings__toggle">
-      <label className="ht-settings__toggle-hit" htmlFor={id}>
+      <div className="ht-settings__row-label">
+        <label className="ht-settings__toggle-label" htmlFor={id}>
+          {label}
+        </label>
+        <SettingsInfoTip label={label} text={tip} testId={`tip-${id}`} />
+      </div>
+      <span className="ht-settings__switch-cell">
         <input
           id={id}
           type="checkbox"
@@ -1614,11 +1569,7 @@ function Toggle({
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="ht-settings__toggle-body">
-          <span className="ht-settings__toggle-label">{label}</span>
-        </span>
-      </label>
-      <SettingsInfoTip label={label} text={tip} testId={`tip-${id}`} />
+      </span>
     </div>
   );
 }

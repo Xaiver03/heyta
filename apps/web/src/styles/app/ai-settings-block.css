@@ -50,6 +50,49 @@ input[type="radio"] {
   accent-color: var(--ht-color-primary);
 }
 
+/* 设置页内所有 `role="switch"` 复选框统一渲染为圆角滑块开关（与 `.hta-switch__control` 同尺同色），
+   根治设置页同时出现"圆角开关 + 浏览器原生小方框"的控件分裂问题。 */
+.ht-settings input[type="checkbox"][role="switch"] {
+  position: relative;
+  flex: none;
+  appearance: none;
+  inline-size: var(--ht-space-8);
+  block-size: var(--ht-space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ht-radius-full);
+  background: var(--ht-color-border);
+  cursor: pointer;
+  transition: background-color var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings input[type="checkbox"][role="switch"]::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset-block-start: var(--ht-space-1);
+  inset-inline-start: var(--ht-space-1);
+  inline-size: calc(var(--ht-space-5) - var(--ht-space-2));
+  block-size: calc(var(--ht-space-5) - var(--ht-space-2));
+  border-radius: var(--ht-radius-full);
+  background: var(--ht-color-surface);
+  transition: transform var(--ht-duration-fast) var(--ht-ease-standard);
+}
+
+.ht-settings input[type="checkbox"][role="switch"]:checked {
+  background: var(--ht-color-primary);
+}
+
+.ht-settings input[type="checkbox"][role="switch"]:checked::before {
+  transform: translateX(calc(var(--ht-space-8) - var(--ht-space-5)));
+}
+
+.ht-settings input[type="checkbox"][role="switch"]:disabled {
+  opacity: var(--ht-state-disabled-opacity);
+  cursor: default;
+}
+
 /* 次要动作沿用 ghost 语义；不因进入设置页就统一加描边。 */
 
 /*
@@ -152,6 +195,9 @@ input[type="radio"] {
   gap: var(--ht-space-1);
   max-inline-size: 100%;
   flex: 0 0 auto;
+  padding: 0 var(--ht-space-1);
+  border-radius: var(--ht-radius-md);
+  background: var(--ht-color-surface-sunken);
 }
 
 .ht-settings__lang-option {
@@ -224,6 +270,7 @@ input[type="radio"] {
 
 .ht-settings__options:is([data-testid='due-display-pref'], [data-testid='detail-pane-pref'])
   > .ht-settings__option {
+  position: relative;
   justify-content: center;
   min-inline-size: 0;
   min-block-size: var(--ht-touch-target-min);
@@ -231,13 +278,25 @@ input[type="radio"] {
   border: var(--ht-border-width-thin) solid transparent;
   border-radius: var(--ht-radius-sm);
   background: transparent;
+  color: var(--ht-color-foreground-muted);
   white-space: nowrap;
+}
+
+.ht-settings__options:is([data-testid='due-display-pref'], [data-testid='detail-pane-pref'])
+  > .ht-settings__option > input[type='radio'] {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .ht-settings__options:is([data-testid='due-display-pref'], [data-testid='detail-pane-pref'])
   > .ht-settings__option:has(input:checked) {
   border-color: transparent;
   background: var(--ht-color-primary-subtle);
+  color: var(--ht-color-foreground);
 }
 
 .ht-settings__options:is([data-testid='due-display-pref'], [data-testid='detail-pane-pref'])

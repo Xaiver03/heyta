@@ -11,8 +11,8 @@
   flex-direction: column;
   gap: var(--ht-space-3);
   padding: var(--ht-space-4);
-  border: 0;
-  border-radius: var(--ht-radius-md);
+  border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  border-radius: var(--ht-radius-lg);
   background: var(--ht-color-surface);
 }
 

@@ -38,7 +38,6 @@ import { Check, EyeOff, Pencil, Plus, RotateCcw, X } from 'lucide-react';
 import { useI18n, type MessageKey } from '@heyta/i18n';
 import { useState } from 'react';
 
-import { SettingsInfoTip } from './SettingsInfoTip.js';
 import { Button } from '../../components/hta/index.js';
 
 import { preferenceEvidenceCopy, preferenceLabelText, withheldCopy } from './preference-copy.js';
@@ -343,7 +342,7 @@ function PreferenceRow({
   );
 }
 
-export function MemoryPanel(props: MemoryPanelProps): React.JSX.Element {
+export function MemoryPanel(props: MemoryPanelProps): React.JSX.Element | null {
   const {
     memoryEnabled,
     preferenceSet,
@@ -357,16 +356,7 @@ export function MemoryPanel(props: MemoryPanelProps): React.JSX.Element {
   const { t } = useI18n();
 
   if (!memoryEnabled) {
-    return (
-      <p className="ht-settings__hint" role="status" data-testid="memory-off-note">
-        {t('web.memory.offShort')}
-        <SettingsInfoTip
-          testId="tip-memory-off"
-          label={t('web.memory.offShort')}
-          text={t('web.memory.off')}
-        />
-      </p>
-    );
+    return null;
   }
 
   const known: { id: string; preference: Preference<unknown> }[] = [];

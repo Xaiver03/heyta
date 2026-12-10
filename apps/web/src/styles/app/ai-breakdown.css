@@ -30,7 +30,6 @@
 }
 
 .ht-settings__danger,
-.ht-settings__notice,
 .ht-settings__errors li {
   display: flex;
   align-items: flex-start;
@@ -43,11 +42,6 @@
   color: var(--ht-color-danger);
   font-size: var(--ht-font-size-sm);
   background: var(--ht-color-surface-sunken);
-}
-
-.ht-settings__notice {
-  color: var(--ht-color-foreground-muted);
-  font-size: var(--ht-font-size-xs);
 }
 
 .ht-settings__toggle {

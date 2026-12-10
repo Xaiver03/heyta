@@ -128,17 +128,17 @@ export function AppLockPanel({ enabled, onChangeEnabled, onLockNow }: AppLockPan
 
   return (
     <div className="ht-settings" data-testid="app-lock-panel">
-      <h2 className="ht-settings__title ht-type-section-title">
-        {t('web.settings.appLock.title')}
-        <SettingsInfoTip
-          testId="tip-app-lock"
-          label={t('web.settings.appLock.title')}
-          text={t('web.settings.appLock.tip')}
-        />
-      </h2>
-
       <div className="ht-settings__preference-row">
-        <h3 className="ht-settings__h3 ht-type-row-title">{t('web.settings.appLock.enable')}</h3>
+        <div className="ht-settings__row-label">
+          <h2 className="ht-settings__title ht-type-section-title">
+            {t('web.settings.appLock.title')}
+          </h2>
+          <SettingsInfoTip
+            testId="tip-app-lock"
+            label={t('web.settings.appLock.title')}
+            text={t('web.settings.appLock.tip')}
+          />
+        </div>
         <Switch
           checked={switchOn}
           onChange={handleToggle}

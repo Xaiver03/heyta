@@ -29,6 +29,7 @@ import {
   CreditCard,
   Bell,
   Palette,
+  Plug,
   RefreshCw,
   Sparkles,
   UserRound,
@@ -238,8 +239,11 @@ import { SessionsPanel } from './features/settings/SessionsPanel.js';
 import { SignOutNotice } from './features/settings/SignOutNotice.js';
 import { useSignOutStore } from './features/settings/signOutStore.js';
 import { CloseAccountPanel } from './features/settings/CloseAccountPanel.js';
+import { CloudBackupPanel } from './features/settings/CloudBackupPanel.js';
+import { CalendarSubscriptionsCard } from './features/settings/CalendarSubscriptionsCard.js';
 import { DataSettingsPanel } from './features/settings/DataSettingsPanel.js';
-import { SettingsAccountGate } from './features/settings/SettingsAccountGate.js';
+import { FeishuCalendarSettingsCard } from './features/settings/FeishuCalendarSettingsCard.js';
+import { InboundAutomationSettings } from './features/settings/InboundAutomationSettings.js';
 import { SettingsInfoTip } from './features/settings/SettingsInfoTip.js';
 // 个人信息（R10）：昵称与头像的增删改查。入口在头像菜单的「编辑个人信息」，
 // 面板本体开在设置浮层第一段 —— 它需要令牌，而令牌就住在同步设置里。
@@ -368,26 +372,13 @@ import { isAdminConsoleLocation } from './features/admin/route.js';
  * 抄七条 `web.*` 新词条出来才是第二份文案。
  */
 const SETTINGS_NAV_ITEMS = [
-  /* G1 账号：「个人资料」与「账号与安全」合并 —— 它们回答的是同一个问题
-     （我是谁 / 谁能用这个账号登录），移动端也是这么并的（`profile`+`security` ⇒ `account`）。 */
   { id: 'settings-group-profile', labelKey: 'mobile.settings.section.account', icon: UserRound },
-  /*
-   * G2 订阅：「订阅」独立成节（2026-10-24 产品负责人："需要有单独的订阅界面"）。
-   * 它排在账号之后、其余偏好之前：身份 → 付钱 → 用起来。原来它在「账号与安全」里，
-   * 而那让"付钱"躲在"安全"底下，还和通行密钥、注销账号挤在同一列。
-   */
   { id: 'settings-group-subscription', labelKey: 'mobile.settings.section.subscription', icon: CreditCard },
-  /* G3 数据与同步：「数据管理」与「同步与隐私」合并 —— 我的东西在哪、怎么带走、删错了怎么办。
-     保险库跟着这一组（它管"数据能不能出门"，不是"谁能登录"），与移动端 `sync`⇒`data` 同口径。 */
-  { id: 'settings-group-data', labelKey: 'mobile.settings.section.data', icon: RefreshCw },
-  /* G4 提醒与通知：**新开的一组**（拆掉「任务与显示」那个桶）。
-     系统授权 + 提醒方式 + 打扰偏好 + 桌面小组件 —— 全是"它什么时候、用什么方式找我"。 */
-  { id: 'settings-group-notifications', labelKey: 'mobile.settings.section.notifications', icon: Bell },
-  /* G5 外观与语言：日期/倒计时显示、详情栏默认、语言、主题 —— 组名终于与内容一致。 */
   { id: 'settings-group-appearance', labelKey: 'mobile.settings.section.personalization', icon: Palette },
-  /* G6 功能与 AI：功能模块开关（"这个应用长什么样"）+ AI 的三道闸与端点（"开哪些能力"）。 */
-  { id: 'settings-group-ai', labelKey: 'mobile.settings.section.features', icon: Sparkles },
-  /* G7 关于与帮助：帮助/更新/价格/反馈/备案号。 */
+  { id: 'settings-group-notifications', labelKey: 'mobile.settings.section.notifications', icon: Bell },
+  { id: 'settings-group-data', labelKey: 'mobile.settings.section.data', icon: RefreshCw },
+  { id: 'settings-group-ai', labelKey: 'mobile.settings.section.aiOnly', icon: Sparkles },
+  { id: 'settings-group-integrations', labelKey: 'mobile.settings.section.integrations', icon: Plug },
   { id: 'settings-group-help', labelKey: 'mobile.settings.section.about', icon: CircleHelp },
 ] as const satisfies readonly { id: string; labelKey: MessageKey; icon: LucideIcon }[];
 
@@ -4264,12 +4255,7 @@ export function App(): React.JSX.Element {
                 🔴 未登录时这一块整段由下面这张卡承接；四个面板自身仍保留独立 guard，
                 单独挂载时不会误显示注销控件。
               */}
-              {accountNeedsSignIn ? (
-                <SettingsAccountGate
-                  messageKey="web.settings.accountSignIn"
-                  testId="settings-account-needs-sign-in"
-                />
-              ) : (
+              {accountNeedsSignIn ? null : (
                 <>
               {/* 账号安全：管理自己的通行密钥（列 / 删）。见 PasskeyPanel 文件头。 */}
               <PasskeyPanel active={activeSettingsSection === 'settings-group-profile'} />
@@ -4329,14 +4315,8 @@ export function App(): React.JSX.Element {
               <SyncSettingsPanel
                 active={activeSettingsSection === 'settings-group-data'}
               />
-              {/*
-                🔴 **隐私同意排在 AI 出境开关之前**（后面 G6 那三道闸）：那一组回答的是
-                "哪一类数据可以出境"，而本面板回答的是"**这台设备准不准出门**" ——
-                后者是前者的前提，顺序反过来会让人在一个永远不可能生效的开关上花时间。
-                它同时是 PIPL 第 15 条要求的**撤回入口**（同意只在首启弹一次）。
-              */}
+              <CloudBackupPanel />
               <PrivacyPanel active={activeSettingsSection === 'settings-group-data'} />
-              {/* 导入与迁移 / 备份 / 回收站（`DataSettingsPanel` 文件头）。 */}
               <DataSettingsPanel active={activeSettingsSection === 'settings-group-data'} />
             </section>
             {/*
@@ -4366,20 +4346,6 @@ export function App(): React.JSX.Element {
                 没配同步时整节不渲染，避免把一堆永不生效的开关摆到界面上。
               */}
               {syncConfigured ? <ShareNotificationSettings /> : null}
-              {/*
-                Windows 小组件的后台刷新（Web Push）。
-                🔴 **能力不可用时这个面板自己不画** —— http:// 上、没配 VAPID 的
-                自托管实例上、权限被拒之后，它都是一个点了必然失败的开关。
-                判断逻辑在 `WidgetPushPanel` 里（`probeWidgetPush`），
-                **不在这里** —— 调用点判断条件会被漏掉，而组件自己判断不会。
-              */}
-              {/*
-                卡片从哪来 —— 这一段必须在推送开关**之前**。
-                🔴 顺序是有意的：Windows 的卡片**只来自已安装的 PWA**，
-                用户不先把 heyta 装成应用，推送开关对他毫无意义
-                （卡片还不存在，刷新谁？）。
-              */}
-              <WidgetJourneyPanel />
               <WidgetPushPanel active={activeSettingsSection === 'settings-group-notifications'} />
             </section>
             {/*
@@ -4689,30 +4655,17 @@ export function App(): React.JSX.Element {
                 </div>
               </div>
             </section>
-            </section>
-            {/*
-              G6 功能与 AI = 「AI 与集成」+ 功能模块开关（2026-10 七组同构）。
-
-              🔴 为什么并：这两块回答的是**同一个问题** —— "它要开哪些能力、
-              AI 能拿我的数据做什么"。功能模块决定"这个应用长什么样"，
-              AI 的三道闸决定"准不准拿数据出去" —— 都属于"开什么"。
-
-              🔴 **功能模块排在这一组的最前**：关掉的模块从左侧导航消失，
-              所以它是用户想减负时第一个该看到的东西（放最后会变成
-              "翻到底才发现原来能关"）。它原来排在整个设置页最前、与主题/语言/提醒
-              挤在同一组里 —— 那条理由在七组结构里落在这一组的最前。
-
-              ⚠️ id 仍是 `settings-group-ai`；移动端这一组叫 `features`
-              （"功能与 AI"），`settings-group-features` 由折叠表折到这里。
-            */}
-            <section className="ht-settings__group" hidden={activeSettingsSection !== 'settings-group-ai'} id="settings-group-ai" aria-label={t('mobile.settings.section.features')}>
               <FeatureModulesPanel enabled={enabledModules} onToggle={onToggleModule} />
               <SmartListSettingsPanel
                 config={smartListConfig}
                 onToggle={onToggleSmartList}
                 onMove={onMoveSmartList}
               />
+              <WidgetJourneyPanel />
+            </section>
+            <section className="ht-settings__group" hidden={activeSettingsSection !== 'settings-group-ai'} id="settings-group-ai" aria-label={t('mobile.settings.section.aiOnly')}>
               <AiSettings
+                section="ai"
                 active={activeSettingsSection === 'settings-group-ai'}
                 initial={aiSettings}
                 secrets={aiSecrets}
@@ -4760,20 +4713,29 @@ export function App(): React.JSX.Element {
                 }}
               />
             </section>
-            {/*
-              G7 关于与帮助（id 沿用 `settings-group-help`）。
-
-              🔴 「帮助与关于」是**产品孤岛的另一半**：在此之前，应用里
-              没有任何一处能到达站点的帮助 / 价格 / 更新动态。
-              放在最后是按「关于」类内容的惯例 —— 它不是日常操作，
-              但必须**存在**（否则用户在应用里遇到问题只能去搜索引擎找，
-              而那意味着他会找到别家的产品）。
-              ⚠️ 移动端这一组叫 `about`（同一条词条 `mobile.settings.section.about`），
-              `settings-group-about` 由折叠表折到这里。
-            */}
+            <section className="ht-settings__group" hidden={activeSettingsSection !== 'settings-group-integrations'} id="settings-group-integrations" aria-label={t('mobile.settings.section.integrations')}>
+              <FeishuCalendarSettingsCard active={activeSettingsSection === 'settings-group-integrations'} />
+              <CalendarSubscriptionsCard active={activeSettingsSection === 'settings-group-integrations'} />
+              <AiSettings
+                section="local-api"
+                active={activeSettingsSection === 'settings-group-integrations'}
+                initial={aiSettings}
+                secrets={aiSecrets}
+                onChange={(next) => {
+                  setAiSettings(next);
+                  saveAiSettings(next);
+                }}
+              />
+              <InboundAutomationSettings
+                active={activeSettingsSection === 'settings-group-integrations'}
+                routing={aiSettings.routing}
+                consents={aiSettings.consents}
+                secretStore={aiSecrets}
+              />
+            </section>
             <section className="ht-settings__group" hidden={activeSettingsSection !== 'settings-group-help'} id="settings-group-help" aria-label={t('mobile.settings.section.about')}>
               <div id="settings-help">
-                <HelpPanel />
+                <HelpPanel active={activeSettingsSection === 'settings-group-help'} />
               </div>
             </section>
               </div>

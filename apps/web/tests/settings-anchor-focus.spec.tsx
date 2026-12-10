@@ -133,7 +133,7 @@ describe('设置浮层的落位与焦点', () => {
     // 2026-10 七组同构（账号 ← 个人资料+账号与安全、数据与同步 ← 数据管理+同步与隐私）⇒ 8 → 7。
     // 🔴 这条数的是"目录里每一项都长成了按钮"，不是"必须是 7" —— 加节时改这个数字，
     //    但**不许**为了让它绿而删掉任何一节（`SETTINGS_NAV_ITEMS` 是唯一事实源）。
-    expect(nav.querySelectorAll('button')).toHaveLength(7);
+    expect(nav.querySelectorAll('button')).toHaveLength(8);
     expect(nav.querySelector('[aria-controls="settings-group-subscription"]')).not.toBeNull();
     // 🔴 这个请求的落点是**数据与同步**：同步并进了 `settings-group-data`
     //    （锚点表 `SETTINGS_ANCHORS.sync.section` 明写着，不再靠名字后缀推）。

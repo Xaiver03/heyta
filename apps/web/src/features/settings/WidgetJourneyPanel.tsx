@@ -6,12 +6,7 @@ import { ICON_SIZE } from '@heyta/design-system';
 import { useEffect, useState } from 'react';
 
 import { useI18n } from '@heyta/i18n';
-import { LayoutGrid, MonitorCheck } from 'lucide-react';
-import {
-  HeytaUiProvider,
-  SettingsSection,
-  type SettingsRowModel,
-} from '@heyta/ui';
+import { MonitorCheck } from 'lucide-react';
 
 import {
   installSteps,
@@ -22,6 +17,7 @@ import {
   SHELL_MESSAGE_HANDLER_NAMES,
 } from '../../pwa/widget-install.js';
 import { nativeWidgetBridge } from '../../lib/native-widgets.js';
+import { SettingsInfoTip } from './SettingsInfoTip.js';
 
 /** 取当前平台名。⚠️ `userAgentData` 在部分浏览器没有，回落到 `platform`。 */
 function currentPlatformName(): string {
@@ -73,14 +69,6 @@ export function WidgetJourneyPanel(): React.JSX.Element {
       : hostState.host === 'windows-pwa' || hostState.host === 'standalone'
         ? 'web.widgetJourney.status.standalone'
         : 'web.widgetJourney.status.browser';
-  const introKey =
-    nativeAvailable
-      ? 'web.widgetJourney.intro.nativeAvailable'
-      : hostState.host === 'native-shell'
-      ? 'web.widgetJourney.intro.native'
-      : hostState.provider !== 'none'
-        ? 'web.widgetJourney.intro'
-        : 'web.widgetJourney.intro.unsupported';
   const noteKey =
     nativeAvailable
       ? 'web.widgetJourney.note.nativeAvailable'
@@ -90,53 +78,40 @@ export function WidgetJourneyPanel(): React.JSX.Element {
         ? 'web.widgetJourney.note.widgetSource'
         : 'web.widgetJourney.note.unsupportedPlatform';
 
-  /**
-   * 整段内容 → 共享的类型化行（与 mobile 的「我的」屏同一份骨架）。
-   *
-   * ⚠️ "装好了没有"那一句每次重渲染都要重算（`standalone` 只影响它），
-   *    所以它作为行而不是提前算好的常量。
-   */
-  const rows: readonly SettingsRowModel[] = [
-    // 状态先给出来：用户最想知道的是"我现在算装好了没有"。
-    {
-      kind: 'note',
-      testID: 'widget-journey-status',
-      leading: <MonitorCheck aria-hidden="true" size={ICON_SIZE.xs} />,
-      text: t(statusKey),
-    },
-    ...(showInstall || nativeAvailable
-      ? ([
-          { kind: 'heading', text: t(nativeAvailable ? 'mobile.widgetJourney.howTo' : 'web.widgetJourney.howToInstall'), divider: true },
-          // ⚠️ `testID` 用词条 key 而不是下标：步骤表是常量，
-          //    用下标会在将来插入步骤时让 React 复用错的行。
-          // 🔴 序号走共享层的 `index`，不在宿主里拼 —— 原来的 `<ol>` 是浏览器
-          //    生成编号，而 mobile 拼的是字符串；那是同一件事的两份实现。
-          ...steps.map((key, index) => ({
-            kind: 'note' as const,
-            testID: key,
-            index: index + 1,
-            text: t(key),
-          })),
-        ] as const)
-      : []),
-    // 原生壳与非 Windows 浏览器不共用 Windows PWA 的能力边界。
-    {
-      kind: 'note',
-      testID: 'widget-journey-capability',
-      text: t(noteKey),
-      divider: true,
-    },
-  ];
+  const guideText = (
+    <>
+      {t(noteKey)}
+      {(showInstall || nativeAvailable) && steps.length > 0 ? (
+        <>
+          {' '}
+          {steps.map((key, index) => `${index + 1}. ${t(key)}`).join(' ')}
+        </>
+      ) : null}
+    </>
+  );
 
   return (
-    <HeytaUiProvider>
-      <SettingsSection
-        testID="widget-journey-panel"
-        title={t('web.widgetJourney.sectionTitle')}
-        note={t(introKey)}
-        leading={<LayoutGrid aria-hidden="true" size={ICON_SIZE.md} />}
-        rows={rows}
-      />
-    </HeytaUiProvider>
+    <section className="ht-settings" data-testid="widget-journey-panel">
+      <div className="ht-settings__preference-row">
+        <div className="ht-settings__row-label">
+          <h2 className="ht-settings__title ht-type-section-title">
+            {t('web.widgetJourney.sectionTitle')}
+          </h2>
+          <SettingsInfoTip
+            testId="tip-widget-journey"
+            label={t('web.widgetJourney.sectionTitle')}
+            text={guideText}
+          />
+        </div>
+        <span
+          className="ht-settings__tag"
+          data-testid="widget-journey-status"
+          data-settings-readout="true"
+        >
+          <MonitorCheck aria-hidden="true" size={ICON_SIZE.xs} />
+          {t(statusKey)}
+        </span>
+      </div>
+    </section>
   );
 }

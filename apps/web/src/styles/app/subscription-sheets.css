@@ -82,7 +82,7 @@
    不靠颜色单独传达信息（WCAG）。 */
 .ht-settings__sub-status {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ht-space-3);
   flex-wrap: wrap;
@@ -94,7 +94,7 @@
 
 .ht-settings__sub-status-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--ht-space-3);
   min-inline-size: 0;
 }
@@ -107,6 +107,9 @@
 }
 
 .ht-settings__sub-status-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ht-space-1);
   margin: 0;
   color: var(--ht-color-foreground);
 }
@@ -114,7 +117,6 @@
 .ht-settings__sub-dot {
   inline-size: var(--ht-space-2);
   block-size: var(--ht-space-2);
-  margin-block-start: var(--ht-space-2);
   border-radius: var(--ht-radius-full);
   background: var(--ht-color-foreground-subtle);
   flex: none;

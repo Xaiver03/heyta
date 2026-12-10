@@ -67,6 +67,7 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
     group: 'console',
     tabs: [
       { key: 'overview', labelKey: 'web.admin.tab.overview' },
+      { key: 'analytics', labelKey: 'web.admin.tab.analytics' },
       { key: 'audit', labelKey: 'web.admin.tab.audit' },
     ],
   },
@@ -78,6 +79,7 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
     tabs: [
       { key: 'users', labelKey: 'web.admin.tab.users' },
       { key: 'blocklist', labelKey: 'web.admin.tab.blocklist' },
+      { key: 'feedback', labelKey: 'web.admin.tab.feedback' },
     ],
   },
   {
@@ -101,6 +103,7 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
       { key: 'revenue', labelKey: 'web.admin.tab.revenue' },
       { key: 'orders', labelKey: 'web.admin.tab.orders' },
       { key: 'refunds', labelKey: 'web.admin.tab.refunds' },
+      { key: 'channel', labelKey: 'web.admin.tab.channel' },
     ],
   },
   {
@@ -111,6 +114,9 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
     tabs: [
       { key: 'coupons', labelKey: 'web.admin.tab.coupons' },
       { key: 'invites', labelKey: 'web.admin.tab.invites' },
+      { key: 'marketing', labelKey: 'web.admin.tab.marketing' },
+      { key: 'auto-discount', labelKey: 'web.admin.tab.autoDiscount' },
+      { key: 'experiment', labelKey: 'web.admin.tab.experiment' },
     ],
   },
   {
@@ -118,7 +124,11 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
     labelKey: 'web.admin.tab.announcements',
     icon: Megaphone,
     group: 'growth',
-    tabs: [{ key: 'announcements', labelKey: 'web.admin.tab.announcements' }],
+    tabs: [
+      { key: 'announcements', labelKey: 'web.admin.tab.announcements' },
+      { key: 'push', labelKey: 'web.admin.tab.push' },
+      { key: 'moderation', labelKey: 'web.admin.tab.moderation' },
+    ],
   },
   {
     id: 'ai-gateway',
@@ -132,7 +142,11 @@ export const ADMIN_SECTIONS: readonly AdminSectionDef[] = [
     labelKey: 'web.admin.tab.holidays',
     icon: CalendarDays,
     group: 'system',
-    tabs: [{ key: 'holidays', labelKey: 'web.admin.tab.holidays' }],
+    tabs: [
+      { key: 'holidays', labelKey: 'web.admin.tab.holidays' },
+      { key: 'ratelimit', labelKey: 'web.admin.tab.ratelimit' },
+      { key: 'export', labelKey: 'web.admin.tab.export' },
+    ],
   },
 ];
 

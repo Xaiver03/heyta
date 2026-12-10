@@ -166,9 +166,9 @@ describe('记忆面板：能看见', () => {
 });
 
 describe('🔴 记忆面板：开关关闭时什么都不展示', () => {
-  it('关闭 → 只说明已关闭，不出现任何偏好条目', () => {
+  it('关闭 → 不渲染多余说明，也不出现任何偏好条目', () => {
     const el = render({ memoryEnabled: false });
-    expect(el.querySelector('[data-testid="memory-off-note"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="memory-panel"]')).toBeNull();
     expect(el.querySelector('[data-testid="memory-known"]')).toBeNull();
     expect(el.querySelector('[data-testid="memory-pref-granularity"]')).toBeNull();
     expect(el.textContent ?? '').not.toContain('中位数是 6 项');
@@ -421,7 +421,7 @@ describe('🔴 说的 vs 做的：英文界面不出现一个中文字', () => {
 describe('🔴 记忆面板：关闭时连落差区也不渲染（隐私红线）', () => {
   it('memoryEnabled=false 且传入了落差数据 → 零条推断、零落差、无任务标题', () => {
     const el = render({ memoryEnabled: false, focusGaps: [gap()] });
-    expect(el.querySelector('[data-testid="memory-off-note"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="memory-panel"]')).toBeNull();
     expect(el.querySelector('[data-testid="memory-gap-list"]')).toBeNull();
     expect(el.querySelector('[data-testid="memory-gap-task-1"]')).toBeNull();
     expect(el.querySelector('[data-testid="memory-gap-empty"]')).toBeNull();

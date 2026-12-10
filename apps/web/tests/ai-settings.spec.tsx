@@ -448,7 +448,10 @@ describe('AI 设置界面', () => {
   });
 
   it('🔴 密钥输入框旁必须说明"关掉页面就没了"', () => {
-    const el = render({ initial: defaultAiSettings(), secrets: createSessionSecretStore() });
+    const s = defaultAiSettings();
+    s.routing.enabled = true;
+    s.routing.mode = 'own';
+    const el = render({ initial: s, secrets: createSessionSecretStore() });
     const notice = el.querySelector('[data-testid="key-notice"]');
     expect(notice?.textContent).toContain('标签页');
     expect(notice?.textContent).toContain('重新输入');
@@ -460,7 +463,7 @@ describe('AI 设置界面', () => {
     s.routing.allowRemote = true;
     const el = render({ initial: s, secrets: createSessionSecretStore() });
     click(el.querySelector('[data-testid="reset-ai-settings"]'));
-    click(el.querySelector('[data-testid="reset-ai-confirm-submit"]'));
+    click(document.querySelector('[data-testid="reset-ai-confirm-submit"]'));
     const enabled = el.querySelector('#ai-enabled') as HTMLInputElement;
     expect(enabled.checked).toBe(false);
   });
@@ -482,7 +485,7 @@ describe('AI 设置界面', () => {
 
     click(el.querySelector('[data-testid="reset-ai-settings"]'));
 
-    const confirm = el.querySelector('[data-testid="reset-ai-confirm"]');
+    const confirm = document.querySelector('[data-testid="reset-ai-confirm"]');
     expect(confirm, '第一下必须把确认面打开').toBeTruthy();
     // 说清代价要说得出**名字**：一句"确定要重置吗"等于什么都没说
     const items = Array.from(confirm?.querySelectorAll('li') ?? []);
@@ -512,32 +515,23 @@ describe('AI 设置界面', () => {
 
     click(el.querySelector('[data-testid="reset-ai-settings"]'));
     const persisted = localStorage.getItem(AI_SETTINGS_STORAGE_KEY);
-    click(el.querySelector('[data-testid="reset-ai-confirm-cancel"]'));
+    click(document.querySelector('[data-testid="reset-ai-confirm-cancel"]'));
 
-    expect(el.querySelector('[data-testid="reset-ai-confirm"]'), '取消要把确认面收掉').toBeNull();
+    expect(document.querySelector('[data-testid="reset-ai-confirm"]'), '取消要把确认面收掉').toBeNull();
     expect((el.querySelector('#ai-enabled') as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(AI_SETTINGS_STORAGE_KEY)).toBe(persisted);
   });
 
-  it('恢复默认不是常驻的破坏性按钮：它单独一区并先说清这一步是破坏性的', () => {
+  it('恢复默认单独一区，点击后才进入危险确认面', () => {
     const el = render({ initial: defaultAiSettings(), secrets: createSessionSecretStore() });
     const zone = el.querySelector('[data-testid="reset-ai-zone"]');
     expect(zone, '重置要占一个自己的区块，不混在常规操作里').toBeTruthy();
-    const warning = el.querySelector('[data-testid="reset-ai-warning"]');
-    expect(warning?.textContent, '不动手也要先说这一步是破坏性的').toContain('破坏性');
-    expect(el.querySelector('[data-testid="reset-ai-confirm"]'), '没点第一就不该有确认面').toBeNull();
+    expect(el.querySelector('[data-testid="reset-ai-settings"]')).toBeTruthy();
+    expect(document.querySelector('[data-testid="reset-ai-confirm"]'), '没点第一下就不该有确认面').toBeNull();
   });
 });
 
 describe('🔴 重置那一格按 alert 档走（§P2 那格未判定的裁决，2026-10-29）', () => {
-  /**
-   * 🔴 2026-10-29 把计划 §P2 登记的那格"未判定"判掉之后，这一枚确认**必须**是模态表态。
-   *
-   * 三条通道与焦点都不再由本文件写，全部问 `packages/ui/src/overlay/dismissal.ts` 的
-   * `danger-confirm` 那一行；而"要不要接管焦点"由 `resolveDangerTier` 派生
-   * —— ⇒ **把裁决改回 `destroysIrrecoverableResource: false` 会红在下面那句焦点断言上**
-   * （那一档不再要求模态表态，初始焦点就不会落到安全侧那枚「取消」）。
-   */
   it('🔴 重置确认按 alert 档走：模态层 + 初始焦点在安全侧 + 背景不关 + Esc 等价取消', () => {
     const s = defaultAiSettings();
     s.routing.enabled = true;
@@ -546,31 +540,31 @@ describe('🔴 重置那一格按 alert 档走（§P2 那格未判定的裁决�
 
     click(el.querySelector('[data-testid="reset-ai-settings"]'));
 
-    const dialog = el.querySelector('[data-testid="reset-ai-confirm"]');
+    const dialog = document.querySelector('[data-testid="reset-ai-confirm"]');
     expect(dialog, '确认层没画出来').not.toBeNull();
     expect(dialog?.getAttribute('role')).toBe('dialog');
     expect(dialog?.getAttribute('aria-modal'), '这一格是模态表态，不是就地一行').toBe('true');
     const labelledBy = dialog?.getAttribute('aria-labelledby');
     expect(labelledBy, '模态层没有可及的名字').not.toBeNull();
-    expect((el.querySelector(`#${labelledBy}`)?.textContent ?? '').trim(), '标题是空的').not.toBe('');
+    expect((document.querySelector(`#${labelledBy}`)?.textContent ?? '').trim(), '标题是空的').not.toBe('');
     expect(
       document.activeElement,
       '初始焦点必须在安全侧那枚「取消」上（回车的第一下应当是"不清"）',
-    ).toBe(el.querySelector('[data-testid="reset-ai-confirm-cancel"]'));
+    ).toBe(document.querySelector('[data-testid="reset-ai-confirm-cancel"]'));
 
     // ① 点背景不关（表里 scrim = deny），而且这一刻仍然什么都没清。
-    const scrim = el.querySelector('[data-testid="reset-ai-confirm-scrim"]');
+    const scrim = document.querySelector('[data-testid="reset-ai-confirm-scrim"]');
     expect(scrim, '这一层没有遮罩 ⇒ 背景通道无从判').not.toBeNull();
     act(() => {
       scrim?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     });
-    expect(el.querySelector('[data-testid="reset-ai-confirm"]'), '点背景把危险确认关掉了').not.toBeNull();
+    expect(document.querySelector('[data-testid="reset-ai-confirm"]'), '点背景把危险确认关掉了').not.toBeNull();
 
     // ② Esc = 取消（安全侧那一个动作）：层收回去，设置一个字都不动。
     act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
-    expect(el.querySelector('[data-testid="reset-ai-confirm"]'), 'Esc 应当等价于取消').toBeNull();
+    expect(document.querySelector('[data-testid="reset-ai-confirm"]'), 'Esc 应当等价于取消').toBeNull();
     expect((el.querySelector('#ai-enabled') as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(AI_SETTINGS_STORAGE_KEY), '取消那一下不许清任何东西').toBe(persisted);
   });

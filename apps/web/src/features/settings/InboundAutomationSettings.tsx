@@ -17,6 +17,7 @@ import { EmptyState, HeytaUiProvider } from '@heyta/ui';
 
 import { Button } from '../../components/hta/index.js';
 import { FormField } from '../../lib/form/FormField.js';
+import { SettingsAccountGate } from './SettingsAccountGate.js';
 import { SettingsInfoTip } from './SettingsInfoTip.js';
 import { useSyncStore } from '../sync/store.js';
 
@@ -384,14 +385,9 @@ export function InboundAutomationSettings({ active = true, routing, consents, se
   const shownError = error ?? (failure ? t('web.ai.inbound.error.process') : undefined);
 
   return (
-    <section className="ht-settings__subsection" data-testid="inbound-automation-settings">
+    <section className="ht-settings" data-testid="inbound-automation-settings">
       <h3 className="ht-settings__h3 ht-type-row-title">
         {t('web.ai.inbound.title')}
-        {/*
-          🔴 这一块原来有四段说明（做什么 / 规则冻结什么 / 等密钥 / 还没有密钥），
-          其中两段是**解释**、两段是**状态**。解释进这枚 `?`，状态留在下面
-          （它们各自 `role="status"`）。用户为此问了三次。
-        */}
         <SettingsInfoTip
           testId="tip-inbound"
           label={t('web.ai.inbound.title')}
@@ -405,7 +401,7 @@ export function InboundAutomationSettings({ active = true, routing, consents, se
         />
       </h3>
       {!signedIn ? (
-        <p className="ht-settings__hint" role="status">{t('web.ai.inbound.signIn')}</p>
+        <SettingsAccountGate messageKey="web.ai.inbound.signIn" testId="inbound-signin-required" />
       ) : (
         <>
           <div className="ht-inbound__group">
@@ -490,22 +486,22 @@ export function InboundAutomationSettings({ active = true, routing, consents, se
                 {t(rule.hostedExtraction ? 'web.ai.inbound.hosted.stateHosted' : 'web.ai.inbound.hosted.stateDevice')}
               </p>
               {rule.deletedAt === null ? <div className="ht-inbound__credential" data-testid={`inbound-credential-${rule.id}`}>
-                <SettingsInfoTip
-                  testId={`tip-inbound-credential-${rule.id}`}
-                  label={t('web.ai.inbound.credential.disclosure')}
-                  text={t('web.ai.inbound.credential.disclosure')}
-                />
                 {(credentials[rule.id] ?? []).filter((credential) => credential.revokedAt === null).map((credential) => <div className="ht-settings__actions" key={credential.credentialId}>
                   <span className="ht-settings__hint" role="status">{t('web.ai.inbound.credential.active', { keyId: credential.keyId })}</span>
                   <Button tone="ghost" disabled={busy !== undefined} onClick={() => void revokeCredential(credential)}>{t('web.ai.inbound.credential.revoke')}</Button>
                 </div>)}
                 <div className="ht-settings__actions">
                   <Button tone="ghost" disabled={busy !== undefined} onClick={() => void issueCredential(rule)}>{t('web.ai.inbound.credential.rotate')}</Button>
-                  {/* 试发要用刚签发那一刻的 secret ⇒ 这句解释走 ⓘ（设置界面禁止内联说明段落）。 */}
                   <SettingsInfoTip
-                    testId="tip-inbound-test-send-once"
+                    testId={`tip-inbound-credential-${rule.id}`}
                     label={t('web.ai.inbound.credential.rotate')}
-                    text={t('web.ai.inbound.credential.testSendOnce')}
+                    text={
+                      <>
+                        {t('web.ai.inbound.credential.disclosure')}
+                        {' '}
+                        {t('web.ai.inbound.credential.testSendOnce')}
+                      </>
+                    }
                   />
                 </div>
               </div> : null}
@@ -582,11 +578,14 @@ export function InboundAutomationSettings({ active = true, routing, consents, se
                       <Button tone="ghost" disabled={busy !== undefined} onClick={() => void cancelDraftEvent(event)}>{t('web.ai.inbound.draft.cancelEvent')}</Button>
                     </div>
                     {active && draft?.binding === draftBinding && draft.review.eventId === event.eventId ? <div className="ht-inbound__draft" data-testid="inbound-draft-editor">
-                      <SettingsInfoTip
-                        testId={`tip-inbound-draft-${event.eventId}`}
-                        label={t('web.ai.inbound.draft.open')}
-                        text={t('web.ai.inbound.draft.disclosure', { timezone: draft.review.timezone })}
-                      />
+                      <div className="ht-settings__row-label">
+                        <span className="ht-type-row-title">{t('web.ai.inbound.draft.open')}</span>
+                        <SettingsInfoTip
+                          testId={`tip-inbound-draft-${event.eventId}`}
+                          label={t('web.ai.inbound.draft.open')}
+                          text={t('web.ai.inbound.draft.disclosure', { timezone: draft.review.timezone })}
+                        />
+                      </div>
                       {draft.tasks.map((task, index) => <fieldset key={task.id} className="ht-inbound__draft-task">
                         <legend className="ht-settings__legend">{t('web.ai.inbound.draft.item', { index: index + 1 })}</legend>
                         <FormField id={`inbound-draft-${task.id}-title`} label={t('web.ai.inbound.field.title')}>

@@ -32,7 +32,7 @@
  * 钉住它的判据是 `apps/web/tests/sync-settings-prefill.spec.tsx`。
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SettingsInfoTip } from '../settings/SettingsInfoTip.js';
 import { ICON_SIZE } from '@heyta/design-system';
 import { useI18n } from '@heyta/i18n';
@@ -59,6 +59,12 @@ import './sync-settings.css';
  */
 const SERVER_URL_EXAMPLE = 'http://127.0.0.1:3000';
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function SyncSettingsPanel({
   active = true,
 }: {
@@ -71,6 +77,29 @@ export function SyncSettingsPanel({
   const hideSyncDraft = useSyncStore((s) => s.hideSyncDraft);
   const signedIn = sync.baseUrl.trim() !== '' && sync.token?.trim() !== '';
   const vaultMode = sync.accountId !== undefined && sync.accountId.trim() !== '';
+  const [storageInfo, setStorageInfo] = useState<{ used: number; quota: number } | undefined>(undefined);
+
+  useEffect(() => {
+    if (!active || !signedIn) return undefined;
+    let alive = true;
+    const base = sync.baseUrl.replace(/\/+$/, '');
+    void fetch(`${base}/api/sync/status`, {
+      headers: { Authorization: `Bearer ${sync.token ?? ''}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { storageUsedBytes?: number; storageQuotaBytes?: number } | null) => {
+        if (!alive || !data) return;
+        if (typeof data.storageUsedBytes === 'number' && typeof data.storageQuotaBytes === 'number') {
+          setStorageInfo({ used: data.storageUsedBytes, quota: data.storageQuotaBytes });
+        }
+      })
+      .catch(() => {
+        // Offline or unreachable: omit quota readout silently.
+      });
+    return () => {
+      alive = false;
+    };
+  }, [active, signedIn, sync.baseUrl, sync.token]);
   const affordances = syncStatusAffordances(sync.status);
   const fixAction = sync.status.kind === 'error' ? syncFailureAction(sync.status.reason) : undefined;
   const draftDirtyRef = useRef(false);
@@ -165,6 +194,14 @@ export function SyncSettingsPanel({
               ? t('web.settings.syncUx.lastSyncedNever')
               : t('web.settings.syncUx.lastSynced', { at: new Date(sync.lastSyncedAt).toLocaleString() })}
           </p>
+          {storageInfo !== undefined ? (
+            <p className="sync-settings__section-hint tabular-nums" data-testid="sync-storage-quota">
+              {t('web.settings.syncUx.storageUsage', {
+                used: formatBytes(storageInfo.used),
+                quota: formatBytes(storageInfo.quota),
+              })}
+            </p>
+          ) : null}
           {/*
             「数据先写在这台设备上」是**数据去向披露**（§11 允许保留），
             但常驻一句是说明书 —— 2026-11-27 移到问号里，挂在状态标题旁。

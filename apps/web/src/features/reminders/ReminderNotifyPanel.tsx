@@ -26,6 +26,7 @@ import { useI18n } from '@heyta/i18n';
 
 import type { NotificationRequestResult } from './notify.js';
 import { resolveReminderCenter } from './shell-reminder-center.js';
+import { SettingsInfoTip } from '../settings/SettingsInfoTip.js';
 import { SettingsNotice } from '../settings/SettingsNotice.js';
 import { Button } from '../../components/hta/index.js';
 
@@ -64,7 +65,14 @@ export function ReminderNotifyPanel(): React.JSX.Element {
 
   return (
     <section className="ht-settings" data-testid="reminder-notify-panel">
-      <h2 className="ht-settings__title ht-type-section-title">{t('web.reminder.notify.title')}</h2>
+      <h2 className="ht-settings__title ht-type-section-title">
+        {t('web.reminder.notify.title')}
+        <SettingsInfoTip
+          testId="reminder-notify-limit"
+          label={t('web.reminder.notify.title')}
+          text={t('web.reminder.notify.limit')}
+        />
+      </h2>
 
       {permission === 'granted' ? (
         <SettingsNotice
@@ -100,24 +108,16 @@ export function ReminderNotifyPanel(): React.JSX.Element {
           }
         />
       ) : (
-        <>
-          <p className="ht-settings__hint">{t('web.reminder.notify.intro')}</p>
-          <div className="ht-settings__actions">
-            <Button
-              tone="primary"
-              data-testid="reminder-notify-request"
-              onClick={ask}
-            >
-              {t('web.reminder.notify.request')}
-            </Button>
-          </div>
-        </>
+        <div className="ht-settings__actions">
+          <Button
+            tone="primary"
+            data-testid="reminder-notify-request"
+            onClick={ask}
+          >
+            {t('web.reminder.notify.request')}
+          </Button>
+        </div>
       )}
-
-      {/* 局限必须说出来，否则用户会把它当系统级闹钟。 */}
-      <p className="ht-settings__hint" data-testid="reminder-notify-limit">
-        {t('web.reminder.notify.limit')}
-      </p>
     </section>
   );
 }

@@ -43,12 +43,18 @@ export function DangerConfirmDialog({
   return (
     <Dialog.Root open modal={modalCommitment} onOpenChange={(next) => { if (!next) onCancel(); }}>
       <Dialog.Portal>
-        <Dialog.Overlay className={classNames?.overlay ?? 'ht-sheet-danger__overlay'} />
+        <Dialog.Overlay
+          className={classNames?.overlay ?? 'ht-sheet-danger__overlay'}
+          data-testid={`${testId}-scrim`}
+        />
         <Dialog.Content
           className={classNames?.dialog ?? 'ht-sheet-danger__dialog'}
           aria-labelledby={labelledBy}
+          aria-modal={modalCommitment ? 'true' : undefined}
           data-testid={testId}
           onOpenAutoFocus={(event) => { event.preventDefault(); cancelRef.current?.focus(); }}
+          onPointerDownOutside={(event) => { if (modalCommitment) event.preventDefault(); }}
+          onInteractOutside={(event) => { if (modalCommitment) event.preventDefault(); }}
         >
           <Dialog.Title className="hta-visually-hidden">{confirmLabel}</Dialog.Title>
           {children}
